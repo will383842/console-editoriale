@@ -29,8 +29,8 @@ const erreursDe = (contenu: string) => {
 };
 
 describe('aller-retour', () => {
-  it('ne perd rien (propriété)', () => {
-    fc.assert(
+  it('ne perd rien (propriété)', async () => {
+    await fc.assert(
       fc.property(donneesAleatoires, (d) => {
         const ecrit = ecrireExportComplet(d);
         const relu = lu(ecrit);
@@ -127,8 +127,8 @@ describe('fichiers hostiles', () => {
     expect(() => ecrireExportComplet(donnees(sur))).toThrow(ErreurDonnees);
   });
 
-  it('ne casse jamais sur des octets au hasard (propriété)', () => {
-    fc.assert(fc.property(fc.uint8Array({ maxLength: 200 }), (o) => !lireExportComplet(o).ok));
+  it('ne casse jamais sur des octets au hasard (propriété)', async () => {
+    await fc.assert(fc.property(fc.uint8Array({ maxLength: 200 }), (o) => !lireExportComplet(o).ok));
   });
 
   it('garde une dépendance vers une fiche absente : la console l’autorise', () => {

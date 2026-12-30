@@ -67,9 +67,9 @@ describe('import CSV', () => {
     expect(analyserImport(exporterCsv([complete], tout), { fiches: [complete], types: [HISTOIRE] }, OPTIONS).presentes[0]!.differences).toEqual([]);
   });
 
-  it('rend titres et étiquettes quels qu’ils soient (propriété)', () => {
+  it('rend titres et étiquettes quels qu’ils soient (propriété)', async () => {
     const libre = requis.map((t) => t.trim()).filter((t) => !t.includes('\u0000'));
-    fc.assert(
+    await fc.assert(
       fc.property(libre, fc.uniqueArray(libre, { maxLength: 3, selector: (t) => t.toLowerCase() }), (titre, etiquettes) => {
         const f = fiche({ titre, etiquettes });
         expect(preparerImport(exporterCsv([f], tout), vide, OPTIONS).fiches[0]!.fiche).toEqual(f);
