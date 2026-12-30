@@ -2,7 +2,7 @@ import { randomUUID } from 'node:crypto';
 import { mkdirSync, readFileSync, renameSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { chiffrer, ecrireExportComplet, exporterCsv } from '@console/donnees';
-import { construireExport, jourParis, vuePour } from '@console/noyau';
+import { construireExportDuSite, jourParis, vuePour } from '@console/noyau';
 import Database from 'better-sqlite3';
 import { z } from 'zod';
 import type { Base } from '@/serveur/base';
@@ -76,7 +76,7 @@ export function exporterPublic(
   cible: string | undefined = process.env.EXPORT_PUBLIC,
 ): ExportPublicFait {
   const { contenu, elements } = executer(base, demande, action('donnees.export_public'), ({ db, maintenant }) => {
-    const sortie = construireExport(chargerToutesLesFiches(db), maintenant);
+    const sortie = construireExportDuSite(chargerToutesLesFiches(db), maintenant);
     return {
       contenu: new TextEncoder().encode(`${JSON.stringify(sortie, null, 1)}\n`),
       elements: sortie.elements.length,
