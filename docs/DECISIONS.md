@@ -21,7 +21,7 @@ Elles complètent `SPECIFICATION.md` et valent pour les lots 5 à 9.
 
 12. **L'image appartient à une version**, comme le texte. L'ajouter, la remplacer ou la retirer crée une version en attente. Valider fige le texte et l'image ensemble.
 13. **Une image seule, sans texte, se valide.** La règle de validation ne change pas : elle n'a jamais exigé de texte. Aucune règle de verrou n'est touchée.
-14. **Conséquence à connaître** : une photo allumée sans texte sort dans l'export public avec un texte vide, sans image. L'export public ne change pas dans ce lot.
+14. **Conséquence à connaître** : l'export public ne porte pas d'image. Une photo allumée sans texte n'y sort donc pas : elle ferait une carte vide sur le site. Avec un texte, seul le texte sort.
 15. **Une sortie peut être notée sans texte** quand la version a une image. Sans image, le texte reste obligatoire.
 16. **Restaurer éteint aussi** une fiche dont l'image validée diffère de la copie.
 17. **Place de la zone d'image.** À l'ajout : juste après le type. À la modification d'une fiche photo : en tête. Pour les autres types : après le titre et le texte.

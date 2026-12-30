@@ -76,6 +76,13 @@ describe('l’image et les versions', () => {
     expect(JSON.stringify(sortie)).not.toContain('image');
   });
 
+  it('une image seule, sans texte, ne sort pas dans l’export public ; un texte vide sans image ne change rien', () => {
+    const seule = allumee({ numero: 'PHO-01', versions: [version({ image: A, textePublic: ' ' })] });
+    expect(construireExport([seule, avecImage()], MAINTENANT).elements.map((e) => e.numero)).toEqual(['A-01']);
+    const vide = allumee({ versions: [version({ textePublic: '' })] });
+    expect(construireExport([vide], MAINTENANT).elements).toHaveLength(1);
+  });
+
   it('restaurer éteint une fiche dont l’image validée diffère', () => {
     const copie = allumee({ versions: [version({ image: B })] });
     expect(aEteindreALaRestauration([avecImage()], [copie], MAINTENANT).map((f) => f.numero)).toEqual(['A-01']);
