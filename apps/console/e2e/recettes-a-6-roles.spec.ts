@@ -190,6 +190,7 @@ test('chaque action appelée directement : refusée sans le droit, acceptée ave
     envoi: { avant: { fiche: [c.groupeUne, c.groupeDeux].map((n) => `${n}:${rev(n)}`) } },
   });
   await essayer({ nom: 'archiverFiche', droit: 'proprietaire', envoi: { avant: cible(c.aManier) } });
+  await essayer({ nom: 'desarchiverFiche', droit: 'proprietaire', envoi: { avant: cible(c.aManier) } });
 
   // ——— Sorties et usages.
   await essayer({ nom: 'ajouter', droit: 'equipe', envoi: { avant: { fiche: c.socle, support: 'lettre', lien: '', sortiLe: jour() } } });

@@ -1,6 +1,6 @@
 /** Questions posées au noyau pour l'écran et les actions. Aucune règle écrite ici. */
 import {
-  blocagesAllumage, construireExport, exportables,
+  blocagesAllumage, construireExport, desarchiver, exportables,
   type Blocage, type ContexteAllumage, type ElementPublic, type Fiche, type Instant, type Role,
 } from '@console/noyau';
 import type { Sql } from '@/serveur/base';
@@ -43,6 +43,16 @@ export function changeLePublic(avant: Fiche, apres: Fiche, toutes: Fiche[], main
 /** Allumée, mais absente de l'export. */
 export const estRetenue = (f: Fiche, toutes: Fiche[], maintenant: Instant): boolean =>
   f.allumee && !exportables(toutes, maintenant).some((x) => x.numero === f.numero);
+
+/** Les fiches allumées qu'elle retient, étant archivée, et qui sortiraient de nouveau sans cela. */
+export function reviendraientSiDesarchivee(f: Fiche, { role, maintenant, fiches }: ContexteAllumage): string[] {
+  const r = desarchiver(f, { role });
+  if (!r.ok) return [];
+  const avant = new Set(exportables(fiches, maintenant).map((x) => x.numero));
+  return exportables(fiches.map((x) => (x.numero === f.numero ? r.valeur : x)), maintenant)
+    .map((x) => x.numero)
+    .filter((n) => !avant.has(n));
+}
 
 /** Les raisons qui tiennent à la fiche, sans celles du geste d'allumer. */
 const RAISONS_DE_RETENUE = new Set([

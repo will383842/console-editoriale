@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
-  archiver, changerNiveau, dependantsAllumes, eteindre, NIVEAUX, peutChangerNiveau, statut, visiblePour, vuePour,
+  allumer, archiver, changerNiveau, dependantsAllumes, desarchiver, eteindre, NIVEAUX, peutChangerNiveau, statut, visiblePour, vuePour,
 } from '../src/index';
 import { MAINTENANT, allumee, codes, enAttente, fiche, geler, reussi, version } from './aides';
 
@@ -57,6 +57,22 @@ describe('niveaux', () => {
     expect(reussi(changerNiveau(f, 'eteint', 'proprietaire'))).toMatchObject({ niveau: 'eteint', premiereConfirmationLe: null });
     expect(reussi(changerNiveau(f, 'plus_tard', 'proprietaire')).premiereConfirmationLe).toBe(MAINTENANT);
     expect(codes(changerNiveau(f, 'ouvert', 'proprietaire'))).toEqual(['niveau_non_voisin']);
+  });
+});
+
+describe('désarchiver', () => {
+  it('rend la fiche éteinte, sans première confirmation, prête à refaire tout le parcours', () => {
+    const f = geler(fiche({ archiveeLe: MAINTENANT, allumee: true, niveau: 'plus_tard', premiereConfirmationLe: MAINTENANT }));
+    const r = reussi(desarchiver(f, { role: 'proprietaire' }));
+    expect(r).toMatchObject({ archiveeLe: null, allumee: false, premiereConfirmationLe: null, niveau: 'plus_tard' });
+    expect(codes(allumer(r, { role: 'proprietaire', maintenant: MAINTENANT, fiches: [r], dernierAllumage: null }))).toEqual(['premiere_confirmation']);
+  });
+  it('ne change rien à une fiche qui n’est pas archivée', () => {
+    const f = geler(allumee());
+    expect(reussi(desarchiver(f, { role: 'proprietaire' }))).toBe(f);
+  });
+  it.each(['assistant', 'lecteur'] as const)('%s ne désarchive pas', (role) => {
+    expect(codes(desarchiver(fiche({ archiveeLe: MAINTENANT }), { role }))).toEqual(['role_insuffisant']);
   });
 });
 
