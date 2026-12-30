@@ -52,7 +52,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ n
             <Message ton="attention">
               <p>
                 {bloquees > 0
-                  ? `${bloquees} sur ${lues.length} bloquent. Réglez-les ou retirez-les.`
+                  ? `${bloquees > 1 ? `${bloquees} fiches sur ${lues.length} bloquent` : `1 fiche sur ${lues.length} bloque`}. Réglez ou retirez.`
                   : 'Le lancement est bloqué.'}
               </p>
               {generales.map((r, i) => (
@@ -80,7 +80,12 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ n
                         {deLaFiche(fiche.numero).map((r, i) => (
                           <li key={i}>
                             {r.message.slice(fiche.numero.length + 3)}
-                            {r.fiches?.filter((n) => n !== fiche.numero).map((n) => ` ${n}`)}
+                            {r.fiches?.filter((n) => n !== fiche.numero).map((n) => (
+                              <span key={n}>
+                                {' '}
+                                <Link href={`/fiches/${encodeURIComponent(n)}`}>{n}</Link>
+                              </span>
+                            ))}
                           </li>
                         ))}
                       </ul>
