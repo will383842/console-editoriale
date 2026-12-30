@@ -1,7 +1,22 @@
+.grille {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(22rem, 100%), 1fr));
+  align-items: start;
+  gap: var(--e5);
+}
+.pile2 {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--e5);
+  min-width: 0;
+}
+.etroit {
+  max-width: 44rem;
+}
 .bloc {
-  padding: 1.25rem;
-  border: 1px solid var(--bord);
-  border-radius: var(--rayon);
+  min-width: 0;
+  padding: var(--e5);
+  border-radius: var(--rayon-l);
   background: var(--surface);
 }
 .bloc > * {
@@ -9,17 +24,16 @@
 }
 /* « section » : l’emporte sur la marge nulle des listes. */
 section.bloc > * + * {
-  margin-top: 0.9rem;
+  margin-top: var(--e4);
 }
-.bloc h2 {
-  font-size: 1.15rem;
-}
-.bloc h3 {
-  font-size: 1rem;
+/* Un geste qui remplace ou coupe se tient à part. */
+.risque {
+  background: transparent;
+  box-shadow: inset 0 0 0 2px var(--bord);
 }
 .doux {
   color: var(--texte-doux);
-  font-size: 0.9rem;
+  font-size: var(--t-petit);
 }
 .liste {
   margin: 0;
@@ -31,68 +45,148 @@ section.bloc > * + * {
   flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: 0.5rem 1rem;
-  padding: 0.75rem 0;
+  gap: var(--e2) var(--e3);
+  padding: var(--e3) 0;
   border-top: 1px solid var(--bord);
+}
+.liste > li:first-child {
+  border-top: 0;
 }
 .liste > li > * {
   margin: 0;
+}
+.liste > li > p {
+  flex: 1 1 10rem;
+  min-width: 0;
+  overflow-wrap: anywhere;
 }
 .puces {
   margin: 0;
   padding-left: 1.2rem;
 }
+.puces > li {
+  overflow-wrap: anywhere;
+}
 .plein {
   width: 100%;
 }
 .replie summary {
-  display: flex;
+  display: inline-flex;
   align-items: center;
+  gap: 0.4rem;
   min-height: 2.75rem;
   color: var(--accent);
   font-weight: 700;
   cursor: pointer;
 }
 .replie > * + * {
-  margin-top: 0.75rem;
+  margin-top: var(--e3);
 }
 .lien {
   display: block;
-  padding: 0.75rem;
-  border: 1px dashed var(--bord-fort);
+  padding: var(--e3) var(--e4);
   border-radius: var(--rayon);
+  background: var(--creux);
   overflow-wrap: anywhere;
   font-family: ui-monospace, monospace;
-  font-size: 0.9rem;
+  font-size: var(--t-petit);
   user-select: all;
 }
 .codes {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(12rem, 1fr));
-  gap: 0.4rem;
+  grid-template-columns: repeat(auto-fill, minmax(min(11rem, 100%), 1fr));
+  gap: var(--e2);
   margin: 0;
   padding: 0;
   list-style: none;
   font-family: ui-monospace, monospace;
 }
+.codes li {
+  padding: var(--e2) var(--e3);
+  border-radius: var(--rayon-s);
+  background: var(--creux);
+}
 .qr {
   display: block;
   width: min(15rem, 100%);
   height: auto;
+  border-radius: var(--rayon);
   background: #fff;
 }
 .action {
   display: inline-flex;
   align-items: center;
+  gap: 0.4rem;
   min-height: 2.75rem;
   min-width: 2.75rem;
   font-weight: 700;
 }
-.bloc :global(.invisible) {
+.pastille {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 2.5rem;
+  height: 2.5rem;
+  border-radius: 50%;
+  background: var(--creux);
+  color: var(--texte-doux);
+}
+/* Un choix en cartes : l'icône, le mot, ce que cela permet. */
+.choix {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(11rem, 100%), 1fr));
+  gap: var(--e3);
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+:global(.pile) > .choix {
+  margin-top: var(--e4);
+}
+.choix legend {
+  margin-bottom: 0.35rem;
+  padding: 0;
+  font-weight: 700;
+}
+.choix label {
+  position: relative;
+  display: grid;
+  gap: 0.2rem;
+  padding: var(--e3) var(--e4);
+  border: 1.5px solid var(--bord-fort);
+  border-radius: var(--rayon);
+}
+.choix label:hover {
+  border-color: var(--accent);
+}
+.choix label:has(:checked) {
+  border-color: var(--accent);
+  background: var(--accent-doux);
+  box-shadow: inset 0 0 0 1px var(--accent);
+}
+.choix label:has(:focus-visible) {
+  outline: 3px solid var(--accent);
+  outline-offset: 2px;
+}
+.choix label > svg {
+  color: var(--accent);
+}
+.choix input {
   position: absolute;
-  width: 1px;
-  height: 1px;
-  overflow: hidden;
-  clip-path: inset(50%);
-  white-space: nowrap;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+@media (max-width: 40rem) {
+  .bloc {
+    padding: 1.25rem var(--e4);
+  }
+}
+/* Replié, « Modifier » tient au bout de sa ligne. */
+details.plein:not([open]) {
+  width: auto;
 }

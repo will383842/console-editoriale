@@ -44,7 +44,9 @@ export function Publication({
             rows={Math.min(16, Math.max(4, texte.split('\n').reduce((n, l) => n + Math.max(1, Math.ceil(l.length / 40)), 0)))}
           />
         </div>
-        <Bouton onClick={copier}>Copier</Bouton>
+        <Bouton grand icone="copier" onClick={copier}>
+          Copier
+        </Bouton>
         {copie === 'faite' && <Message ton="succes">Copié. Collez le texte sur {support}.</Message>}
         {copie === 'a_la_main' && (
           <Message ton="attention">
@@ -64,7 +66,7 @@ export function Publication({
           libelle="Publié le" name="sortiLe" type="date" required max={jour}
           defaultValue={etat.valeurs?.sortiLe || jour} erreur={etat.champs?.sortiLe}
         />
-        <BoutonEnvoi variante="secondaire" disabled={enCours}>
+        <BoutonEnvoi variante="secondaire" icone="coche" disabled={enCours}>
           C’est publié
         </BoutonEnvoi>
         <p className={s.doux}>La console ne publie rien. Ce bouton garde seulement une trace.</p>

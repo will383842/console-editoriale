@@ -4,6 +4,7 @@ import { useActionState, useState, useTransition, type FormEvent } from 'react';
 import { Bouton } from '@/composants/Bouton';
 import { BoutonEnvoi } from '@/composants/BoutonEnvoi';
 import { Champ, Liste } from '@/composants/Champ';
+import { TitreBloc } from '@/composants/TitreBloc';
 import { Message } from '@/composants/Message';
 import { abandonnerRestauration, faireRestauration, voirRestauration } from '../actions';
 import { pluriel, quand } from '../dates';
@@ -18,8 +19,8 @@ const ROLES = { proprietaire: 'propriétaire', assistant: 'assistant', lecteur: 
 function Confirmation({ vu, annuler }: { vu: ApercuRestauration; annuler: () => void }) {
   const [etat, action, envoi] = useActionState(faireRestauration, {});
   return (
-    <section className={s.bloc} aria-labelledby="apercu">
-      <h2 id="apercu">Ce que contient cette copie</h2>
+    <section className={`${s.bloc} ${s.etroit}`} aria-labelledby="apercu">
+      <TitreBloc icone="restaurer" id="apercu">Ce que contient cette copie</TitreBloc>
       <p>
         <strong>{pluriel(vu.fiches, 'fiche')}</strong>
         {vu.dernierChangement && `. Dernier changement : ${quand(vu.dernierChangement)}.`}
@@ -117,8 +118,8 @@ export function Restaurer({
 
   if (vu) return <Confirmation vu={vu} annuler={annuler} />;
   return (
-    <section className={s.bloc}>
-      <p>Revenir à un état d’avant. Vous verrez d’abord son contenu : rien ne change à cette étape.</p>
+    <section className={`${s.bloc} ${s.etroit}`}>
+      <p>Revenir à un état d’avant. Vous verrez d’abord son contenu.</p>
       <form onSubmit={voir} className="pile">
         <Liste
           libelle="Partir de"

@@ -4,6 +4,8 @@ import { useActionState } from 'react';
 import { BoutonEnvoi } from '@/composants/BoutonEnvoi';
 import { Champ } from '@/composants/Champ';
 import { garderLaSaisie } from '@/composants/coupure';
+import { IconeType } from '@/composants/IconeType';
+import { TitreBloc } from '@/composants/TitreBloc';
 import { Etiquette } from '@/composants/Etiquette';
 import type { TypeContenu } from '@/serveur/reglages';
 import s from '../../donnees/ecran.module.css';
@@ -17,6 +19,7 @@ function Type({ t }: { t: TypeContenu }) {
   const [etat, action, envoi] = useActionState(changer, {});
   return (
     <li>
+      <IconeType type={t.code} />
       <p>
         <strong>{t.nom}</strong>{' '}
         <span className={s.doux}>
@@ -50,7 +53,7 @@ function Ajout() {
   const [etat, action, envoi] = useActionState(ajouter, {});
   return (
     <section className={s.bloc}>
-      <h2>Ajouter un type</h2>
+      <TitreBloc icone="ajouter">Ajouter un type</TitreBloc>
       <form action={action} className="pile">
         <Champ libelle="Nom du type" name="nom" required defaultValue={etat.valeurs?.nom} erreur={etat.champs?.nom} />
         <Champ
@@ -72,9 +75,9 @@ function Ajout() {
 
 export function Types({ types }: { types: TypeContenu[] }) {
   return (
-    <>
+    <div className={s.grille}>
       <section className={s.bloc}>
-        <h2>{types.length} types de contenu</h2>
+        <TitreBloc icone="types">{types.length} types de contenu</TitreBloc>
         <ul className={s.liste}>
           {types.map((t) => (
             <Type key={`${t.code}-${t.nom}`} t={t} />
@@ -82,6 +85,6 @@ export function Types({ types }: { types: TypeContenu[] }) {
         </ul>
       </section>
       <Ajout />
-    </>
+    </div>
   );
 }

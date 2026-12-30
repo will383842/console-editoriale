@@ -15,7 +15,7 @@ export const metadata: Metadata = { title: 'Composants' };
 export default function Page() {
   if (process.env.NODE_ENV === 'production') notFound();
   return (
-    <main className="seul pile">
+    <main className="pile">
       <h1>Composants</h1>
       <div className="rangee">
         <Bouton>Principal</Bouton>

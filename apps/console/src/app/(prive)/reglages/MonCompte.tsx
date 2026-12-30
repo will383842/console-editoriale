@@ -5,6 +5,7 @@ import { Bouton } from '@/composants/Bouton';
 import { BoutonEnvoi } from '@/composants/BoutonEnvoi';
 import { Champ } from '@/composants/Champ';
 import { Etiquette } from '@/composants/Etiquette';
+import { TitreBloc } from '@/composants/TitreBloc';
 import { Message } from '@/composants/Message';
 import s from '../donnees/ecran.module.css';
 import { Retour } from '../donnees/Retour';
@@ -16,7 +17,7 @@ export function MotDePasse() {
   const [etat, action, envoi] = useActionState(motDePasse, {});
   return (
     <section className={s.bloc}>
-      <h2>Mot de passe</h2>
+      <TitreBloc icone="cle">Mot de passe</TitreBloc>
       <form action={action} className="pile">
         <Champ
           libelle="Mot de passe actuel"
@@ -146,15 +147,15 @@ export function DoubleFacteur({ actif, codesRestants }: { actif: boolean; codesR
     });
   return (
     <section className={s.bloc}>
-      <h2>Double facteur</h2>
-      {!qr && <Etiquette ton={actif ? 'succes' : 'attention'}>{actif ? 'Activé' : 'Pas activé'}</Etiquette>}
+      <TitreBloc icone="telephone">Un code sur votre téléphone</TitreBloc>
+      {!qr && <Etiquette icone={actif ? 'coche' : 'alerte'} ton={actif ? 'succes' : 'attention'}>{actif ? 'Activé' : 'Pas activé'}</Etiquette>}
       {qr ? (
         <Activation qr={qr} abandonner={() => setQr(null)} />
       ) : actif ? (
         <Retrait codesRestants={codesRestants} />
       ) : (
         <>
-          <p>Même avec votre mot de passe, personne n’entrera sans votre téléphone.</p>
+          <p>Même avec votre mot de passe, personne n’entre sans votre téléphone. On appelle cela le « double facteur ».</p>
           <Bouton disabled={envoi} onClick={commencer}>
             Activer le double facteur
           </Bouton>

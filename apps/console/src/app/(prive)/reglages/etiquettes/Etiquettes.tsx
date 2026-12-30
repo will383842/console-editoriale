@@ -5,6 +5,8 @@ import { BoutonEnvoi } from '@/composants/BoutonEnvoi';
 import { Champ, Liste } from '@/composants/Champ';
 import { Confirmation } from '@/composants/Confirmation';
 import { garderLaSaisie } from '@/composants/coupure';
+import { Icone } from '@/composants/Icone';
+import { TitreBloc } from '@/composants/TitreBloc';
 import { EtatVide } from '@/composants/EtatVide';
 import { pluriel } from '../../donnees/dates';
 import s from '../../donnees/ecran.module.css';
@@ -21,6 +23,9 @@ function Ligne({ e, autres }: { e: EtiquetteEcran; autres: EtiquetteEcran[] }) {
   const choisie = autres.find((a) => String(a.id) === cible);
   return (
     <li>
+      <span className={s.pastille}>
+        <Icone nom="etiquette" />
+      </span>
       <p>
         <strong>{e.nom}</strong> <span className={s.doux}>· {pluriel(e.fiches, 'fiche')}</span>
       </p>
@@ -69,8 +74,8 @@ export function Etiquettes({ etiquettes }: { etiquettes: EtiquetteEcran[] }) {
     return <EtatVide titre="Aucune étiquette">Ajoutez des étiquettes sur vos fiches : elles apparaîtront ici.</EtatVide>;
   }
   return (
-    <section className={s.bloc}>
-      <h2>{pluriel(etiquettes.length, 'étiquette')}</h2>
+    <section className={`${s.bloc} ${s.etroit}`}>
+      <TitreBloc icone="etiquette">{pluriel(etiquettes.length, 'étiquette')}</TitreBloc>
       <ul className={s.liste}>
         {etiquettes.map((e) => (
           <Ligne key={`${e.id}-${e.nom}`} e={e} autres={etiquettes.filter((a) => a.id !== e.id)} />

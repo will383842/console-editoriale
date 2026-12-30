@@ -4,6 +4,7 @@ import { useState, useTransition, type FormEvent } from 'react';
 import { Bouton } from '@/composants/Bouton';
 import { BoutonEnvoi } from '@/composants/BoutonEnvoi';
 import { Champ } from '@/composants/Champ';
+import { TitreBloc } from '@/composants/TitreBloc';
 import { copie, telechargement, type Voulu } from './actions';
 import s from './ecran.module.css';
 import { Retour } from './Retour';
@@ -21,30 +22,30 @@ export function Telechargements({ fiches, publiques }: { fiches: string; publiqu
       setEtat(reponse);
     });
   return (
-    <>
+    <div className={s.pile2}>
       <Retour etat={etat} />
       <section className={s.bloc}>
-        <h2>Tout emporter</h2>
+        <TitreBloc icone="telecharger">Tout emporter</TitreBloc>
         <p>
-          {fiches}, avec leur historique. Les comptes et les mots de passe ne sont pas dedans.
+          {fiches}, avec leur historique. Sans les comptes ni les mots de passe.
         </p>
         <div className="rangee">
-          <Bouton disabled={envoi} onClick={() => obtenir('tout')}>
+          <Bouton icone="fichier" disabled={envoi} onClick={() => obtenir('tout')}>
             Exporter tout
           </Bouton>
-          <Bouton variante="secondaire" disabled={envoi} onClick={() => obtenir('tableau')}>
+          <Bouton variante="secondaire" icone="tableau" disabled={envoi} onClick={() => obtenir('tableau')}>
             Tableau pour tableur
           </Bouton>
         </div>
       </section>
       <section className={s.bloc}>
-        <h2>Export public</h2>
-        <p>Ce qui sort aujourd’hui : {publiques}. Rien d’autre n’est dans ce fichier.</p>
+        <TitreBloc icone="site">Ce qui est public</TitreBloc>
+        <p>Le fichier à donner à votre site. Dedans aujourd’hui : {publiques}.</p>
         <Bouton variante="secondaire" disabled={envoi} onClick={() => obtenir('public')}>
           Exporter le public
         </Bouton>
       </section>
-    </>
+    </div>
   );
 }
 
@@ -67,10 +68,9 @@ export function CopieChiffree() {
   };
   return (
     <section className={s.bloc}>
-      <h2>Copie chiffrée</h2>
+      <TitreBloc icone="cle">Copie chiffrée</TitreBloc>
       <p>
-        Toute la console, comptes compris, dans un fichier illisible sans votre phrase.{' '}
-        <strong>Phrase perdue = copie perdue.</strong> Personne ne pourra la retrouver.
+        Toute la console, comptes compris, protégée par une phrase. <strong>Phrase perdue = copie perdue.</strong>
       </p>
       <form onSubmit={creer} className="pile">
         <Champ

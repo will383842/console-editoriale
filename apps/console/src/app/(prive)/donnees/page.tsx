@@ -1,7 +1,9 @@
 import { construireExport } from '@console/noyau';
 import type { Metadata } from 'next';
 import Link from 'next/link';
+import { Icone } from '@/composants/Icone';
 import { Onglets } from '@/composants/Onglets';
+import { TitreBloc } from '@/composants/TitreBloc';
 import { chargerToutesLesFiches } from '@/serveur/fiches';
 import { base, exigerSession } from '@/serveur/next';
 import { PROPRIETAIRE } from '@/serveur/roles';
@@ -24,7 +26,8 @@ export default async function Page() {
         {quand(v.faiteLe)} <span className={s.doux}>· {taille(v.octets)}</span>
       </span>
       <Link href={`/donnees/restaurer?sauvegarde=${encodeURIComponent(v.nom)}`} className={s.action}>
-        Restaurer<span className="invisible"> la sauvegarde du {quand(v.faiteLe)}</span>
+        <Icone nom="restaurer" taille={18} />
+        <span>Restaurer</span><span className="invisible"> la sauvegarde du {quand(v.faiteLe)}</span>
       </Link>
     </li>
   );
@@ -32,28 +35,32 @@ export default async function Page() {
     <>
       <h1>Données</h1>
       <Onglets nom="Données" entrees={ONGLETS_DONNEES} />
-      <Telechargements
-        fiches={pluriel(fiches.length, 'fiche')}
-        publiques={publiques === 0 ? 'rien' : pluriel(publiques, 'fiche')}
-      />
-      <CopieChiffree />
-      <section className={s.bloc}>
-        <h2>Sauvegardes</h2>
-        {sauvegardes.length === 0 ? (
-          <p>Aucune pour l’instant. La première sera faite après votre prochain changement.</p>
-        ) : (
-          <>
-            <p>Faites toutes seules après chaque changement. Elles restent sur le serveur.</p>
-            <ul className={s.liste}>{sauvegardes.slice(0, 3).map(ligne)}</ul>
-            {sauvegardes.length > 3 && (
-              <details className={s.replie}>
-                <summary>Voir les {sauvegardes.length - 3} plus anciennes</summary>
-                <ul className={s.liste}>{sauvegardes.slice(3).map(ligne)}</ul>
-              </details>
+      <div className={s.grille}>
+        <Telechargements
+          fiches={pluriel(fiches.length, 'fiche')}
+          publiques={publiques === 0 ? 'rien' : pluriel(publiques, 'fiche')}
+        />
+        <div className={s.pile2}>
+          <CopieChiffree />
+          <section className={`${s.bloc} ${s.risque}`}>
+            <TitreBloc icone="historique">Sauvegardes</TitreBloc>
+            {sauvegardes.length === 0 ? (
+              <p>Aucune pour l’instant. La première sera faite après votre prochain changement.</p>
+            ) : (
+              <>
+                <p>Faites toutes seules, gardées sur le serveur.</p>
+                <ul className={s.liste}>{sauvegardes.slice(0, 3).map(ligne)}</ul>
+                {sauvegardes.length > 3 && (
+                  <details className={s.replie}>
+                    <summary>Voir les {sauvegardes.length - 3} plus anciennes</summary>
+                    <ul className={s.liste}>{sauvegardes.slice(3).map(ligne)}</ul>
+                  </details>
+                )}
+              </>
             )}
-          </>
-        )}
-      </section>
+          </section>
+        </div>
+      </div>
     </>
   );
 }
