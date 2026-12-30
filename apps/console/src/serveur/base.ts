@@ -72,6 +72,8 @@ export async function ouvrirBase(options: OptionsBase = {}): Promise<Base> {
   const db = new Database(path.join(/*turbopackIgnore: true*/ dossier, 'console.sqlite'));
   try {
     db.pragma('journal_mode = WAL');
+    // Un geste confirmé, comme « éteindre », doit survivre à une coupure de courant.
+    db.pragma('synchronous = FULL');
     db.pragma('foreign_keys = ON');
     db.pragma('busy_timeout = 5000');
     // Sans cela, « INSERT OR REPLACE » passerait à côté des déclencheurs.

@@ -18,7 +18,7 @@ export default async function Page() {
         action={ajouterFiche}
         valeurs={{}}
         types={listerTypes(lecture.db).filter((t) => t.actif)}
-        supports={listerSupports(lecture.db)}
+        supports={listerSupports(lecture)}
         montrerRisque={proprietaire}
         montrerReponses={proprietaire}
         annuler="/bibliotheque"

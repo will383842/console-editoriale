@@ -26,7 +26,7 @@ export default async function Page({ params }: { params: Promise<{ numero: strin
         numero={fiche.numero}
         revision={lue.revision}
         types={listerTypes(lecture.db).filter((t) => t.actif || t.code === fiche.type)}
-        supports={listerSupports(lecture.db)}
+        supports={listerSupports(lecture)}
         montrerRisque={proprietaire || fiche.partageeAvecAssistant}
         montrerReponses={proprietaire || fiche.partageeAvecAssistant}
         avertissement={

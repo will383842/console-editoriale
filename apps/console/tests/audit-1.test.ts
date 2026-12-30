@@ -6,6 +6,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { creerFiche, listerFiches } from '../src/serveur/fiches';
 import { lireJournal } from '../src/serveur/journal';
 import { dossierSauvegardes, listerSauvegardes, sauvegarderMaintenant, SAUVEGARDES_GARDEES, Sauvegardeur } from '../src/serveur/sauvegarde';
+import { listerSupports } from '../src/serveur/reglages';
 import { listerUsages } from '../src/serveur/usages';
 import { monde, type Monde } from './outils';
 
@@ -84,4 +85,18 @@ describe('sauvegarde', () => {
     const restes = readdirSync(dossierSauvegardes(dossier)).filter((n) => n.includes('.partiel'));
     expect(restes).toEqual([path.basename(recente)]);
   });
+});
+
+it('ne propose pas à l’assistant un support qui ne sert qu’à une fiche cachée', () => {
+  m.faire('proprietaire', (e) => {
+    creerFiche(e, { type: 'video', titre: 'Cachée', niveau: 'plus_tard', supports: ['Revue discrète'] });
+    creerFiche(e, { type: 'video', titre: 'Visible', supports: ['Affiche'] });
+  });
+  expect(listerSupports(m.lecture('proprietaire'))).toEqual(expect.arrayContaining(['Affiche', 'Revue discrète']));
+  expect(listerSupports(m.lecture('assistant'))).toContain('Affiche');
+  expect(listerSupports(m.lecture('assistant'))).not.toContain('Revue discrète');
+});
+
+it('écrit chaque geste jusqu’au disque', () => {
+  expect(m.base.db.pragma('synchronous', { simple: true })).toBe(2);
 });
