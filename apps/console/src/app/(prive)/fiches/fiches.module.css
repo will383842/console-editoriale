@@ -877,7 +877,7 @@
   display: grid;
   gap: var(--e2);
   justify-items: start;
-  margin: 0 0 var(--e5);
+  margin: var(--e3) 0 var(--e5);
 }
 .figure figcaption {
   color: var(--texte-doux);

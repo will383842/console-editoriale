@@ -116,6 +116,8 @@ test.describe('une photo, du début à la fin', () => {
     await expect(page.getByText('Cette image est abîmée ou illisible.').first()).toBeVisible();
     await expect(page.getByLabel('Titre de travail')).toHaveValue('Paysage inventé');
     await expect(page.getByLabel('Texte public')).toHaveValue('Des mots à garder.');
+    // Pas d'image cassée pour un fichier illisible.
+    await expect(page.getByRole('img', { name: 'Aperçu de l’image choisie' })).toHaveCount(0);
     await regarder(page, 'refus');
     await page.getByLabel('Choisir un fichier').setInputFiles(await paysage('#5b8def', '#3f9b72'));
     await page.getByRole('button', { name: 'Ajouter la fiche' }).click();

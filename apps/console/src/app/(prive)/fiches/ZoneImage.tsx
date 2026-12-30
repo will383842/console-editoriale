@@ -106,8 +106,15 @@ export function ZoneImage({
       )}
       {apercu && (
         <figure className={s.choisie}>
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src={apercu.adresse} alt="Aperçu de l’image choisie" />
+          {/* Un fichier abîmé n'a pas d'aperçu : pas d'image cassée, seulement son nom. */}
+          {apercu.adresse && (
+            // eslint-disable-next-line @next/next/no-img-element
+            <img
+              src={apercu.adresse}
+              alt="Aperçu de l’image choisie"
+              onError={() => setApercu({ adresse: '', nom: apercu.nom })}
+            />
+          )}
           <figcaption>
             <span>{apercu.nom}</span>
             <Bouton variante="discret" onClick={vider}>
