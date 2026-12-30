@@ -70,3 +70,13 @@ test('l’assistant prépare de nouveaux mots sans rien changer dehors', async (
   await expect(page.getByText('Mots validés.')).toBeVisible();
   expect(await dehors(page)).toEqual([['Titre de départ', 'Proposition de l’assistant.']]);
 });
+
+test('sans aucune rubrique remplie, pas de cadre vide', async ({ page, entrerComme }) => {
+  await entrerComme('proprietaire');
+  const n = await ajouter(page, { titre: 'Juste un texte' });
+  const cadre = page.getByRole('heading', { name: 'La fiche', exact: true });
+  await expect(cadre).toHaveCount(0);
+  await modifier(page, n, 'Titre public', 'Un titre');
+  await expect(page.getByText('Changements enregistrés.')).toBeVisible();
+  await expect(cadre).toBeVisible();
+});
