@@ -7,7 +7,8 @@ describe('texte', () => {
       const e = extrait(texte);
       expect(e.endsWith('…')).toBe(true);
       expect(e.length).toBeLessThanOrEqual(201);
-      expect(e.length - 1).toBeLessThan(texte.trim().length);
+      // Un texte bref aussi : il en manque au moins le tiers.
+      expect(e.length - 1).toBeLessThanOrEqual(Math.ceil((texte.trim().length * 2) / 3));
     }
   });
   it('ne garde que les liens http et https', () => {
