@@ -71,4 +71,17 @@ describe('sauvegarde', () => {
     const seconde = await sauvegarderMaintenant(m.base.db, dossier);
     expect(listerSauvegardes(dossier).slice(-2).map((s) => s.chemin)).toEqual([premiere, seconde]);
   });
+
+  it('retire les copies inachevées d’un arrêt brutal, pas celle d’un autre processus en cours', async () => {
+    await sauvegarderMaintenant(m.base.db, dossier);
+    const [vieille, recente] = ['2026-01-01', '2026-01-02'].map((j) =>
+      path.join(dossierSauvegardes(dossier), `sauvegarde-${j}T00-00-00-000Z.sqlite.partiel`)) as [string, string];
+    writeFileSync(vieille, 'x');
+    writeFileSync(`${vieille}-journal`, 'x');
+    writeFileSync(recente, 'x');
+    for (const f of [vieille, `${vieille}-journal`]) utimesSync(f, 1, 1);
+    await sauvegarderMaintenant(m.base.db, dossier);
+    const restes = readdirSync(dossierSauvegardes(dossier)).filter((n) => n.includes('.partiel'));
+    expect(restes).toEqual([path.basename(recente)]);
+  });
 });

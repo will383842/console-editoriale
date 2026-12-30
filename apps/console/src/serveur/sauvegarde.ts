@@ -47,6 +47,12 @@ export async function sauvegarderMaintenant(db: Sql, dossier: string): Promise<s
   for (const vieille of toutes.slice(0, Math.max(0, toutes.length - SAUVEGARDES_GARDEES))) {
     rmSync(vieille.chemin, { force: true });
   }
+  // Restes d'un arrêt brutal. Une copie en cours est plus récente.
+  for (const nom of readdirSync(racine).filter((n) => /\.partiel(-journal|-wal|-shm)?$/.test(n))) {
+    const chemin = path.join(racine, nom);
+    const age = Date.now() - (statSync(chemin, { throwIfNoEntry: false })?.mtimeMs ?? Infinity);
+    if (age > 3_600_000) rmSync(chemin, { force: true });
+  }
   return final;
 }
 
