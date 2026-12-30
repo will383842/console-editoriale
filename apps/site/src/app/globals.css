@@ -86,6 +86,8 @@ main { flex: 1; display: flex; flex-direction: column; }
 .photo { display: block; width: 100%; height: auto; aspect-ratio: 4 / 5; object-fit: cover; border-radius: 6px; background: var(--trait); }
 /* Seule sur la page, la présentation occupe tout l'écran : c'est une couverture, pas un vide. */
 .haut.seul { flex: 1; display: flex; align-items: center; border-bottom: 0; }
+.haut.seul:not(.avec-photo) .haut-texte, .haut.seul:not(.avec-photo) .vedette { align-items: center; text-align: center; }
+.haut.seul:not(.avec-photo) .titre-accueil::after { margin-inline: auto; }
 
 @media (min-width: 52rem) {
   .haut.avec-photo > .colonne { grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: var(--e5); }
@@ -98,8 +100,8 @@ main { flex: 1; display: flex; flex-direction: column; }
 
 /* Rubriques : le titre à gauche, le contenu à droite, le même écart partout. */
 .corps:not(:empty) { padding-bottom: var(--e5); }
-.bloc { display: grid; gap: var(--e3); padding-block: var(--e5) 0; }
-.bloc + .bloc { margin-top: var(--e5); border-top: 1px solid var(--trait); }
+.bloc { display: grid; gap: var(--e3); padding-top: var(--e4); }
+.bloc + .bloc { margin-top: var(--e4); border-top: 1px solid var(--trait); }
 .tete-bloc { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--e1) var(--e2); }
 @media (min-width: 62rem) {
   .bloc { grid-template-columns: 13rem minmax(0, 1fr); column-gap: var(--e4); }
@@ -132,7 +134,10 @@ main { flex: 1; display: flex; flex-direction: column; }
   .originaux ul, .titres ul, .chiffres ul, .citations ul { grid-template-columns: repeat(6, minmax(0, 1fr)); }
   /* Deux par rangée ; un élément resté seul prend toute la largeur. */
   :is(.originaux, .titres, .chiffres, .citations) li { grid-column: span 3; }
-  :is(.originaux, .titres, .chiffres, .citations) li:last-child:nth-child(odd) { grid-column: 1 / -1; }
+  .citations li:last-child:nth-child(odd) { grid-column: 1 / -1; }
+}
+@media (min-width: 40rem) and (max-width: 73.99rem) {
+  :is(.originaux, .titres, .chiffres) li:last-child:nth-child(odd) { grid-column: 1 / -1; }
 }
 @media (min-width: 74rem) {
   /* Trois par rangée. Reste 2 : les deux derniers se partagent la rangée. Reste 1 : les quatre derniers font 2 et 2. */
@@ -143,11 +148,11 @@ main { flex: 1; display: flex; flex-direction: column; }
   :is(.originaux, .titres, .chiffres) li:nth-last-child(2):nth-child(3n),
   :is(.originaux, .titres, .chiffres) li:nth-last-child(3):nth-child(3n + 2),
   :is(.originaux, .titres, .chiffres) li:nth-last-child(4):nth-child(3n + 1) { grid-column: span 3; }
-  :is(.originaux, .titres, .chiffres) li:only-child { grid-column: 1 / -1; }
+  :is(.originaux, .titres, .chiffres) li:nth-child(n):only-child { grid-column: 1 / -1; }
 }
 /* Un élément seul est mis en valeur. */
 :is(.originaux, .titres) li:only-child { padding: var(--e4) var(--bord); }
-:is(.originaux, .titres, .liste) li:only-child h3 { font-size: clamp(1.4rem, 1.2rem + 1vw, 2rem); }
+:is(.originaux, .titres, .liste) li:only-child h3 { font-size: clamp(1.25rem, 1.15rem + 0.4vw, 1.5rem); }
 .citations li:only-child { font-size: 1.35rem; }
 .chiffres li:only-child .grand { font-size: clamp(2.5rem, 1.5rem + 4vw, 4.5rem); }
 
