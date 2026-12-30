@@ -7,11 +7,16 @@ const config: NextConfig = {
   // Les migrations sont lues sur le disque ; les données ne doivent jamais partir avec la construction.
   outputFileTracingIncludes: { '/*': ['./migrations/*.sql'] },
   outputFileTracingExcludes: { '/*': ['./donnees/**/*', './tests/**/*'] },
-  transpilePackages: ['@console/noyau'],
+  transpilePackages: ['@console/noyau', '@console/donnees'],
   poweredByHeader: false,
   // Next ne doit ni créer ni modifier de consignes pour agents (AGENTS.md).
   agentRules: false,
-  experimental: { agentUpgrade: false },
+  experimental: {
+    agentUpgrade: false,
+    // Fichiers reçus (import, copie chiffrée) : les écrans vérifient ensuite leur propre limite.
+    serverActions: { bodySizeLimit: '61mb' },
+    proxyClientMaxBodySize: '61mb',
+  },
   async headers() {
     return [
       {

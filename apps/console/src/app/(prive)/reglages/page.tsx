@@ -1,18 +1,19 @@
 import type { Metadata } from 'next';
-import { EtatVide } from '@/composants/EtatVide';
 import { exigerSession } from '@/serveur/next';
 import { TOUS } from '@/serveur/roles';
+import { Entete } from './Entete';
+import { DoubleFacteur, MotDePasse } from './MonCompte';
+import { monDoubleFacteur } from './serveur/compte';
 
 export const metadata: Metadata = { title: 'Réglages' };
 
 export default async function Page() {
-  await exigerSession(TOUS);
+  const { db, session } = await exigerSession(TOUS);
   return (
     <>
-      <h1>Réglages</h1>
-      <EtatVide titre="Les réglages arrivent bientôt">
-        Vous gérerez ici votre mot de passe, le double facteur, les comptes, les types et les étiquettes.
-      </EtatVide>
+      <Entete titre="Réglages" proprietaire={session.compte.role === 'proprietaire'} />
+      <DoubleFacteur {...monDoubleFacteur(db, session.compte.id)} />
+      <MotDePasse />
     </>
   );
 }
