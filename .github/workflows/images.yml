@@ -4,8 +4,10 @@ name: Images
 on:
   pull_request:
     types: [opened, synchronize, reopened, ready_for_review]
+    # Seulement si l'image, les scripts ou les dépendances changent : la file GitHub est partagée.
+    paths: ['**/Dockerfile*', '.dockerignore', 'scripts/**', 'pnpm-lock.yaml', '.github/workflows/images.yml']
   push:
-    branches: [main, lot/service]
+    branches: [main]
   workflow_dispatch:
 permissions:
   contents: read
