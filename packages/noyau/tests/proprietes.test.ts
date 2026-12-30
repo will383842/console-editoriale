@@ -1,4 +1,4 @@
-import fc from 'fast-check';
+import * as fc from 'fast-check';
 import { describe, expect, it } from 'vitest';
 import {
   NIVEAUX, ROLES, allumer, allumerGroupe, archiver, changerNiveau, confirmerPlusTard, construireExport, eteindre,
