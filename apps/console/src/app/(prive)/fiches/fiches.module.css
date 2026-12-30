@@ -1,0 +1,148 @@
+.liens {
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.75rem;
+}
+.carte {
+  padding: 1.25rem;
+  border: 1px solid var(--bord);
+  border-radius: var(--rayon);
+  background: var(--surface);
+}
+.carte > * + * {
+  margin-top: 0.9rem;
+}
+.carte h2,
+.titre {
+  margin: 0;
+  font-size: 1.15rem;
+}
+.carte h3 {
+  margin: 0;
+  font-size: 1rem;
+}
+.carte p,
+.doux {
+  margin: 0;
+}
+.doux {
+  color: var(--texte-doux);
+  font-size: 0.9rem;
+}
+.raisons {
+  margin: 0;
+  padding-left: 1.2rem;
+}
+.raisons li + li {
+  margin-top: 0.35rem;
+}
+.cote {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(18rem, 100%), 1fr));
+  gap: 1rem;
+  align-items: start;
+}
+.mots {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.details {
+  display: grid;
+  grid-template-columns: minmax(8rem, 14rem) minmax(0, 1fr);
+  gap: 0.4rem 1rem;
+  margin: 0;
+}
+.details dt {
+  color: var(--texte-doux);
+}
+.details dd {
+  margin: 0;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.liste {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.liste > li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem 1rem;
+  padding: 0.75rem 0;
+  border-top: 1px solid var(--bord);
+}
+.grandit {
+  flex: 1 1 14rem;
+  min-width: 0;
+}
+.repli {
+  border: 1px solid var(--bord);
+  border-radius: var(--rayon);
+  background: var(--surface);
+}
+.repli > summary {
+  display: flex;
+  align-items: center;
+  min-height: 2.75rem;
+  padding: 0 1.25rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+.repli > summary::before {
+  content: '▸';
+  margin-right: 0.6rem;
+}
+.repli[open] > summary::before {
+  content: '▾';
+}
+.dedans {
+  padding: 0 1.25rem 1.25rem;
+}
+.dedans > * + * {
+  margin-top: 0.9rem;
+}
+.groupe {
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+.groupe legend {
+  padding: 0;
+  font-weight: 700;
+}
+.personne {
+  padding: 0.75rem;
+  border: 1px solid var(--bord);
+  border-radius: var(--rayon);
+}
+.personne > * + * {
+  margin-top: 0.6rem;
+}
+.ligne {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 0.75rem;
+}
+.apercu {
+  padding: 0.75rem;
+  border: 1px solid var(--bord);
+  border-radius: var(--rayon);
+  background: var(--fond);
+}
+
+@media (max-width: 48rem) {
+  .details {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0;
+  }
+  .details dd {
+    margin-bottom: 0.6rem;
+  }
+}
+.contents {
+  display: contents;
+}
