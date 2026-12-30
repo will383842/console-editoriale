@@ -9,12 +9,10 @@ import { EQUIPE } from '@/serveur/roles';
 import { listerSauvegardes } from '@/serveur/sauvegarde';
 import { dateFr, momentFr, pluriel } from './usages/format';
 import { LienFiche } from './usages/Lignes';
-import { lireAujourdhui, type LigneDatee, type LigneFiche } from './usages/lecture';
+import { LIGNES_PAR_BLOC, lireAujourdhui, type LigneDatee, type LigneFiche } from './usages/lecture';
 import s from './usages/suivi.module.css';
 
 export const metadata: Metadata = { title: 'Aujourd’hui' };
-
-const VISIBLES = 20;
 
 function Bloc<T extends LigneFiche>({
   id, titre, lignes, detail,
@@ -24,7 +22,7 @@ function Bloc<T extends LigneFiche>({
     <section className={s.bloc} id={id}>
       <h2>{titre}</h2>
       <ul className={s.liste}>
-        {lignes.slice(0, VISIBLES).map((l) => (
+        {lignes.slice(0, LIGNES_PAR_BLOC).map((l) => (
           <li key={l.numero}>
             <LienFiche numero={l.numero} titre={l.titre}>
               {detail?.(l)}
@@ -32,8 +30,8 @@ function Bloc<T extends LigneFiche>({
           </li>
         ))}
       </ul>
-      {lignes.length > VISIBLES && (
-        <p className={s.doux}>Et {pluriel(lignes.length - VISIBLES, 'autre', 'autres')} dans vos fiches.</p>
+      {lignes.length > LIGNES_PAR_BLOC && (
+        <p className={s.doux}>Et {pluriel(lignes.length - LIGNES_PAR_BLOC, 'autre', 'autres')} dans vos fiches.</p>
       )}
     </section>
   );

@@ -1,6 +1,6 @@
 /** Ce que montrent « Aujourd'hui » et « Où c'est sorti ». Les règles viennent du noyau. */
 import {
-  ajouterJours, blocagesAllumage, exportables, jourParis, prochainAllumagePossible, statut, versionEnAttente, vuePour,
+  ajouterJours, blocagesAllumage, exportables, jourParis, prochainAllumagePossible, statut, versionEnAttente, vuesPour,
   type CodeBlocage, type Fiche, type Instant, type Jour,
 } from '@console/noyau';
 import type { Lecture } from '@/serveur/contexte';
@@ -9,6 +9,8 @@ import { chargerToutesLesFiches, conditionVisibilite, dernierAllumage } from '@/
 /** Les droits sont annoncés à partir de ce nombre de jours avant leur fin. */
 export const JOURS_AVANT_FIN_DES_DROITS = 60;
 export const SORTIES_PAR_PAGE = 25;
+/** Lignes montrées par bloc sur « Aujourd'hui ». */
+export const LIGNES_PAR_BLOC = 20;
 
 export interface LigneFiche {
   numero: string;
@@ -27,7 +29,7 @@ const ligne = (f: Fiche): LigneFiche => ({ numero: f.numero, titre: f.titre });
 /** Toutes les fiches pour les règles, et celles que ce rôle peut lire. */
 function charger({ db, session }: Lecture) {
   const toutes = chargerToutesLesFiches(db);
-  const vues = toutes.flatMap((f) => vuePour(f, session.compte.role, toutes) ?? []);
+  const vues = vuesPour(toutes, session.compte.role);
   return { toutes, vues };
 }
 
@@ -72,7 +74,11 @@ export function lireAujourdhui(lecture: Lecture, maintenant: Instant) {
     allumees: allumees.filter((f) => dehors.has(f.numero)).map(ligne),
     retenues: allumees
       .filter((f) => !dehors.has(f.numero))
-      .map((f): LigneRetenue => ({ ...ligne(f), raisons: raisonsRetenue(completes.get(f.numero)!, lecture, toutes, maintenant) })),
+      .map((f, i): LigneRetenue => ({
+        ...ligne(f),
+        // Chaque raison relit toutes les fiches : on ne la cherche que pour les lignes montrées.
+        raisons: i < LIGNES_PAR_BLOC ? raisonsRetenue(completes.get(f.numero)!, lecture, toutes, maintenant) : [],
+      })),
     // Une fiche archivée encore en ligne reste signalée. Les « retenues » ont déjà leur ligne.
     eteintesEnLigne: vues.filter((f) => !f.allumee && enLigne.has(f.numero)).map(ligne),
     aValider: actives
