@@ -30,11 +30,12 @@ export function visiblePour(f: Fiche, role: Role): boolean {
   return f.partageeAvecAssistant || f.niveau === 'ouvert' || f.niveau === 'eteint';
 }
 
-/** La fiche telle que ce rôle peut la lire, ou `null` si elle n'existe pas pour lui. */
-export function vuePour(f: Fiche, role: Role, toutes: Fiche[]): Fiche | null {
-  if (!visiblePour(f, role)) return null;
+const numerosVisibles = (toutes: Fiche[], role: Role) =>
+  new Set(toutes.filter((x) => visiblePour(x, role)).map((x) => x.numero));
+
+/** `f` est visible pour ce rôle : retire ce qu'il ne doit pas y lire. */
+function masquer(f: Fiche, role: Role, visibles: ReadonlySet<string>): Fiche {
   if (role === 'proprietaire') return f;
-  const visibles = new Set(toutes.filter((x) => visiblePour(x, role)).map((x) => x.numero));
   const partagee = f.partageeAvecAssistant;
   return {
     ...f,
@@ -42,4 +43,16 @@ export function vuePour(f: Fiche, role: Role, toutes: Fiche[]): Fiche | null {
     reponsesRequises: partagee ? f.reponsesRequises.filter((n) => visibles.has(n)) : [],
     dependances: f.dependances.filter((n) => visibles.has(n)),
   };
+}
+
+/** La fiche telle que ce rôle peut la lire, ou `null` si elle n'existe pas pour lui. */
+export function vuePour(f: Fiche, role: Role, toutes: Fiche[]): Fiche | null {
+  if (!visiblePour(f, role)) return null;
+  return masquer(f, role, role === 'proprietaire' ? new Set() : numerosVisibles(toutes, role));
+}
+
+/** `vuePour` sur toutes les fiches d'un coup : les cachées sont absentes du résultat. */
+export function vuesPour(toutes: Fiche[], role: Role): Fiche[] {
+  const visibles = numerosVisibles(toutes, role);
+  return toutes.filter((f) => visiblePour(f, role)).map((f) => masquer(f, role, visibles));
 }

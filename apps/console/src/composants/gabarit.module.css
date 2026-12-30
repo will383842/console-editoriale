@@ -64,12 +64,14 @@
 }
 
 @media (max-width: 48rem) {
+  /* En colonne, menu collé en bas : texte agrandi, il passe sur deux lignes sans rien cacher. */
   .cadre {
-    display: block;
-    padding-bottom: calc(4rem + env(safe-area-inset-bottom));
+    display: flex;
+    flex-direction: column;
   }
   .entete {
     display: flex;
+    flex-wrap: wrap;
     align-items: center;
     justify-content: space-between;
     gap: 0.75rem;
@@ -81,8 +83,9 @@
     display: none;
   }
   .menu {
-    position: fixed;
-    inset: auto 0 0;
+    position: sticky;
+    bottom: 0;
+    order: 1;
     z-index: 10;
     padding: 0.25rem 0.25rem calc(0.25rem + env(safe-area-inset-bottom));
     border-top: 1px solid var(--bord);
@@ -91,6 +94,7 @@
   .menu ul {
     position: static;
     display: flex;
+    flex-wrap: wrap;
   }
   .menu li {
     flex: 1 1 auto;
@@ -103,6 +107,7 @@
     text-align: center;
   }
   .contenu {
+    flex: 1;
     padding: 1.25rem 1rem;
   }
 }

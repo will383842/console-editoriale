@@ -1,33 +1,55 @@
 /**
  * Remet une sauvegarde à la place des données. Console arrêtée.
- * La sauvegarde est vérifiée, puis l'état actuel est gardé, puis on remplace.
+ * La sauvegarde est vérifiée, l'état actuel est gardé, la copie est adaptée
+ * (la même règle que l'écran : rien ne se rallume), puis on remplace.
  */
-import { copyFileSync, existsSync, mkdirSync, renameSync, rmSync } from 'node:fs';
+import { copyFileSync, existsSync, mkdirSync, mkdtempSync, renameSync, rmSync } from 'node:fs';
 import path from 'node:path';
 import Database from 'better-sqlite3';
-import { lireMigrations, ouvrirBase } from '../../apps/console/src/serveur/base';
-import { ecrireJournal } from '../../apps/console/src/serveur/journal';
+import { lireMigrations, ouvrirBase, type Migration } from '../../apps/console/src/serveur/base';
+import { ErreurConsole } from '../../apps/console/src/serveur/erreurs';
+import {
+  adapter,
+  controler,
+  COPIE_REFUSEE,
+  COPIE_TROP_RECENTE,
+  lireEtat,
+  type EtatActuel,
+} from '../../apps/console/src/serveur/restauration';
 import { sauvegarderMaintenant } from '../../apps/console/src/serveur/sauvegarde';
-import { fermerToutesLesSessions } from '../../apps/console/src/serveur/sessions';
 import { fichierBase, Refus } from './commun';
 
 const ABIMEE = 'Cette sauvegarde est abîmée ou n’est pas une sauvegarde de la console.';
 
-function verifier(chemin: string, versionConnue: number): void {
-  let db: Database.Database | undefined;
-  let version: number;
+function verifier(chemin: string, migrations: Migration[]): void {
   try {
-    db = new Database(chemin, { fileMustExist: true });
-    if (db.pragma('integrity_check', { simple: true }) !== 'ok') throw new Refus(ABIMEE);
-    db.prepare('SELECT 1 FROM comptes, fiches LIMIT 1').get();
-    version = (db.prepare('SELECT max(numero) AS n FROM schema_migrations').get() as { n: number }).n;
-  } catch {
-    throw new Refus(ABIMEE);
-  } finally {
-    db?.close();
+    controler(chemin, migrations);
+  } catch (erreur) {
+    if (!(erreur instanceof ErreurConsole)) throw erreur;
+    if (erreur.message === COPIE_REFUSEE) throw new Refus(ABIMEE);
+    if (erreur.message === COPIE_TROP_RECENTE) {
+      throw new Refus('Cette sauvegarde vient d’une version plus récente de la console. Mettez la console à jour.');
+    }
+    throw new Refus(erreur.message);
   }
-  if (version > versionConnue) {
-    throw new Refus('Cette sauvegarde vient d’une version plus récente de la console. Mettez la console à jour.');
+}
+
+/** L'état d'avant, lu sur une copie mise à jour. Illisible : `null`, et tout arrivera éteint. */
+async function lireAvant(avant: string | null, travail: string, migrations: Migration[]): Promise<EtatActuel | null> {
+  if (!avant) return null;
+  const dossier = path.join(travail, 'avant');
+  try {
+    mkdirSync(dossier, { mode: 0o700 });
+    copyFileSync(avant, fichierBase(dossier));
+    const base = await ouvrirBase({ dossier, migrations });
+    try {
+      if (base.db.pragma('integrity_check', { simple: true }) !== 'ok') return null;
+      return lireEtat(base.db);
+    } finally {
+      base.fermer();
+    }
+  } catch {
+    return null;
   }
 }
 
@@ -56,41 +78,46 @@ async function garderActuelle(racine: string): Promise<string | null> {
   }
 }
 
+export interface Restauration {
+  /** Où est gardé l'état d'avant. */
+  avant: string | null;
+  /** Numéros des fiches arrivées éteintes. */
+  eteintes: string[];
+  /** Faux : la base d'avant était absente ou illisible. */
+  comparee: boolean;
+}
+
 export async function restaurer(
   racine: string,
   source: string,
   migrations = lireMigrations(),
-): Promise<{ avant: string | null }> {
+): Promise<Restauration> {
   if (!existsSync(source)) throw new Refus(`Fichier introuvable : ${source}`);
   mkdirSync(racine, { recursive: true, mode: 0o700 });
   // On travaille sur une copie : la sauvegarde d'origine ne change pas.
-  const copie = path.join(racine, `restauration-${process.pid}.partiel`);
-  const nettoyer = () => ['', '-wal', '-shm'].forEach((suite) => rmSync(copie + suite, { force: true }));
+  const travail = mkdtempSync(path.join(racine, 'restauration-commande-'));
+  const copie = fichierBase(travail);
   try {
     copyFileSync(source, copie);
-    verifier(copie, migrations.length);
+    verifier(copie, migrations);
     const avant = await garderActuelle(racine);
+    const actuelle = await lireAvant(avant, travail, migrations);
+    // La copie est adaptée à part : la base en place n'est jamais remplacée par une copie brute.
+    const preparee = await ouvrirBase({ dossier: travail, migrations });
+    let eteintes: string[];
+    try {
+      eteintes = adapter(actuelle, preparee, {
+        auteur: { id: null, identifiant: 'serveur' },
+        action: 'base.restauration',
+        details: { fichier: path.basename(source) },
+      }).map((f) => f.numero);
+    } finally {
+      preparee.fermer();
+    }
     for (const suite of ['-wal', '-shm']) rmSync(fichierBase(racine) + suite, { force: true });
     renameSync(copie, fichierBase(racine));
-
-    const base = await ouvrirBase({ dossier: racine, migrations });
-    try {
-      base.db.transaction(() => {
-        // Les anciennes connexions ne valent plus.
-        fermerToutesLesSessions(base.db);
-        ecrireJournal(base.db, {
-          le: new Date().toISOString(),
-          compteId: null,
-          auteur: 'serveur',
-          action: 'base.restauration',
-          details: { fichier: path.basename(source) },
-        });
-      })();
-    } finally {
-      base.fermer();
-    }
-    return { avant };
+    return { avant, eteintes, comparee: actuelle !== null };
   } finally {
-    nettoyer();
+    rmSync(travail, { recursive: true, force: true });
   }
 }

@@ -2,6 +2,7 @@
 
 /** Toutes les rubriques. L'envoi ne vide jamais les cases : la saisie n'est pas perdue. */
 import { PUBLICS } from '@console/noyau';
+import { unstable_rethrow } from 'next/navigation';
 import { startTransition, useActionState, useState } from 'react';
 import { Bouton, LienBouton } from '@/composants/Bouton';
 import { BoutonEnvoi } from '@/composants/BoutonEnvoi';
@@ -11,6 +12,9 @@ import type { EtatFiche } from './actions';
 import s from './fiches.module.css';
 import type { Saisie } from './saisie';
 import { PUBLICS_ECRITS, RAPPEL_INTIME } from './textes';
+
+const COUPURE =
+  'La réponse n’est pas arrivée. Votre saisie est toujours là. Elle a peut-être été enregistrée : vérifiez la fiche avant de recommencer.';
 
 interface Personne {
   nom: string;
@@ -43,7 +47,14 @@ export function Formulaire({
 }) {
   const [etat, envoyer, enCours] = useActionState(
     async (avant: EtatFiche & { revision: number }, donnees: FormData) => {
-      const suite = await action(avant, donnees);
+      let suite: EtatFiche;
+      try {
+        suite = await action(avant, donnees);
+      } catch (erreur) {
+        // Une redirection passe par ici : on la laisse faire. Le reste est une coupure.
+        unstable_rethrow(erreur);
+        return { ...avant, message: COUPURE };
+      }
       return { ...suite, revision: suite.conflit?.revision ?? avant.revision };
     },
     { revision },

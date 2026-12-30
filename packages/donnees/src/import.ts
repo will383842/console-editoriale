@@ -3,7 +3,7 @@
  * Un import n'allume jamais rien.
  */
 import type { Fiche, Instant, Usage, Version } from '@console/noyau';
-import { borner, endroit, type Erreur } from './erreurs';
+import { borner, endroit, enFrancais, type Erreur } from './erreurs';
 import * as schemas from './schemas';
 import type { EntreeJournal, TypeContenu } from './schemas';
 import { ignorer, lireSource, type ChampIgnore, type Entree, type FormatImport, type Source } from './sources';
@@ -274,7 +274,7 @@ export function preparerImport(octets: Uint8Array, existant: Existant, options: 
       identiques.push(c);
       continue;
     }
-    const controle = schemas.fiche.safeParse(c.apres);
+    const controle = schemas.fiche.safeParse(c.apres, { error: enFrancais });
     const problemes = controle.success ? [] : controle.error.issues;
     for (const p of problemes) {
       const champ = endroit(p.path);

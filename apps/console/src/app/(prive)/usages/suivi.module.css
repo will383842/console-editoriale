@@ -1,6 +1,9 @@
 /* Aujourd'hui, Où c'est sorti, Préparer une sortie. */
 /* Classe doublée : cet espace l'emporte sur les « margin: 0 » des blocs. */
 .page.page > * + * { margin-top: 1.25rem; }
+/* Un nom de support ou un titre d’un seul bloc passe à la ligne. */
+.page { overflow-wrap: anywhere; min-width: 0; }
+.choix li { max-width: 100%; }
 .doux { margin: 0; color: var(--texte-doux); font-size: 0.9rem; }
 .reperes { display: flex; flex-wrap: wrap; gap: 0.25rem 2rem; margin: 0; }
 .reperes div { display: flex; flex-wrap: wrap; gap: 0 0.4rem; }
@@ -26,7 +29,7 @@
 .lien:hover .nom { text-decoration: underline; }
 .nom { font-weight: 700; color: var(--accent); }
 .numero { margin-right: 0.5rem; color: var(--texte-doux); font-weight: 400; font-size: 0.9rem; white-space: nowrap; }
-.etiquettes { display: flex; flex-wrap: wrap; gap: 0.4rem; }
+.etiquettes { display: flex; flex-wrap: wrap; gap: 0.4rem; max-width: 100%; }
 .raison { color: var(--danger); font-weight: 700; font-size: 0.9rem; }
 
 .sortie { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.5rem 1rem; }
@@ -61,5 +64,6 @@
 .mots { margin: 0; white-space: pre-line; }
 
 @media (max-width: 48rem) {
-  .compteurs { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  /* Deux colonnes, une seule si le texte est agrandi : les mots ne se coupent pas. */
+  .compteurs { grid-template-columns: repeat(auto-fit, minmax(min(8rem, 100%), 1fr)); }
 }

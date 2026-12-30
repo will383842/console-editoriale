@@ -1,4 +1,5 @@
 /** Une erreur dit toujours où elle est. */
+import type { z } from 'zod';
 import { LIMITES } from './limites';
 
 export interface Erreur {
@@ -35,3 +36,13 @@ export function endroit(chemin: readonly PropertyKey[]): string {
     '',
   );
 }
+
+/** Les phrases de Zod, en français. Un message écrit dans le schéma passe avant. */
+export const enFrancais: z.core.$ZodErrorMap = (p) => {
+  if (p.input === undefined) return 'Information absente.';
+  if (p.code === 'invalid_value') return `Valeur non reconnue. Attendu : ${p.values.join(', ')}.`;
+  if (p.code === 'unrecognized_keys') return `Champ inconnu : ${p.keys.join(', ').slice(0, 200)}.`;
+  if (p.code === 'too_big') return 'Valeur trop longue ou trop grande.';
+  if (p.code === 'too_small') return 'Valeur trop courte ou trop petite.';
+  return 'Valeur non reconnue.';
+};
