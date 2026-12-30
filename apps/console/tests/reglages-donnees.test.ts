@@ -279,6 +279,25 @@ describe('copie chiffrée et restauration', () => {
     expect(fiches().some((f) => f.allumee)).toBe(false);
   });
 
+  it('ne rend ni un partage repris à l’assistant, ni une première confirmation effacée', async () => {
+    const [a, b] = fiches().filter((f) => !f.allumee).map((f) => f.numero) as [string, string];
+    const changer = (numero: string, sur: object) =>
+      m.faire('proprietaire', (e) => {
+        const lue = lireFiche(e, numero)!;
+        enregistrerFiche(e, { ...lue.fiche, ...sur }, lue.revision);
+      });
+    const avant = { partageeAvecAssistant: true, premiereConfirmationLe: '2027-01-01T00:00:00.000Z' };
+    changer(a, avant);
+    changer(b, avant);
+    const copie = await copier();
+    changer(a, { partageeAvecAssistant: false, premiereConfirmationLe: null });
+    const vu = await preparerRestauration(m.base, proprio(), { copie: copie.contenu, phrase: PHRASE });
+    await restaurer(m.base, proprio(), { jeton: vu.jeton, mot: 'RESTAURER' });
+    const lire = (numero: string) => fiches().find((f) => f.numero === numero)!;
+    expect(lire(a)).toMatchObject({ partageeAvecAssistant: false, premiereConfirmationLe: null });
+    expect(lire(b)).toMatchObject(avant);
+  });
+
   it('refuse avec un message tout geste fait pendant le remplacement : rien n’est perdu en silence', async () => {
     const copie = await copier();
     const vu = await preparerRestauration(m.base, proprio(), { copie: copie.contenu, phrase: PHRASE });

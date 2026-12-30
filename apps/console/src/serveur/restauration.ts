@@ -94,6 +94,20 @@ export function adapter(actuelle: EtatActuel | null, preparee: Base, trace: Trac
       const eteinte = eteindre(lue.fiche, { role: 'proprietaire', maintenant });
       if (eteinte.ok) enregistrerFiche(e, eteinte.valeur, lue.revision);
     }
+    // Ce qui a été repris à l'assistant, ou une première confirmation effacée depuis, ne revient pas.
+    for (const f of actuelle?.fiches ?? []) {
+      const lue = lireFiche(e, f.numero);
+      if (!lue) continue;
+      const partageeAvecAssistant = lue.fiche.partageeAvecAssistant && f.partageeAvecAssistant;
+      const premiereConfirmationLe =
+        lue.fiche.premiereConfirmationLe === f.premiereConfirmationLe ? f.premiereConfirmationLe : null;
+      if (
+        partageeAvecAssistant !== lue.fiche.partageeAvecAssistant ||
+        premiereConfirmationLe !== lue.fiche.premiereConfirmationLe
+      ) {
+        enregistrerFiche(e, { ...lue.fiche, partageeAvecAssistant, premiereConfirmationLe }, lue.revision);
+      }
+    }
     // Un numéro déjà donné n'est jamais redonné.
     for (const c of actuelle?.compteurs ?? []) {
       db.prepare(

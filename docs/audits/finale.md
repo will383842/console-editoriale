@@ -40,6 +40,8 @@ Preuve : R = essai rouge avant la correction, vert après.
 7. Des étiquettes « Été » et « été » déjà créées restent deux : utilisez « Réunir ».
 8. Au téléphone, texte doublé, le menu prend encore un quart de l'écran. Les doutes de `audit-1.md` non cités ici restent ouverts.
 
+**Suite donnée après la relecture** : points 1 et 2 corrigés (un partage repris à l'assistant et une première confirmation effacée ne reviennent plus). Les essais par l'écran sont maintenant jouables sous Windows.
+
 ## Pas testé
 
 - Image Docker, compose et Caddy (pas de Docker ici). Le HTTPS a été joué avec un petit mandataire local et un certificat d'essai.
