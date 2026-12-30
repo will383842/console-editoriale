@@ -187,8 +187,12 @@ test.describe('comptes prêts', () => {
 
 test('la variable d’horloge ne fait rien sans le fichier des essais', async () => {
   // L'application ne la lit nulle part : seul recettes-a-horloge.mjs la connaît.
-  const { execSync } = await import('node:child_process');
+  const { globSync, readFileSync, statSync } = await import('node:fs');
+  const path = await import('node:path');
   const { APPLICATION } = await import('./chemins');
-  const trouve = execSync('grep -rl HORLOGE_ESSAI src scripts ../../packages/*/src ../../docker || true', { cwd: APPLICATION }).toString();
-  expect(trouve).toBe('');
+  const fichiers = globSync(['src/**/*', 'scripts/**/*', '../../packages/*/src/**/*', '../../docker/**/*'], { cwd: APPLICATION })
+    .map((f) => path.join(APPLICATION, f))
+    .filter((f) => statSync(f).isFile());
+  expect(fichiers.length).toBeGreaterThan(50);
+  expect(fichiers.filter((f) => readFileSync(f, 'utf8').includes('HORLOGE_ESSAI'))).toEqual([]);
 });

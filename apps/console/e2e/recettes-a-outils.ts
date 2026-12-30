@@ -2,6 +2,7 @@
 import { execFile } from 'node:child_process';
 import { readFileSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
+import { pathToFileURL } from 'node:url';
 import { promisify } from 'node:util';
 import type { Role } from '@console/noyau';
 import type { Page } from '@playwright/test';
@@ -35,7 +36,8 @@ export const test = commun.extend<{ horloge: Horloge }>({
   },
   reglagesServeur: async ({ horloge }, fournir, infos) => {
     await fournir({
-      NODE_OPTIONS: `--import ${path.join(APPLICATION, 'e2e/recettes-a-horloge.mjs')}`,
+      // Une adresse file:// : Windows refuse un chemin « C:\\… » ici.
+      NODE_OPTIONS: `--import ${pathToFileURL(path.join(APPLICATION, 'e2e/recettes-a-horloge.mjs')).href}`,
       HORLOGE_ESSAI: horloge.fichier,
       EXPORT_PUBLIC: infos.outputPath('export-du-serveur.json'),
     });

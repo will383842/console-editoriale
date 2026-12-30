@@ -76,7 +76,8 @@ test.describe('avec des fiches', () => {
     await expect(page.getByLabel('Ce qui sera copié')).toHaveValue(attendu);
     await page.getByRole('button', { name: 'Copier' }).click();
     await expect(page.getByText('Copié. Collez le texte')).toBeVisible();
-    expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(attendu);
+    // Le presse-papiers de Windows rend « \r\n ».
+    expect((await page.evaluate(() => navigator.clipboard.readText())).replaceAll('\r\n', '\n')).toBe(attendu);
     await regarder(page, 'suivi-sorties-apercu');
     await page.getByLabel('Lien de la publication').fill('https://exemple.test/lettre-12');
     await page.getByRole('button', { name: 'C’est publié' }).click();
