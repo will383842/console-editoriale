@@ -2,7 +2,10 @@
  * Recettes A, scénario 6 : assistant, lecteur et visiteur sans compte.
  * Chaque écran, chaque adresse devinée, et chaque action appelée directement.
  */
+import { existsSync, readFileSync, readdirSync } from 'node:fs';
+import path from 'node:path';
 import type { Page } from '@playwright/test';
+import { APPLICATION } from './chemins';
 import {
   ACTIONS, MOT_DE_PASSE, appeler, expect, jour, lireBase, photo, preparer, regarder, test, type Envoi, type Jetons,
 } from './recettes-a-outils';
@@ -131,8 +134,9 @@ interface Essai {
   envoi: Envoi;
 }
 
-/** Actions ouvertes sans rôle, essayées à part (scénario 1 et ci-dessous). */
+/** Actions ouvertes sans rôle : connexion et premier démarrage (scénario 1), les autres à la fin. */
 const SANS_ROLE = ['connexion', 'premierDemarrage', 'deconnexion', 'accepter'];
+const EXEMPLE = path.join(APPLICATION, '../../docs/exemples/activation-v4.json');
 
 test('chaque action appelée directement : refusée sans le droit, acceptée avec', async ({ serveur, isMobile }) => {
   test.skip(isMobile, 'Aucun écran ici : une seule fois suffit.');
@@ -222,9 +226,17 @@ test('chaque action appelée directement : refusée sans le droit, acceptée ave
   await essayer({ nom: 'voirImport', droit: 'proprietaire', envoi: { seul: { fichier: fichier() } } }, (t) =>
     expect(t).toMatch(/donnees|erreur/),
   );
-  // Un import qui crée vraiment une fiche : l'export complet d'une console, avec un numéro neuf.
-  const complet = await appeler(serveur, jetons.proprietaire, 'telechargement', { valeurs: ['public'] });
-  expect(complet.texte).toContain('export-public');
+  // Un import : l'aperçu donne une empreinte, que seul le propriétaire obtient.
+  const exemple = () => new Blob([readFileSync(EXEMPLE)], { type: 'application/json' });
+  const importation = () => ({ fichier: exemple(), typeParDefaut: 'preuve' });
+  const apercu = await appeler(serveur, jetons.proprietaire, 'voirImport', { seul: importation() });
+  const empreinte = /"empreinte":"([0-9a-f]{64})"/.exec(apercu.texte)?.[1];
+  expect(empreinte, apercu.texte.slice(0, 600)).toBeTruthy();
+  await essayer(
+    { nom: 'voirImport', droit: 'proprietaire', envoi: { seul: importation() } },
+    contient('"empreinte"'),
+  );
+  await essayer({ nom: 'faireImport', droit: 'proprietaire', envoi: { seul: { ...importation(), empreinte: empreinte! } } });
 
   // ——— Son propre compte : ouvert aux trois rôles, fermé à un visiteur.
   const nouveau = 'une autre phrase inventée';
@@ -234,9 +246,53 @@ test('chaque action appelée directement : refusée sans le droit, acceptée ave
   await essayer({ nom: 'motDePasse', droit: 'tous', envoi: { avant: { ancien: MOT_DE_PASSE, nouveau, confirmation: nouveau } } });
   await essayer({ nom: 'fermerSessions', droit: 'proprietaire', envoi: { valeurs: [] } });
 
-  expect(
-    ACTIONS.map((a) => a.nom).filter((n) => !faits.has(n) && !SANS_ROLE.includes(n)).sort(),
-  ).toEqual(['abandonnerRestauration', 'faireImport', 'faireRestauration', 'voirRestauration']);
+  // ——— Restauration. Ses effets sont d'abord sur le disque : on les regarde aussi.
+  const sauvegarde = readdirSync(path.join(serveur.dossier, 'sauvegardes')).filter((n) => n.endsWith('.sqlite')).sort()[0]!;
+  const preparations = () => {
+    const dossier = path.join(serveur.dossier, 'restauration');
+    return existsSync(dossier) ? readdirSync(dossier).sort() : [];
+  };
+  const jetonDe = (texte: string) => /"jeton":"([0-9a-f]{32})"/.exec(texte)?.[1];
+  // Le mot de passe de l'assistant a changé, pas sa session : les refus restent de vrais refus de rôle.
+  const refusRestauration = async (nom: string, envoi: Envoi) => {
+    const avant = photo(serveur.dossier);
+    const prets = preparations();
+    for (const [jeton, origine] of [[null], [jetons.lecteur], [jetons.assistant], [jetons.proprietaire, 'https://ailleurs.exemple.test']]) {
+      const r = await appeler(serveur, jeton ?? null, nom, envoi, origine ?? serveur.adresse);
+      expect(jetonDe(r.texte), nom).toBeUndefined();
+      expect(preparations(), nom).toEqual(prets);
+      expect(photo(serveur.dossier), nom).toBe(avant);
+    }
+    faits.add(nom);
+  };
+  const preparerRetour = async () => {
+    const r = await appeler(serveur, jetons.proprietaire, 'voirRestauration', { seul: { sauvegarde } });
+    const jeton = jetonDe(r.texte);
+    expect(jeton, r.texte.slice(0, 600)).toBeTruthy();
+    return jeton!;
+  };
+  await refusRestauration('voirRestauration', { seul: { sauvegarde } });
+  const premier = await preparerRetour();
+  await refusRestauration('abandonnerRestauration', { valeurs: [premier] });
+  await appeler(serveur, jetons.proprietaire, 'abandonnerRestauration', { valeurs: [premier] });
+  expect(preparations()).not.toContain(premier);
+
+  const second = await preparerRetour();
+  const restaurer = { avant: { jeton: second, mot: 'RESTAURER' } };
+  await refusRestauration('faireRestauration', restaurer);
+  const avantRetour = photo(serveur.dossier);
+  await appeler(serveur, jetons.proprietaire, 'faireRestauration', restaurer);
+  expect(photo(serveur.dossier)).not.toBe(avantRetour);
+
+  // ——— Les deux actions ouvertes à un visiteur.
+  const avant = photo(serveur.dossier);
+  await appeler(serveur, null, 'deconnexion', { valeurs: [] });
+  const faux = await appeler(serveur, null, 'accepter', { avant: { jeton: 'jeton-devine', nouveau, confirmation: nouveau } });
+  expect(faux.texte).toContain('Ce lien ne sert plus');
+  expect(photo(serveur.dossier)).toBe(avant);
+
+  // Plus aucune action sans essai : une nouvelle action fait échouer ce test.
+  expect(ACTIONS.map((a) => a.nom).filter((n) => !faits.has(n) && !SANS_ROLE.includes(n))).toEqual([]);
 });
 
 test('l’assistant ne touche à rien de caché, et l’on ne lui dit pas que cela existe', async ({ serveur, isMobile }) => {
