@@ -1,4 +1,4 @@
-Lisez AGENTS.md, docs/SPECIFICATION.md, docs/DECISIONS.md, docs/audits, docs/recettes et docs/livraisons. Branche : lot/finale, créée depuis origin/main. Données fictives seulement (« Camille Exemple », `exemple.test`).
+Lisez AGENTS.md, docs/SPECIFICATION.md, docs/DECISIONS.md, docs/audits, docs/recettes et docs/livraisons. Branche : lot/finale, créée depuis origin/lot/reunion-9 (contenu à venir de main). Données fictives seulement (« Camille Exemple », `exemple.test`).
 
 Vous faites la DERNIÈRE relecture avant usage réel, avec un œil neuf : ne tenez aucun bilan pour vrai sans l'avoir vérifié dans le code ou en marche. Question centrale : par quel chemin une fiche non validée, éteinte, « plus tard », « jamais » ou aux droits expirés pourrait-elle sortir (export, site, assistant, journal, import, restauration, copie, messages d'erreur) ?
 
