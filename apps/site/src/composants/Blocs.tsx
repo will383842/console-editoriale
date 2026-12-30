@@ -39,27 +39,32 @@ const ETIQUETTE: Record<string, string> = {
 };
 
 /** Sur une page qui renvoie ailleurs (l'accueil), un long texte est résumé. */
-function Corps({ element, bloc }: { element: Element; bloc: Bloc }) {
-  if (bloc.suite && element.texte.length > 200) return <p>{extrait(element.texte, 150)}</p>;
-  return <Texte texte={element.texte} />;
+function Corps({ element, bloc, secondaire }: { element: Element; bloc: Bloc; secondaire?: boolean }) {
+  const classe = secondaire ? 'secondaire' : undefined;
+  if (bloc.suite && element.texte.length > 200) return <p className={classe}>{extrait(element.texte, 150)}</p>;
+  return <div className={classe}><Texte texte={element.texte} /></div>;
 }
 
 function Carte({ element, bloc, plan }: { element: Element; bloc: Bloc; plan: Plan }) {
   const titre = element.titre;
-  const resume = () => <p>{extrait(element.texte, bloc.suite ? 130 : 200)}</p>;
+  // Sur l'accueil, à plusieurs, le titre suffit : la page complète donne le texte.
+  const titreSeul = Boolean(bloc.suite && titre && bloc.elements.length > 1);
+  const resume = () => (
+    <p className={titreSeul ? 'resume secondaire' : 'resume'}>{extrait(element.texte, bloc.suite ? 130 : 200)}</p>
+  );
   switch (bloc.forme) {
     case 'chiffres':
       return (
         <li className="carte">
           {titre && <p className="grand">{titre}</p>}
-          <Corps element={element} bloc={bloc} />
+          <Corps element={element} bloc={bloc} secondaire={titreSeul} />
         </li>
       );
     case 'citations':
       return (
         <li className="carte">
           {titre && <h3>{titre}</h3>}
-          <Corps element={element} bloc={bloc} />
+          <Corps element={element} bloc={bloc} secondaire={titreSeul} />
           <Meta element={element} />
           <LienOriginal element={element} libelle="Voir la source" />
         </li>
@@ -92,7 +97,7 @@ function Carte({ element, bloc, plan }: { element: Element; bloc: Bloc; plan: Pl
           <Meta element={element} />
           <div className="contenu">
             {titre && <h3>{titre}</h3>}
-            <Corps element={element} bloc={bloc} />
+            {!titreSeul && <Corps element={element} bloc={bloc} />}
             <LienOriginal element={element} libelle="Voir la source" />
           </div>
         </li>
@@ -105,7 +110,7 @@ export function Blocs({ blocs, plan, titrePage }: { blocs: Bloc[]; plan: Plan; t
     // Un titre qui répète celui de la page reste pour les lecteurs d'écran seulement.
     const repete = bloc.titre === titrePage;
     return (
-      <section key={bloc.cle} className={`bloc ${bloc.forme}${repete ? ' sans-tete' : ''}`} aria-labelledby={`bloc-${bloc.cle}`}>
+      <section key={bloc.cle} className={`bloc ${bloc.forme}${repete ? ' sans-tete' : ''}${bloc.suite ? ' apercu' : ''}`} aria-labelledby={`bloc-${bloc.cle}`}>
         <div className={repete ? 'cache' : 'tete-bloc'}>
           <h2 id={`bloc-${bloc.cle}`}>{bloc.titre}</h2>
           {bloc.suite && (

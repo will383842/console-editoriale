@@ -74,6 +74,11 @@ main { flex: 1; display: flex; flex-direction: column; }
 .entrees a:hover { border-color: var(--accent); }
 .entrees a[aria-current] { background: var(--accent); border-color: var(--accent); color: #fff; }
 
+@media (max-width: 39.99rem) {
+  .entete ul { column-gap: var(--e2); }
+  .entete nav a { font-size: 0.95rem; }
+}
+
 /* Haut de l'accueil et des pages */
 .haut, .tete-page { background: var(--teinte); border-bottom: 1px solid var(--trait); }
 .haut > .colonne { display: grid; gap: var(--e4); align-items: center; padding-block: clamp(var(--e4), 8vw, var(--e6)); }
@@ -89,10 +94,10 @@ main { flex: 1; display: flex; flex-direction: column; }
 .haut.seul:not(.avec-photo) .haut-texte, .haut.seul:not(.avec-photo) .vedette { align-items: center; text-align: center; }
 .haut.seul:not(.avec-photo) .titre-accueil::after { margin-inline: auto; }
 
-@media (min-width: 52rem) {
+@media (min-width: 44rem) {
   .haut.avec-photo > .colonne { grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: var(--e5); }
 }
-@media (max-width: 51.99rem) {
+@media (max-width: 43.99rem) {
   .photo { max-width: 28rem; }
 }
 
@@ -114,6 +119,7 @@ main { flex: 1; display: flex; flex-direction: column; }
 .bloc ul { display: grid; gap: var(--e3); grid-template-columns: minmax(0, 1fr); min-width: 0; }
 .carte { min-width: 0; display: flex; flex-direction: column; align-items: flex-start; gap: var(--e1); }
 .carte p + p { margin-top: 0; }
+.carte div:not(.contenu) > p + p { margin-top: var(--e1); }
 .carte p { max-width: 68ch; }
 .originaux .carte, .titres .carte { background: var(--carte); border: 1px solid var(--trait); border-radius: 10px; padding: var(--e3); }
 .originaux .carte > p:last-child { margin-top: auto; }
@@ -150,6 +156,13 @@ main { flex: 1; display: flex; flex-direction: column; }
   :is(.originaux, .titres, .chiffres) li:nth-last-child(4):nth-child(3n + 1) { grid-column: span 3; }
   :is(.originaux, .titres, .chiffres) li:nth-child(n):only-child { grid-column: 1 / -1; }
 }
+/* Au téléphone, l'accueil reste court : le titre et le lien suffisent. */
+@media (max-width: 39.99rem) {
+  .secondaire { display: none; }
+}
+.apercu.liste .carte { padding-block: var(--e2); }
+.apercu.liste .carte:first-child { padding-top: 0; }
+.apercu.liste .carte:last-child { padding-bottom: 0; }
 /* Un élément seul est mis en valeur. */
 :is(.originaux, .titres) li:only-child { padding: var(--e4) var(--bord); }
 :is(.originaux, .titres, .liste) li:only-child h3 { font-size: clamp(1.25rem, 1.15rem + 0.4vw, 1.5rem); }
@@ -174,12 +187,15 @@ main { flex: 1; display: flex; flex-direction: column; }
 .meta span + time::before { content: "·"; content: "·" / ""; margin-right: 0.75rem; }
 .original, .retour { font-weight: 700; }
 
-.article { max-width: 68ch; font-size: 1.125rem; }
+.article { font-size: 1.125rem; width: 100%; max-width: calc(68ch + 2 * var(--bord)); margin-inline: auto; }
+.corps > .article { padding-inline: var(--bord); }
+.corps:has(> .article) { padding-inline: 0; }
 .article h1 { margin-bottom: var(--e2); font-size: clamp(2rem, 1.4rem + 2.6vw, 3.25rem); }
 .article .meta { margin-bottom: var(--e4); }
 
 .attente { flex: 1; display: flex; flex-direction: column; justify-content: center; align-items: center; text-align: center; padding: var(--e5) var(--bord); color: var(--doux); }
 .attente h1 { color: var(--texte); margin-bottom: var(--e2); }
+.attente h1::after { content: ""; display: block; width: 4.5rem; height: 6px; margin: var(--e3) auto 0; background: var(--accent); }
 
 .pied { border-top: 1px solid var(--trait); padding-block: var(--e2); font-size: 0.9rem; }
 
