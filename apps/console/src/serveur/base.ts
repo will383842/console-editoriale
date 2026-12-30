@@ -69,7 +69,7 @@ export async function ouvrirBase(options: OptionsBase = {}): Promise<Base> {
   const dossier = options.dossier ?? dossierDonnees();
   const migrations = options.migrations ?? lireMigrations();
   mkdirSync(dossier, { recursive: true, mode: 0o700 });
-  const db = new Database(path.join(dossier, 'console.sqlite'));
+  const db = new Database(path.join(/*turbopackIgnore: true*/ dossier, 'console.sqlite'));
   try {
     db.pragma('journal_mode = WAL');
     db.pragma('foreign_keys = ON');

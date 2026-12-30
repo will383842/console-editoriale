@@ -5,6 +5,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { lireMigrations, ouvrirBase } from '../src/serveur/base';
 import { creerFiche } from '../src/serveur/fiches';
 import { listerSauvegardes, sauvegarderMaintenant, SAUVEGARDES_GARDEES, Sauvegardeur } from '../src/serveur/sauvegarde';
+import { semer } from '../src/serveur/semences';
 import { monde, type Monde } from './outils';
 
 let dossier: string;
@@ -94,5 +95,15 @@ describe('sauvegarde', () => {
       await new Promise((r) => setTimeout(r, 2));
     }
     expect(listerSauvegardes(dossier)).toHaveLength(SAUVEGARDES_GARDEES);
+  });
+});
+
+describe('semer', () => {
+  it('remplit une base vide, puis refuse', async () => {
+    const base = await ouvrirBase({ dossier });
+    semer(base, 24);
+    expect(base.db.prepare('SELECT count(*) AS n FROM fiches').get()).toEqual({ n: 24 });
+    expect(() => semer(base, 24)).toThrow('déjà des fiches');
+    base.fermer();
   });
 });
