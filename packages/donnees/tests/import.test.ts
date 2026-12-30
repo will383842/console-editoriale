@@ -157,6 +157,22 @@ describe('export complet importé sur une base vide', () => {
   });
 });
 
+describe('relecture du code', () => {
+  it('garde deux versions au même texte sur une fiche nouvelle', () => {
+    const versions = [version(), version({ numero: 2 })];
+    const r = preparerImport(complet([fiche({ versions })]), base(), OPTIONS);
+    expect(r.fiches[0]!.fiche.versions).toEqual(versions);
+  });
+
+  it('écarte vite une longue chaîne de références, dans n’importe quel ordre', () => {
+    const chaine = Array.from({ length: 20_000 }, (_, i) => ({ id: `A-${i}`, depend_de: [`A-${i + 1}`] }));
+    const debut = performance.now();
+    const r = preparerImport(v4(...chaine), base(), { ...OPTIONS, remplacer: chaine.map((c) => c.id) });
+    expect(r.fiches).toEqual([]);
+    expect(performance.now() - debut).toBeLessThan(10_000);
+  });
+});
+
 describe('références à des fiches absentes', () => {
   it('écarte la fiche, et celles qui en dépendent, en disant où', () => {
     const r = preparerImport(

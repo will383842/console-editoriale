@@ -114,6 +114,17 @@ function fusionner(presentes: Version[], arrivees: Version[], garder: boolean) {
   return { versions, suivi };
 }
 
+/** Fiche nouvelle : les versions sont reprises telles quelles. Un texte sans numéro devient la version 1. */
+function reprendre(arrivees: Version[], garder: boolean) {
+  const versions = arrivees.map((v) => ({
+    ...v,
+    numero: v.numero || 1,
+    valideeLe: garder ? v.valideeLe : null,
+    valideePar: garder ? v.valideePar : null,
+  }));
+  return { versions, suivi: new Map(versions.map((v) => [v.numero, v.numero])) };
+}
+
 interface Candidate {
   entree: Entree;
   avant: Fiche | undefined;
@@ -127,12 +138,7 @@ function candidate(entree: Entree, avant: Fiche | undefined, garder: boolean): C
   const { droits, ...champs } = { ...(avant ? {} : entree.defauts), ...entree.champs };
   if (champs.type === undefined && !avant) champs.type = entree.defauts.type;
   const definis = Object.fromEntries(Object.entries(champs).filter(([, v]) => v !== undefined));
-  const { versions, suivi } = fusionner(
-    base.versions,
-    // Un texte sans numéro devient la version 1 d'une fiche nouvelle.
-    !avant ? entree.versions.map((v) => ({ ...v, numero: v.numero || 1 })) : entree.versions,
-    garder,
-  );
+  const { versions, suivi } = avant ? fusionner(avant.versions, entree.versions, garder) : reprendre(entree.versions, garder);
   const apres: Fiche = { ...base, ...definis, droits: { ...base.droits, ...droits }, versions };
   const differences: Difference[] = [];
   if (avant) {
@@ -165,19 +171,36 @@ function nouveauxTypes(source: Source, existant: Existant, erreurs: Erreur[]): T
 function sansReferencesAbsentes(
   aEcrire: Set<Candidate>, presents: ReadonlySet<string>, erreurs: Erreur[],
 ): void {
-  let change = true;
-  while (change) {
-    change = false;
-    const connus = new Set(presents);
-    for (const c of aEcrire) connus.add(c.apres.numero);
-    for (const c of aEcrire) {
-      const deja = new Set([...(c.avant?.dependances ?? []), ...(c.avant?.reponsesRequises ?? [])]);
-      const absentes = [...c.apres.dependances, ...c.apres.reponsesRequises].filter((n) => !connus.has(n) && !deja.has(n));
-      if (absentes.length === 0) continue;
-      erreurs.push({ endroit: c.entree.endroit, message: `Fiche citée mais absente : ${[...new Set(absentes)].join(', ')}.` });
-      aEcrire.delete(c);
-      change = true;
+  const prevus = new Set([...aEcrire].map((c) => c.apres.numero));
+  /** Pour chaque fiche absente de la base, celles qui se mettent à la citer. */
+  const citantes = new Map<string, Candidate[]>();
+  for (const c of aEcrire) {
+    const deja = new Set([...(c.avant?.dependances ?? []), ...(c.avant?.reponsesRequises ?? [])]);
+    for (const n of new Set([...c.apres.dependances, ...c.apres.reponsesRequises])) {
+      if (presents.has(n) || deja.has(n)) continue;
+      const liste = citantes.get(n);
+      if (liste) liste.push(c);
+      else citantes.set(n, [c]);
     }
+  }
+  const manquantes = new Map<Candidate, string[]>();
+  const absents = [...citantes.keys()].filter((n) => !prevus.has(n));
+  // La liste grandit pendant qu'on la parcourt : chaque numéro ne passe qu'une fois.
+  for (const n of absents) {
+    for (const c of citantes.get(n) ?? []) {
+      const deja = manquantes.get(c);
+      if (deja) deja.push(n);
+      else {
+        manquantes.set(c, [n]);
+        if (!presents.has(c.apres.numero)) absents.push(c.apres.numero);
+      }
+    }
+  }
+  for (const c of aEcrire) {
+    const absentes = manquantes.get(c);
+    if (!absentes) continue;
+    erreurs.push({ endroit: c.entree.endroit, message: `Fiche citée mais absente : ${absentes.join(', ')}.` });
+    aEcrire.delete(c);
   }
 }
 
@@ -194,7 +217,8 @@ function avertir(ecrites: Candidate[], tout: Candidate[], options: OptionsImport
   }
   const partagees = ecrites.filter((c) => c.apres.partageeAvecAssistant && !c.avant?.partageeAvecAssistant);
   if (partagees.length) messages.push(`Ces fiches seront partagées avec l’assistant : ${liste(partagees)}.`);
-  const inconnus = (options.remplacer ?? []).filter((n) => !tout.some((c) => c.avant?.numero === n));
+  const presentes = new Set(tout.flatMap((c) => (c.avant ? [c.avant.numero] : [])));
+  const inconnus = (options.remplacer ?? []).filter((n) => !presentes.has(n));
   if (inconnus.length) messages.push(`Rien à remplacer pour : ${inconnus.slice(0, 20).join(', ')}.`);
   return messages;
 }
