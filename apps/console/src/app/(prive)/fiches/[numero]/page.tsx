@@ -120,6 +120,7 @@ export default async function Page({
     ['Signal', f.signal],
     ['Risque', f.risque],
   ];
+  const remplies = rubriques.filter(([, valeur]) => valeur);
 
   return (
     <>
@@ -299,19 +300,20 @@ export default async function Page({
         )}
       </div>
 
-      <section className={s.carte} aria-labelledby="rubriques">
-        <h2 id="rubriques">La fiche</h2>
-        <dl className={s.details}>
-          {rubriques
-            .filter(([, valeur]) => valeur)
-            .map(([nom, valeur]) => (
-              <div key={nom} className={s.contents}>
-                <dt>{nom}</dt>
-                <dd>{valeur}</dd>
-              </div>
-            ))}
-        </dl>
-      </section>
+      {remplies.length > 0 && (
+        <section className={s.carte} aria-labelledby="rubriques">
+          <h2 id="rubriques">La fiche</h2>
+          <dl className={s.details}>
+            {remplies
+              .map(([nom, valeur]) => (
+                <div key={nom} className={s.contents}>
+                  <dt>{nom}</dt>
+                  <dd>{valeur}</dd>
+                </div>
+              ))}
+          </dl>
+        </section>
+      )}
 
       {!archivee && (
         <details className={s.repli}>
