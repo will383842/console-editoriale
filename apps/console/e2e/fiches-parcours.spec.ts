@@ -15,8 +15,12 @@ test('ajouter, valider, allumer, éteindre', async ({ page, entrerComme }) => {
   await page.getByRole('link', { name: 'Ajouter une fiche' }).click();
   await expect(page.getByRole('heading', { level: 1, name: 'Ajouter une fiche' })).toBeVisible();
   await regarder(page, 'fiches-ajouter');
-  await choisirType(page, 'video');
   await page.getByLabel('Titre de travail').fill('Atelier fictif à filmer');
+  // Sans type : l'écran revient au choix à faire, loin du bouton.
+  await page.getByRole('button', { name: 'Ajouter la fiche' }).click();
+  await expect(page.getByText('Ce champ est obligatoire.')).toBeInViewport();
+  await expect(page.getByRole('radio').first()).toBeFocused();
+  await choisirType(page, 'video');
   await ouvrirPrecisions(page);
   await page.getByLabel('Titre public').fill('Un atelier inventé');
   await page.getByLabel('Texte public').fill('Camille Exemple montre un atelier inventé.\nDeuxième ligne.');
@@ -24,6 +28,7 @@ test('ajouter, valider, allumer, éteindre', async ({ page, entrerComme }) => {
   await page.getByLabel('Ce contenu appartient à quelqu’un d’autre').check();
   await page.getByRole('button', { name: 'Ajouter la fiche' }).click();
   await expect(page.getByText('Obligatoire pour un contenu de tiers.').first()).toBeVisible();
+  await expect(page.getByLabel('Titulaire des droits')).toBeFocused();
   await expect(page.getByLabel('Titre de travail')).toHaveValue('Atelier fictif à filmer');
   await regarder(page, 'fiches-ajouter-refus');
   await page.getByLabel('Titulaire des droits').fill('Studio Exemple');

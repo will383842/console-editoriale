@@ -64,8 +64,18 @@ function prochainGeste(a: Aujourdhui, proprietaire: boolean): Geste {
   if (a.parStatut.allume > 0) {
     return { icone: 'sorties', titre: 'Faites vivre ce qui est allumé', detail: 'Copiez un texte validé, prêt à publier.', bouton: 'Préparer une sortie', vers: '/sorties' };
   }
+  if (a.aEcrire) {
+    const { attenduePar } = a.aEcrire;
+    return {
+      ...fiche(a.aEcrire),
+      vers: `${fiche(a.aEcrire).vers}/modifier`,
+      titre: a.aEcrire.titre,
+      detail: attenduePar ? `Écrivez son texte : « ${attenduePar} » l’attend pour sortir.` : 'Il ne lui manque que son texte.',
+      bouton: 'Écrire ce texte',
+    };
+  }
   if (Object.values(a.parStatut).some((n) => n > 0)) {
-    return { icone: 'fiches', titre: 'Préparez la suite', detail: 'Vos fiches attendent en réserve.', bouton: 'Ouvrir les fiches', vers: '/bibliotheque' };
+    return { icone: 'fiches', titre: 'Préparez la suite', detail: 'Vos fiches vous attendent.', bouton: 'Ouvrir les fiches', vers: '/bibliotheque' };
   }
   return { icone: 'allume', titre: 'Ajoutez votre première fiche', detail: 'Elle reste en réserve : rien ne sort sans vous.', bouton: 'Ajouter une fiche', vers: '/bibliotheque/ajouter' };
 }

@@ -40,7 +40,7 @@ Un essai est devenu plus strict : le refus fait à l'assistant (`recettes-a-4`).
 2. « Peut sortir » et « À décider » suivent les mêmes règles dans le noyau : la nuance reste difficile à expliquer.
 3. Les messages de blocage viennent du noyau. Ils sont justes, mais plus secs que le reste.
 4. Corrigé ensuite : le menu dit « Préparer » et « Déjà sorti ».
-5. Les types ajoutés depuis la console ont tous la même icône neutre.
+5. Corrigé ensuite : un type ajouté depuis la console a son icône et sa teinte, tirées de son code.
 6. Les champs de date suivent la langue du navigateur.
 7. Pas vus sur un vrai téléphone, ni sous Safari ou Firefox, ni avec un lecteur d'écran. Aucun débutant réel n'a essayé.
 8. Corrigé ensuite : trois essais cherchaient avec un mauvais nom de paramètre et ne filtraient rien.

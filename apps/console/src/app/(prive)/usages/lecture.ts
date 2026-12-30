@@ -64,6 +64,20 @@ function numerosEnLigne({ db, session }: Lecture): Set<string> {
   return new Set(lignes.map((l) => l.numero));
 }
 
+/**
+ * La fiche dont le texte est à écrire en premier : celle qu'une fiche prête attend, sinon une fiche « ouverte »,
+ * sinon la première en réserve. Une fiche « jamais » n'est pas proposée.
+ */
+function prochaineAEcrire(actives: Fiche[]): (LigneFiche & { attenduePar: string | null }) | null {
+  const sansTexte = actives.filter((f) => f.niveau !== 'jamais' && statut(f) === 'reserve');
+  for (const prete of actives.filter((f) => statut(f) === 'pret')) {
+    const manque = sansTexte.find((f) => prete.dependances.includes(f.numero));
+    if (manque) return { ...ligne(manque), attenduePar: prete.titre };
+  }
+  const premiere = sansTexte.find((f) => f.niveau === 'ouvert') ?? sansTexte[0];
+  return premiere ? { ...ligne(premiere), attenduePar: null } : null;
+}
+
 /** `page` : la page des fiches retenues dont on veut les raisons. */
 export function lireAujourdhui(lecture: Lecture, maintenant: Instant, page = 1) {
   const { toutes, vues } = charger(lecture);
@@ -92,6 +106,7 @@ export function lireAujourdhui(lecture: Lecture, maintenant: Instant, page = 1) 
     parStatut,
     /** Une fiche prête que rien ne bloque, si ce rôle peut l'allumer. */
     aAllumer: aAllumer ? ligne(aAllumer) : null,
+    aEcrire: prochaineAEcrire(actives),
     allumees: allumees.filter((f) => dehors.has(f.numero)).map(ligne),
     retenues: retenues.map((f, i): LigneRetenue => ({
       ...ligne(f),

@@ -37,3 +37,13 @@
 .type[data-type='conviction'] { --angle: 325; --force: 1; }
 .type[data-type='chiffre'] { --angle: 275; --force: 1; }
 .type[data-type='preuve'] { --angle: 185; --force: 1; }
+
+/* Les types ajoutés depuis la console : la teinte suit leur rang. */
+.type[data-ajoute='0'] { --angle: 150; --force: 1; }
+.type[data-ajoute='1'] { --angle: 235; --force: 1; }
+.type[data-ajoute='2'] { --angle: 110; --force: 1.1; }
+.type[data-ajoute='3'] { --angle: 15; --force: 1; }
+.type[data-ajoute='4'] { --angle: 290; --force: 1; }
+.type[data-ajoute='5'] { --angle: 60; --force: 1.1; }
+.type[data-ajoute='6'] { --angle: 200; --force: 1; }
+.type[data-ajoute='7'] { --angle: 340; --force: 1; }

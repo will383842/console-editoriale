@@ -93,6 +93,21 @@ describe('Aujourd’hui', () => {
     expect(noms(a.rappels)).toEqual(['Rappel dépassé', 'Rappel du jour']);
   });
 
+  it('propose le texte à écrire : d’abord celui qu’une fiche prête attend', () => {
+    const lire = (role: Role = 'proprietaire') => lireAujourdhui(m.lecture(role), MAINTENANT).aEcrire;
+    expect(lire()).toBeNull();
+    creer('Jamais', { niveau: 'jamais', versions: [] });
+    expect(lire()).toBeNull();
+    const plusTard = creer('Plus tard', { niveau: 'plus_tard', versions: [] });
+    expect(lire()).toMatchObject({ titre: 'Plus tard', attenduePar: null });
+    // L'assistant ne voit pas les fiches « plus tard ».
+    expect(lire('assistant')).toBeNull();
+    creer('Ouverte', { versions: [] });
+    expect(lire()).toMatchObject({ titre: 'Ouverte', attenduePar: null });
+    creer('Prête', { dependances: [plusTard.numero] });
+    expect(lire()).toMatchObject({ titre: 'Plus tard', attenduePar: 'Prête' });
+  });
+
   it('signale une fiche éteinte encore en ligne', async () => {
     const f = creer('Éteinte en ligne');
     await expect(ajouter({}, formulaire({ fiche: f.numero, support: 'site', sortiLe: '2026-01-01' }))).rejects.toThrow('REDIRECTION');

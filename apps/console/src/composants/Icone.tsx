@@ -112,8 +112,21 @@ const TYPES = [
   'conference', 'temoignage', 'histoire', 'conviction', 'chiffre', 'preuve',
 ] as const;
 
-/** Un type ajouté depuis la console prend l'icône et la teinte neutres. */
-export const iconeType = (code: string): NomIcone => TYPES.find((t) => t === code) ?? 'autre';
+/** Les icônes des types ajoutés depuis la console. À chaque rang, sa teinte dans `icones.module.css`. */
+const AJOUTES = ['etiquette', 'versions', 'personne', 'liens', 'cartes', 'fichier', 'site', 'tableau'] as const satisfies readonly NomIcone[];
+
+/** Le rang d'un type ajouté : tiré de son code, donc toujours le même. `null` pour un type d'origine. */
+export function rangTypeAjoute(code: string): number | null {
+  if (code === 'autre' || TYPES.some((t) => t === code)) return null;
+  let somme = 0;
+  for (const lettre of code) somme = (somme * 31 + lettre.codePointAt(0)!) % 9973;
+  return somme % AJOUTES.length;
+}
+
+export function iconeType(code: string): NomIcone {
+  const rang = rangTypeAjoute(code);
+  return rang === null ? (TYPES.find((t) => t === code) ?? 'autre') : AJOUTES[rang]!;
+}
 
 /** Un support est un nom libre : on reconnaît les plus courants, les autres ont un porte-voix. */
 export function iconeSupport(nom: string): NomIcone {

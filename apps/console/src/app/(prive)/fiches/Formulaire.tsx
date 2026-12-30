@@ -2,7 +2,7 @@
 
 /** Toutes les rubriques. L'envoi ne vide jamais les cases : la saisie n'est pas perdue. */
 import { PUBLICS } from '@console/noyau';
-import { startTransition, useActionState, useState } from 'react';
+import { startTransition, useActionState, useEffect, useRef, useState } from 'react';
 import { Bouton, LienBouton } from '@/composants/Bouton';
 import { BoutonEnvoi } from '@/composants/BoutonEnvoi';
 import { Case, Champ, ZoneTexte } from '@/composants/Champ';
@@ -58,6 +58,15 @@ export function Formulaire({
     },
     { revision },
   );
+  // Le premier champ à corriger est montré : le message, lui, est tout en bas.
+  const formulaire = useRef<HTMLFormElement>(null);
+  useEffect(() => {
+    if (!etat.champs) return;
+    const fautif = formulaire.current?.querySelector<HTMLElement>('[data-fautif] input, [aria-invalid]');
+    for (let repli = fautif?.closest('details'); repli; repli = repli.parentElement?.closest('details')) repli.open = true;
+    fautif?.focus({ preventScroll: true });
+    (fautif?.closest('[data-fautif]') ?? fautif)?.scrollIntoView({ block: 'center' });
+  }, [etat]);
   // Ce qui était affiché à l'ouverture, pour ne reporter que les vrais changements.
   const [ouverture] = useState(valeurs);
   const depart = JSON.parse(ouverture.personnes || '[]') as Personne[];
@@ -71,7 +80,7 @@ export function Formulaire({
   const erreurCachee = Object.keys(etat.champs ?? {}).some((nom) => !['type', 'titre', 'texte'].includes(nom));
 
   const choixDuType = (
-    <fieldset className={s.groupe} aria-describedby={erreur('type') && 'erreur-type'}>
+    <fieldset className={s.groupe} aria-describedby={erreur('type') && 'erreur-type'} data-fautif={erreur('type') && 'oui'}>
       <legend className={s.question}>Quel type de fiche ?</legend>
       {erreur('type') && (
         <p className={c.erreur} id="erreur-type">
@@ -93,6 +102,7 @@ export function Formulaire({
 
   return (
     <form
+      ref={formulaire}
       className={s.formulaire}
       noValidate
       onSubmit={(evenement) => {
