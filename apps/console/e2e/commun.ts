@@ -93,6 +93,8 @@ export const test = origine.extend<Outils>({
 
 /** À appeler sur chaque écran : capture, accessibilité, et rien qui dépasse en largeur. */
 export async function regarder(page: Page, nom: string) {
+  // Un message arrive en fondu : mesuré en route, son contraste serait faux.
+  await page.evaluate(() => Promise.allSettled(document.getAnimations().map((a) => a.finished)).then(() => undefined));
   await page.screenshot({ path: `captures/${test.info().project.name}-${nom}.png`, fullPage: true });
   const { violations } = await new AxeBuilder({ page }).analyze();
   expect(violations.map((v) => `${v.id} : ${v.nodes.map((n) => n.target.join(' ')).join(', ')}`)).toEqual([]);
