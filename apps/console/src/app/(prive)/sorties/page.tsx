@@ -1,18 +1,201 @@
+import { jourParis, type ElementPublic } from '@console/noyau';
 import type { Metadata } from 'next';
+import Link from 'next/link';
+import { Bouton, LienBouton } from '@/composants/Bouton';
+import { Champ } from '@/composants/Champ';
 import { EtatVide } from '@/composants/EtatVide';
+import { Etiquette } from '@/composants/Etiquette';
+import { Message } from '@/composants/Message';
+import { Pagination } from '@/composants/Pagination';
 import { exigerSession } from '@/serveur/next';
 import { TOUS } from '@/serveur/roles';
+import { dateFr, pluriel, premier } from '../usages/format';
+import { supportsConnus } from '../usages/lecture';
+import s from '../usages/suivi.module.css';
+import { ELEMENTS_PAR_PAGE, apercuPublic, propositions, texteACopier, type Proposition } from './lecture';
+import { Publication } from './Publication';
 
 export const metadata: Metadata = { title: 'Préparer une sortie' };
 
-export default async function Page() {
-  await exigerSession(TOUS);
+const PUBLICS = { medias: 'Médias', dirigeants: 'Dirigeants', grand_public: 'Grand public' };
+
+const adresse = (parametres: Record<string, string>) => `/sorties?${new URLSearchParams(parametres)}`;
+
+/** Tout ce que l'export public montre de cette fiche, en plus du texte. */
+function Details({ e }: { e: ElementPublic }) {
+  const lignes: [string, string | null][] = [
+    ['Titre public', e.titre],
+    ['Date', e.date && dateFr(e.date)],
+    ['Lien', e.lien],
+    ['Auteur', e.auteur],
+    ['Publics', e.publics.map((p) => PUBLICS[p]).join(', ') || null],
+    ['Supports', e.supports.join(', ') || null],
+  ];
+  return (
+    <dl className={s.reperes}>
+      {lignes.map(([nom, valeur]) =>
+        valeur ? (
+          <div key={nom}>
+            <dt>{nom} :</dt>
+            <dd>{valeur}</dd>
+          </div>
+        ) : null,
+      )}
+    </dl>
+  );
+}
+
+/** Le lecteur : l'aperçu de l'export public, rien d'autre. */
+function Apercu({ elements, page }: { elements: ElementPublic[]; page: number }) {
+  if (elements.length === 0) {
+    return <EtatVide titre="Rien n’est public">Aucun contenu n’est allumé pour le moment.</EtatVide>;
+  }
+  const pages = Math.ceil(elements.length / ELEMENTS_PAR_PAGE);
+  const courante = Math.min(pages, Math.max(1, Math.trunc(page) || 1));
   return (
     <>
-      <h1>Préparer une sortie</h1>
-      <EtatVide titre="Rien à préparer">
-        Vous choisirez un support, puis vous copierez un texte validé et allumé. La console ne publie jamais rien elle-même.
-      </EtatVide>
+      <p className={s.doux}>Voici ce qui est public aujourd’hui : {pluriel(elements.length, 'contenu', 'contenus')}.</p>
+      {elements.slice((courante - 1) * ELEMENTS_PAR_PAGE, courante * ELEMENTS_PAR_PAGE).map((e) => (
+        <article key={e.numero} className={s.apercu}>
+          <h2>{e.titre ?? 'Sans titre'}</h2>
+          <p className={s.mots}>{e.texte}</p>
+          <Details e={{ ...e, titre: null }} />
+        </article>
+      ))}
+      <Pagination page={courante} pages={pages} adresse={(n) => adresse({ page: String(n) })} />
     </>
+  );
+}
+
+function Liste({ lignes, support, recherche, page }: { lignes: Proposition[]; support: string; recherche: string; page: number }) {
+  const pages = Math.max(1, Math.ceil(lignes.length / ELEMENTS_PAR_PAGE));
+  const courante = Math.min(pages, Math.max(1, Math.trunc(page) || 1));
+  return (
+    <section className={`${s.bloc} ${s.page}`}>
+      <h2>Choisissez un contenu pour {support}</h2>
+      <form className={s.recherche} action="/sorties" role="search">
+        <input type="hidden" name="support" value={support} />
+        <Champ libelle="Chercher" name="q" type="search" defaultValue={recherche} />
+        <Bouton type="submit" variante="secondaire">
+          Chercher
+        </Bouton>
+      </form>
+      {lignes.length === 0 ? (
+        <EtatVide titre={recherche ? 'Aucun résultat' : 'Rien ne peut sortir'}>
+          {recherche ? 'Essayez un autre mot.' : 'Seules les fiches allumées, avec un texte validé, apparaissent ici.'}
+        </EtatVide>
+      ) : (
+        <ul className={s.liste}>
+          {lignes.slice((courante - 1) * ELEMENTS_PAR_PAGE, courante * ELEMENTS_PAR_PAGE).map((p) => (
+            <li key={p.element.numero}>
+              <Link className={s.lien} href={adresse({ support, fiche: p.element.numero })}>
+                <span>
+                  <span className={s.numero}>{p.element.numero}</span>
+                  <span className={s.nom}>{p.titre}</span>
+                </span>
+                <span className={s.etiquettes}>
+                  {p.prevue && <Etiquette ton="info">Prévue ici</Etiquette>}
+                  {p.dejaLe && <Etiquette ton="attention">{`Déjà sortie le ${dateFr(p.dejaLe)}`}</Etiquette>}
+                </span>
+              </Link>
+            </li>
+          ))}
+        </ul>
+      )}
+      <Pagination page={courante} pages={pages} adresse={(n) => adresse({ support, q: recherche, page: String(n) })} />
+    </section>
+  );
+}
+
+export default async function Page({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
+  const lecture = await exigerSession(TOUS);
+  const recu = await searchParams;
+  const maintenant = new Date().toISOString();
+  const page = Number(premier(recu.page));
+
+  if (lecture.session.compte.role === 'lecteur') {
+    return (
+      <div className={s.page}>
+        <h1>Ce qui est public</h1>
+        <Apercu elements={apercuPublic(lecture, maintenant)} page={page} />
+      </div>
+    );
+  }
+
+  const support = premier(recu.support).trim().slice(0, 60);
+  const recherche = premier(recu.q).slice(0, 200);
+  const numero = premier(recu.fiche);
+  const supports = supportsConnus(lecture);
+  if (support && !supports.some((n) => n.toLowerCase() === support.toLowerCase())) supports.push(support);
+  const lignes = support ? propositions(lecture, maintenant, support, numero ? '' : recherche) : [];
+  const choisie = numero ? lignes.find((p) => p.element.numero === numero) : undefined;
+
+  return (
+    <div className={s.page}>
+      <h1>Préparer une sortie</h1>
+      {premier(recu.note) === 'ok' && (
+        <Message ton="succes">
+          <p>
+            C’est noté. La console n’a rien publié. <Link href="/usages">Voir où c’est sorti</Link>
+          </p>
+        </Message>
+      )}
+      <nav aria-label="Support">
+        <p className={s.doux}>{support ? 'Support choisi' : 'Où allez-vous publier ?'}</p>
+        <ul className={s.choix}>
+          {supports.map((n) => (
+            <li key={n}>
+              <Link href={adresse({ support: n })} aria-current={n.toLowerCase() === support.toLowerCase() ? 'true' : undefined}>
+                {n}
+              </Link>
+            </li>
+          ))}
+        </ul>
+      </nav>
+      <details className={`${s.plier} ${s.sansCadre}`} open={supports.length === 0 ? true : undefined}>
+        <summary>Un autre support</summary>
+        <div>
+          <form className={s.recherche} action="/sorties">
+            <Champ libelle="Nom du support" name="support" required maxLength={60} />
+            <Bouton type="submit" variante="secondaire">
+              Choisir
+            </Bouton>
+          </form>
+        </div>
+      </details>
+      {support && !numero && <Liste lignes={lignes} support={support} recherche={recherche} page={page} />}
+      {support && numero && !choisie && (
+        <Message ton="attention">
+          <p>
+            Cette fiche ne peut pas sortir. <Link href={adresse({ support })}>Revenir à la liste</Link>
+          </p>
+        </Message>
+      )}
+      {choisie && (
+        <>
+          <p>
+            <LienBouton variante="discret" href={adresse({ support })}>
+              Choisir un autre contenu
+            </LienBouton>
+          </p>
+          <section className={s.apercu}>
+            <h2>
+              <span className={s.numero}>{choisie.element.numero}</span>
+              {choisie.titre}
+            </h2>
+            {choisie.dejaLe && <Message ton="attention">Déjà sortie sur {support} le {dateFr(choisie.dejaLe)}.</Message>}
+            <Details e={choisie.element} />
+          </section>
+          <Publication
+            key={`${choisie.element.numero}-${support}`}
+            fiche={choisie.element.numero}
+            support={support}
+            versionNumero={choisie.versionNumero}
+            texte={texteACopier(choisie.element)}
+            jour={jourParis(maintenant)}
+          />
+        </>
+      )}
+    </div>
   );
 }

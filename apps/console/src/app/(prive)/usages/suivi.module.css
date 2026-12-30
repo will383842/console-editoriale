@@ -1,0 +1,62 @@
+/* Aujourd'hui, Où c'est sorti, Préparer une sortie. */
+.page > * + * { margin-top: 1.25rem; }
+.doux { margin: 0; color: var(--texte-doux); font-size: 0.9rem; }
+.reperes { display: flex; flex-wrap: wrap; gap: 0.25rem 2rem; margin: 0; }
+.reperes div { display: flex; flex-wrap: wrap; gap: 0 0.4rem; }
+.reperes dt { color: var(--texte-doux); }
+.reperes dd { margin: 0; font-weight: 700; }
+
+.compteurs { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0.75rem; margin: 0; padding: 0; list-style: none; }
+.compteurs a, .compteurs span.case {
+  display: flex; flex-direction: column; height: 100%; padding: 0.75rem 1rem;
+  border: 1px solid var(--bord); border-radius: var(--rayon); background: var(--surface);
+  color: var(--texte); text-decoration: none;
+}
+.compteurs a:hover { border-color: var(--accent); }
+.compteurs strong { font-size: 1.6rem; line-height: 1.2; }
+
+.bloc h2 { margin: 0 0 0.5rem; font-size: 1.1rem; }
+.liste { margin: 0; padding: 0; list-style: none; border: 1px solid var(--bord); border-radius: var(--rayon); background: var(--surface); }
+.liste > li { padding: 0.5rem 1rem; }
+.liste > li + li { border-top: 1px solid var(--bord); }
+.liste p { margin: 0; }
+
+.lien { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0 1rem; min-height: 2.75rem; color: var(--texte); text-decoration: none; }
+.lien:hover .nom { text-decoration: underline; }
+.nom { font-weight: 700; color: var(--accent); }
+.numero { margin-right: 0.5rem; color: var(--texte-doux); font-weight: 400; font-size: 0.9rem; white-space: nowrap; }
+.etiquettes { display: flex; flex-wrap: wrap; gap: 0.4rem; }
+.raison { color: var(--danger); font-weight: 700; font-size: 0.9rem; }
+
+.sortie { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.5rem 1rem; }
+.sortie > div:first-child { flex: 1 1 18rem; min-width: 0; }
+.adresse { display: inline-flex; align-items: center; min-height: 2.75rem; overflow-wrap: anywhere; }
+
+.plier { border: 1px solid var(--bord); border-radius: var(--rayon); background: var(--surface); }
+.plier > summary { display: flex; align-items: center; min-height: 2.75rem; padding: 0 1rem; font-weight: 700; cursor: pointer; color: var(--accent); }
+.plier > div { padding: 0 1rem 1rem; }
+.sansCadre { border: 0; background: transparent; }
+.sansCadre > summary { padding: 0; font-weight: 400; }
+.sansCadre > div { padding: 0; }
+.formulaire { display: grid; gap: 0.75rem; max-width: 34rem; }
+.formulaire > button { justify-self: start; }
+
+.choix { display: flex; flex-wrap: wrap; gap: 0.5rem; margin: 0; padding: 0; list-style: none; }
+.choix a {
+  display: flex; align-items: center; justify-content: center; min-height: 2.75rem; min-width: 2.75rem; padding: 0 1rem;
+  border: 1px solid var(--bord-fort); border-radius: 99px; background: var(--surface); color: var(--texte); text-decoration: none;
+}
+.choix a[aria-current] { border-color: var(--accent); background: var(--accent); color: #fff; font-weight: 700; }
+
+.recherche { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 0.5rem; }
+.recherche > div { flex: 1 1 14rem; }
+
+.apercu { padding: 1rem; border: 1px solid var(--bord); border-radius: var(--rayon); background: var(--surface); }
+.apercu > * + * { margin-top: 0.75rem; }
+.apercu h2, .apercu h3 { margin: 0; font-size: 1.1rem; }
+.apercu textarea { field-sizing: content; resize: vertical; }
+.mots { margin: 0; white-space: pre-line; }
+
+@media (max-width: 48rem) {
+  .compteurs { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
