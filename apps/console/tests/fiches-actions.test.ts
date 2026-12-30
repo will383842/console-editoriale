@@ -1,7 +1,8 @@
 /** Lot 5 : chaque action, appelée directement, sur une vraie base temporaire. */
-import type { Fiche, Role } from '@console/noyau';
+import { exportables, type Fiche, type Role } from '@console/noyau';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import * as actions from '../src/app/(prive)/fiches/actions';
+import { contexte, reviendraientSiDesarchivee } from '../src/app/(prive)/fiches/regles';
 import { versSaisie, type Saisie } from '../src/app/(prive)/fiches/saisie';
 import {
   chargerToutesLesFiches, creerFiche, lireFiche, type FicheLue, type NouvelleFiche,
@@ -109,9 +110,25 @@ const GESTES: [string, (numero: string) => [keyof typeof actions, Record<string,
   ['rappel', (n) => ['programmerRappel', cible(n, { rappelLe: '2027-06-01' })], ['proprietaire', 'assistant']],
   ['reprendre', (n) => ['reprendreVersion', cible(n, { version: '1' })], ['proprietaire', 'assistant']],
   ['archiver', (n) => ['archiverFiche', cible(n)], ['proprietaire']],
+  ['désarchiver', (n) => ['desarchiverFiche', cible(n)], ['proprietaire']],
   ['partager', (n) => ['partagerFiche', cible(n, { partager: 'oui' })], ['proprietaire']],
   ['lancer', (n) => ['lancerGroupe', { fiche: `${n}:${lue(n).revision}` }], ['proprietaire']],
 ];
+
+describe('désarchiver', () => {
+  it('rend la fiche aux listes, éteinte ; ce qu’elle retenait est annoncé avant', async () => {
+    comme('proprietaire');
+    const reponse = creer({ titre: 'Réponse' }).fiche.numero;
+    const suivante = allumee({ titre: 'Suivante', reponsesRequises: [reponse] });
+    const ctx = () => contexte(m.base.db, 'proprietaire', '2027-03-01T10:00:00.000Z');
+    expect((await appeler(actions.archiverFiche, cible(reponse))).vers).toContain('archivee');
+    expect(exportables(ctx().fiches, ctx().maintenant)).toEqual([]);
+    expect(reviendraientSiDesarchivee(fiche(reponse), ctx())).toEqual([suivante]);
+    expect((await appeler(actions.desarchiverFiche, cible(reponse))).vers).toContain('desarchivee');
+    expect(fiche(reponse)).toMatchObject({ archiveeLe: null, allumee: false });
+    expect(exportables(ctx().fiches, ctx().maintenant).map((f) => f.numero)).toEqual([suivante]);
+  });
+});
 
 describe('rôles : chaque action appelée directement', () => {
   it('couvre toutes les actions', () => {

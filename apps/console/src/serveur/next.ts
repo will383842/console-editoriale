@@ -5,37 +5,40 @@ import { notFound, redirect } from 'next/navigation';
 import { cache } from 'react';
 import { nombreDeComptes } from './comptes';
 import type { Lecture, Session } from './contexte';
+import { enHttps, nomDuCookie } from './cookie';
 import { executer, type Action, type Demande } from './executer';
 import { base } from './instance';
 import { DUREE_MS, lireSession } from './sessions';
 
 export { base };
 
-const COOKIE = 'session';
-
 export async function demandeCourante(): Promise<Demande> {
   const [boite, entetes] = await Promise.all([cookies(), headers()]);
   return {
-    jeton: boite.get(COOKIE)?.value ?? null,
+    jeton: boite.get(nomDuCookie(enHttps(entetes.get('x-forwarded-proto'))))?.value ?? null,
     origine: entetes.get('origin'),
     hote: entetes.get('host'),
   };
 }
 
-export async function poserJeton(jeton: string): Promise<void> {
-  const https =
-    process.env.ORIGINE_CONSOLE?.startsWith('https:') || (await headers()).get('x-forwarded-proto') === 'https';
-  (await cookies()).set(COOKIE, jeton, {
+/** Le navigateur ignore un cookie `__Host-` sans `Secure` ni `Path=/`, même pour l'effacer. */
+async function ecrireCookie(valeur: string, dureeEnSecondes: number): Promise<void> {
+  const https = enHttps((await headers()).get('x-forwarded-proto'));
+  (await cookies()).set(nomDuCookie(https), valeur, {
     httpOnly: true,
     sameSite: 'strict',
     secure: https,
     path: '/',
-    maxAge: DUREE_MS / 1000,
+    maxAge: dureeEnSecondes,
   });
 }
 
+export async function poserJeton(jeton: string): Promise<void> {
+  await ecrireCookie(jeton, DUREE_MS / 1000);
+}
+
 export async function retirerJeton(): Promise<void> {
-  (await cookies()).delete(COOKIE);
+  await ecrireCookie('', 0);
 }
 
 export const sessionCourante = cache(async (): Promise<Session | null> => {

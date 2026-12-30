@@ -2,8 +2,9 @@
  * Import : un aperçu, puis les fiches à écrire. Rien n'est écrit ici.
  * Un import n'allume jamais rien.
  */
-import type { Fiche, Instant, Usage, Version } from '@console/noyau';
-import { borner, endroit, type Erreur } from './erreurs';
+import { ecrituresDeNoms, unirNoms, type Fiche, type Instant, type Usage, type Version } from '@console/noyau';
+import { borner, endroit, enFrancais, type Erreur } from './erreurs';
+import { LIMITES } from './limites';
 import * as schemas from './schemas';
 import type { EntreeJournal, TypeContenu } from './schemas';
 import { ignorer, lireSource, type ChampIgnore, type Entree, type FormatImport, type Source } from './sources';
@@ -133,13 +134,23 @@ interface Candidate {
   suivi: Map<number, number>;
 }
 
-function candidate(entree: Entree, avant: Fiche | undefined, garder: boolean): Candidate {
+/** Les étiquettes et supports déjà dans la base : leur écriture est reprise. */
+interface NomsConnus {
+  etiquettes: Map<string, string>;
+  supports: Map<string, string>;
+}
+
+function candidate(entree: Entree, avant: Fiche | undefined, garder: boolean, connus: NomsConnus): Candidate {
   const base = avant ?? vierge(entree.numero);
   const { droits, ...champs } = { ...(avant ? {} : entree.defauts), ...entree.champs };
   if (champs.type === undefined && !avant) champs.type = entree.defauts.type;
   const definis = Object.fromEntries(Object.entries(champs).filter(([, v]) => v !== undefined));
   const { versions, suivi } = avant ? fusionner(avant.versions, entree.versions, garder) : reprendre(entree.versions, garder);
   const apres: Fiche = { ...base, ...definis, droits: { ...base.droits, ...droits }, versions };
+  apres.etiquettes = unirNoms(apres.etiquettes, connus.etiquettes);
+  apres.supports = unirNoms(apres.supports, connus.supports);
+  // Désarchiver est un geste à part, fait sur la fiche.
+  if (avant?.archiveeLe) apres.archiveeLe = avant.archiveeLe;
   const differences: Difference[] = [];
   if (avant) {
     for (const champ of Object.keys(apres) as (keyof Fiche)[]) {
@@ -158,6 +169,15 @@ function nouveauxTypes(source: Source, existant: Existant, erreurs: Erreur[]): T
   const prefixes = new Set(existant.types.map((t) => t.prefixe));
   return source.types.filter((t, i) => {
     if (codes.has(t.code)) return false;
+    // Les mêmes formes que l'écran des types : mieux vaut le dire à l'aperçu qu'échouer à l'écriture.
+    if (!/^[a-z0-9-]{2,40}$/.test(t.code)) {
+      erreurs.push({ endroit: `types[${i}].code`, message: `« ${t.code} » : lettres sans accent, chiffres et tirets, sans majuscule.` });
+      return false;
+    }
+    if (!/^[A-Z]{2,6}$/.test(t.prefixe)) {
+      erreurs.push({ endroit: `types[${i}].prefixe`, message: `« ${t.prefixe} » : de 2 à 6 lettres majuscules.` });
+      return false;
+    }
     if (prefixes.has(t.prefixe)) {
       erreurs.push({ endroit: `types[${i}].prefixe`, message: `Le préfixe « ${t.prefixe} » est déjà pris.` });
       return false;
@@ -215,6 +235,8 @@ function avertir(ecrites: Candidate[], tout: Candidate[], options: OptionsImport
   if (!options.garderValidations && tout.some((c) => c.entree.versions.some((v) => v.valideeLe))) {
     messages.push('Les validations du fichier ne sont pas gardées : les mots seront à valider.');
   }
+  const archivees = tout.filter((c) => c.avant?.archiveeLe && c.entree.champs.archiveeLe === null);
+  if (archivees.length) messages.push(`Archivées ici, elles le restent : ${liste(archivees)}. Désarchivez-les sur leur fiche.`);
   const partagees = ecrites.filter((c) => c.apres.partageeAvecAssistant && !c.avant?.partageeAvecAssistant);
   if (partagees.length) messages.push(`Ces fiches seront partagées avec l’assistant : ${liste(partagees)}.`);
   const presentes = new Set(tout.flatMap((c) => (c.avant ? [c.avant.numero] : [])));
@@ -228,6 +250,10 @@ function preparerUsages(source: Source, retenues: Map<string, Candidate>, exista
   return source.usages.flatMap((usage, i) => {
     const c = retenues.get(usage.fiche);
     if (!c) return [];
+    if (usage.retireLe !== null && usage.retireLe < usage.sortiLe) {
+      erreurs.push({ endroit: `usages[${i}]`, message: 'La date de retrait est avant la date de sortie.' });
+      return [];
+    }
     const ecrit = { ...usage, versionNumero: c.suivi.get(usage.versionNumero) ?? usage.versionNumero };
     const deja = presents.get(usage.id);
     if (!deja) return [ecrit];
@@ -252,6 +278,11 @@ export function preparerImport(octets: Uint8Array, existant: Existant, options: 
   const types = nouveauxTypes(source, existant, erreurs);
   const typesConnus = new Set([...existant.types, ...types].map((t) => t.code));
   const presentes = new Map(existant.fiches.map((f) => [f.numero, f]));
+  const prefixes = new Set([...existant.types, ...types].map((t) => t.prefixe));
+  const connus: NomsConnus = {
+    etiquettes: ecrituresDeNoms(existant.fiches.flatMap((f) => f.etiquettes)),
+    supports: ecrituresDeNoms(existant.fiches.flatMap((f) => f.supports)),
+  };
   const fois = new Map<string, number>();
   for (const e of source.entrees) fois.set(e.numero, (fois.get(e.numero) ?? 0) + 1);
   const remplacer = new Set(options.remplacer);
@@ -265,7 +296,12 @@ export function preparerImport(octets: Uint8Array, existant: Existant, options: 
       erreurs.push({ endroit: entree.endroit, message: `Le numéro « ${entree.numero} » est en double dans le fichier.` });
       continue;
     }
-    const c = candidate(entree, presentes.get(entree.numero), garder);
+    const c = candidate(entree, presentes.get(entree.numero), garder, connus);
+    const [, prefixe, rang] = /^(.+)-(\d+)$/.exec(entree.numero) ?? [];
+    if (!c.avant && prefixe && prefixes.has(prefixe) && Number(rang) > LIMITES.rang) {
+      erreurs.push({ endroit: entree.endroit, message: `Le numéro « ${entree.numero} » est trop grand : ${LIMITES.rang} au plus.` });
+      continue;
+    }
     // Le « moment » ne s'écrit que sur une fiche nouvelle : sinon, le dire.
     const moment = entree.defauts.resume;
     if (c.avant && moment && !c.avant.resume.includes(moment)) ignorer(source, entree.endroit, 'moment', moment);
@@ -274,7 +310,7 @@ export function preparerImport(octets: Uint8Array, existant: Existant, options: 
       identiques.push(c);
       continue;
     }
-    const controle = schemas.fiche.safeParse(c.apres);
+    const controle = schemas.fiche.safeParse(c.apres, { error: enFrancais });
     const problemes = controle.success ? [] : controle.error.issues;
     for (const p of problemes) {
       const champ = endroit(p.path);

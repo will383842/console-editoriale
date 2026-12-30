@@ -1,4 +1,4 @@
-import type { Fiche, Niveau, Public, Role, Version } from '@console/noyau';
+import { cleDeNom, type Fiche, type Niveau, type Public, type Role, type Version } from '@console/noyau';
 import { z } from 'zod';
 import type { Sql } from './base';
 import type { Ecriture, Lecture } from './contexte';
@@ -214,11 +214,22 @@ export interface Page<T> {
   pages: number;
 }
 
-/** Transforme une saisie libre en requête FTS5 sans opérateur. */
+/** « oeuvre » et « œuvre » sont le même mot : on cherche les deux écritures. */
+function ecritures(mot: string): string {
+  const variantes = [...new Set([
+    mot,
+    mot.replace(/œ/gi, 'oe').replace(/æ/gi, 'ae'),
+    mot.replace(/oe/gi, 'œ').replace(/ae/gi, 'æ'),
+  ])].map((m) => `"${m}"*`);
+  return variantes.length > 1 ? `(${variantes.join(' OR ')})` : variantes[0]!;
+}
+
+/** Transforme une saisie libre en requête FTS5 : seuls nos opérateurs y entrent. */
 export function requeteRecherche(saisie: string): string | null {
   // Un texte collé peut avoir ses accents à part : ils font partie du mot.
   const mots = saisie.normalize('NFC').match(/[\p{L}\p{N}][\p{L}\p{N}\p{M}]*/gu);
-  return mots ? mots.map((m) => `"${m}"*`).join(' ') : null;
+  // « AND » écrit : FTS5 le demande entre des parenthèses.
+  return mots ? mots.map(ecritures).join(' AND ') : null;
 }
 
 const TRIS = {
@@ -347,6 +358,16 @@ function verifierType(db: Sql, type: string): { prefixe: string } {
   return ligne;
 }
 
+/** « Presse » et « presse », « Été » et « été » : le même nom. SQLite ne compare ainsi que les lettres sans accent. */
+export function trouverNom(db: Sql, table: 'etiquettes' | 'supports', nom: string): number | null {
+  const exact = db.prepare(`SELECT id FROM ${table} WHERE nom = ?`).get(nom) as { id: number } | undefined;
+  if (exact) return exact.id;
+  // Sans lettre accentuée, la réponse de SQLite suffit.
+  if (/^[\x20-\x7e]*$/.test(nom)) return null;
+  const tous = db.prepare(`SELECT id, nom FROM ${table}`).all() as { id: number; nom: string }[];
+  return tous.find((t) => cleDeNom(t.nom) === cleDeNom(nom))?.id ?? null;
+}
+
 /** Écrit les listes d'une fiche et son index de recherche. */
 function ecrireListes(db: Sql, id: number, fiche: Fiche): void {
   for (const table of ['dependances', 'reponses_requises', 'personnes', 'fiche_publics', 'fiche_etiquettes', 'fiche_supports']) {
@@ -368,10 +389,8 @@ function ecrireListes(db: Sql, id: number, fiche: Fiche): void {
   );
   const nommes = (table: 'etiquettes' | 'supports', liaison: string, colonne: string, noms: string[]) =>
     noms.forEach((nom, i) => {
-      db.prepare(`INSERT INTO ${table} (nom) VALUES (?) ON CONFLICT (nom) DO NOTHING`).run(nom);
-      db.prepare(
-        `INSERT OR IGNORE INTO ${liaison} (fiche_id, ${colonne}, position) SELECT ?, id, ? FROM ${table} WHERE nom = ?`,
-      ).run(id, i, nom);
+      const cible = trouverNom(db, table, nom) ?? db.prepare(`INSERT INTO ${table} (nom) VALUES (?)`).run(nom).lastInsertRowid;
+      db.prepare(`INSERT OR IGNORE INTO ${liaison} (fiche_id, ${colonne}, position) VALUES (?, ?, ?)`).run(id, cible, i);
     });
   nommes('etiquettes', 'fiche_etiquettes', 'etiquette_id', fiche.etiquettes);
   nommes('supports', 'fiche_supports', 'support_id', fiche.supports);

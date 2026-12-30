@@ -7,24 +7,24 @@ import { Etiquette } from '@/composants/Etiquette';
 import { base, exigerSession, sessionCourante } from '@/serveur/next';
 import { EQUIPE } from '@/serveur/roles';
 import { listerSauvegardes } from '@/serveur/sauvegarde';
+import { RAPPEL_SITE } from './fiches/textes';
 import { dateFr, momentFr, pluriel } from './usages/format';
 import { LienFiche } from './usages/Lignes';
-import { lireAujourdhui, type LigneDatee, type LigneFiche } from './usages/lecture';
+import { LIGNES_PAR_BLOC, lireAujourdhui, type LigneDatee, type LigneFiche } from './usages/lecture';
 import s from './usages/suivi.module.css';
 
 export const metadata: Metadata = { title: 'Aujourd’hui' };
 
-const VISIBLES = 20;
-
 function Bloc<T extends LigneFiche>({
-  id, titre, lignes, detail,
-}: { id: string; titre: string; lignes: T[]; detail?: (l: T) => ReactNode }) {
+  id, titre, lignes, detail, note,
+}: { id: string; titre: string; lignes: T[]; note?: string; detail?: (l: T) => ReactNode }) {
   if (lignes.length === 0) return null;
   return (
     <section className={s.bloc} id={id}>
       <h2>{titre}</h2>
+      {note && <p className={s.doux}>{note}</p>}
       <ul className={s.liste}>
-        {lignes.slice(0, VISIBLES).map((l) => (
+        {lignes.slice(0, LIGNES_PAR_BLOC).map((l) => (
           <li key={l.numero}>
             <LienFiche numero={l.numero} titre={l.titre}>
               {detail?.(l)}
@@ -32,8 +32,8 @@ function Bloc<T extends LigneFiche>({
           </li>
         ))}
       </ul>
-      {lignes.length > VISIBLES && (
-        <p className={s.doux}>Et {pluriel(lignes.length - VISIBLES, 'autre', 'autres')} dans vos fiches.</p>
+      {lignes.length > LIGNES_PAR_BLOC && (
+        <p className={s.doux}>Et {pluriel(lignes.length - LIGNES_PAR_BLOC, 'autre', 'autres')} dans vos fiches.</p>
       )}
     </section>
   );
@@ -116,6 +116,7 @@ export default async function Page() {
         id="retenues"
         titre="Allumées, mais retenues"
         lignes={a.retenues}
+        note={`Elles ne sortent plus dans l’export. ${RAPPEL_SITE}`}
         detail={(l) => <span className={s.raison}>{l.raisons.join(' ')}</span>}
       />
       <Bloc id="a-valider" titre={attente} lignes={a.aValider} />

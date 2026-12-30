@@ -1,10 +1,11 @@
 /** Types de contenu et étiquettes. Réservé au propriétaire. */
+import { cleDeNom, unirNoms } from '@console/noyau';
 import { z } from 'zod';
 import type { Base, Sql } from '@/serveur/base';
 import type { Ecriture } from '@/serveur/contexte';
 import { Introuvable, SaisieInvalide } from '@/serveur/erreurs';
 import { executer, type Demande } from '@/serveur/executer';
-import { enregistrerFiche, lireFiche } from '@/serveur/fiches';
+import { enregistrerFiche, lireFiche, trouverNom } from '@/serveur/fiches';
 import { ajouterType } from '@/serveur/reglages';
 import { PROPRIETAIRE } from '@/serveur/roles';
 import { valider } from '@/serveur/validation';
@@ -88,8 +89,7 @@ function reecrire(e: Ecriture, numeros: string[], changer: (noms: string[]) => s
   for (const numero of numeros) {
     const lue = lireFiche(e, numero)!;
     const noms = changer(lue.fiche.etiquettes);
-    const uniques = noms.filter((n, i) => noms.findIndex((m) => m.toLowerCase() === n.toLowerCase()) === i);
-    enregistrerFiche(e, { ...lue.fiche, etiquettes: uniques }, lue.revision);
+    enregistrerFiche(e, { ...lue.fiche, etiquettes: unirNoms(noms) }, lue.revision);
   }
 }
 
@@ -97,7 +97,8 @@ export function renommerEtiquette(base: Base, demande: Demande, saisie: { id: nu
   const { id, nom } = valider(z.strictObject({ id: z.int().positive(), nom: nomEtiquette }), saisie);
   executer(base, demande, action('etiquette.renommee'), (e) => {
     const avant = etiquette(e.db, id);
-    if (e.db.prepare('SELECT 1 FROM etiquettes WHERE nom = ? AND id <> ?').get(nom, id)) {
+    const pris = trouverNom(e.db, 'etiquettes', nom);
+    if (pris !== null && pris !== id) {
       const message = 'Ce nom existe déjà. Utilisez « Réunir ».';
       throw new SaisieInvalide(message, { nom: message });
     }
@@ -116,7 +117,7 @@ export function fusionnerEtiquettes(base: Base, demande: Demande, saisie: { sour
     const source = etiquette(e.db, voulu.source);
     const cible = etiquette(e.db, voulu.cible);
     reecrire(e, numerosAvec(e.db, source.id), (noms) =>
-      noms.map((n) => (n.toLowerCase() === source.nom.toLowerCase() ? cible.nom : n)),
+      noms.map((n) => (cleDeNom(n) === cleDeNom(source.nom) ? cible.nom : n)),
     );
     e.db.prepare('DELETE FROM etiquettes WHERE id = ?').run(source.id);
     e.noter(cible.nom, { geste: 'etiquettes_reunies', avant: source.nom });

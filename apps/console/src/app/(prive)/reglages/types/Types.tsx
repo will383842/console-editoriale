@@ -3,14 +3,18 @@
 import { useActionState } from 'react';
 import { BoutonEnvoi } from '@/composants/BoutonEnvoi';
 import { Champ } from '@/composants/Champ';
+import { garderLaSaisie } from '@/composants/coupure';
 import { Etiquette } from '@/composants/Etiquette';
 import type { TypeContenu } from '@/serveur/reglages';
 import s from '../../donnees/ecran.module.css';
 import { Retour } from '../../donnees/Retour';
 import { ajouterUnType, changerType } from '../actions';
 
+const ajouter = garderLaSaisie(ajouterUnType);
+const changer = garderLaSaisie(changerType);
+
 function Type({ t }: { t: TypeContenu }) {
-  const [etat, action, envoi] = useActionState(changerType, {});
+  const [etat, action, envoi] = useActionState(changer, {});
   return (
     <li>
       <p>
@@ -24,7 +28,7 @@ function Type({ t }: { t: TypeContenu }) {
         <summary>Modifier « {t.nom} »</summary>
         <form action={action} className="pile">
           <input type="hidden" name="code" value={t.code} />
-          <Champ libelle="Nom" name="nom" defaultValue={t.nom} required />
+          <Champ libelle="Nom" name="nom" defaultValue={etat.valeurs?.nom ?? t.nom} required />
           <BoutonEnvoi variante="secondaire" disabled={envoi}>
             Renommer
           </BoutonEnvoi>
@@ -43,7 +47,7 @@ function Type({ t }: { t: TypeContenu }) {
 }
 
 function Ajout() {
-  const [etat, action, envoi] = useActionState(ajouterUnType, {});
+  const [etat, action, envoi] = useActionState(ajouter, {});
   return (
     <section className={s.bloc}>
       <h2>Ajouter un type</h2>

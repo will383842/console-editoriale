@@ -3,6 +3,8 @@ export async function register() {
   if (process.env.NEXT_RUNTIME === 'nodejs') {
     const { base } = await import('./serveur/instance');
     const { preparerPremierDemarrage } = await import('./serveur/comptes');
+    const { garderLesEnvois } = await import('./serveur/envois');
+    garderLesEnvois(await base());
     const code = preparerPremierDemarrage((await base()).db);
     if (code) {
       console.log(

@@ -30,6 +30,13 @@ export function archiver(f: Fiche, ctx: { role: Role; maintenant: Instant }): Re
   return succes({ ...f, archiveeLe: ctx.maintenant, premiereConfirmationLe: null });
 }
 
+/** Revient dans les listes, toujours éteinte et sans première confirmation. */
+export function desarchiver(f: Fiche, ctx: { role: Role }): Resultat<Fiche> {
+  if (ctx.role !== 'proprietaire') return refus(ROLE_INSUFFISANT);
+  if (f.archiveeLe === null) return succes(f);
+  return succes({ ...f, archiveeLe: null, allumee: false, premiereConfirmationLe: null });
+}
+
 /** Les fiches allumées qui dépendent de `numero`, directement ou en cascade. */
 export function dependantsAllumes(numero: string, toutes: Fiche[]): string[] {
   const touchees = new Set([numero]);

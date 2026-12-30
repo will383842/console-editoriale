@@ -4,7 +4,7 @@
  */
 import type { Fiche, Instant, Usage } from '@console/noyau';
 import { z } from 'zod';
-import { ErreurDonnees, borner, echec, endroit, type Erreur, type Lecture } from './erreurs';
+import { ErreurDonnees, borner, echec, endroit, enFrancais, type Erreur, type Lecture } from './erreurs';
 import { LIMITES } from './limites';
 import { contientUnSecret, defautDeStructure, lireJson } from './lecture';
 import * as schemas from './schemas';
@@ -62,7 +62,7 @@ function incoherences(d: z.output<typeof contenu>): Erreur[] {
 }
 
 function controler(valeur: unknown): Lecture<z.output<typeof contenu>> {
-  const lu = contenu.safeParse(valeur);
+  const lu = contenu.safeParse(valeur, { error: enFrancais });
   if (!lu.success) {
     return { ok: false, erreurs: borner(lu.error.issues.map((i) => ({ endroit: endroit(i.path), message: i.message }))) };
   }

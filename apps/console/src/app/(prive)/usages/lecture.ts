@@ -1,14 +1,17 @@
 /** Ce que montrent « Aujourd'hui » et « Où c'est sorti ». Les règles viennent du noyau. */
 import {
-  ajouterJours, blocagesAllumage, exportables, jourParis, prochainAllumagePossible, statut, versionEnAttente, vuePour,
+  ajouterJours, blocagesAllumage, exportables, jourParis, prochainAllumagePossible, statut, versionEnAttente, vuesPour,
   type CodeBlocage, type Fiche, type Instant, type Jour,
 } from '@console/noyau';
 import type { Lecture } from '@/serveur/contexte';
 import { chargerToutesLesFiches, conditionVisibilite, dernierAllumage } from '@/serveur/fiches';
+import { listerSupports } from '@/serveur/reglages';
 
 /** Les droits sont annoncés à partir de ce nombre de jours avant leur fin. */
 export const JOURS_AVANT_FIN_DES_DROITS = 60;
 export const SORTIES_PAR_PAGE = 25;
+/** Lignes montrées par bloc sur « Aujourd'hui ». */
+export const LIGNES_PAR_BLOC = 20;
 
 export interface LigneFiche {
   numero: string;
@@ -27,7 +30,7 @@ const ligne = (f: Fiche): LigneFiche => ({ numero: f.numero, titre: f.titre });
 /** Toutes les fiches pour les règles, et celles que ce rôle peut lire. */
 function charger({ db, session }: Lecture) {
   const toutes = chargerToutesLesFiches(db);
-  const vues = toutes.flatMap((f) => vuePour(f, session.compte.role, toutes) ?? []);
+  const vues = vuesPour(toutes, session.compte.role);
   return { toutes, vues };
 }
 
@@ -72,7 +75,11 @@ export function lireAujourdhui(lecture: Lecture, maintenant: Instant) {
     allumees: allumees.filter((f) => dehors.has(f.numero)).map(ligne),
     retenues: allumees
       .filter((f) => !dehors.has(f.numero))
-      .map((f): LigneRetenue => ({ ...ligne(f), raisons: raisonsRetenue(completes.get(f.numero)!, lecture, toutes, maintenant) })),
+      .map((f, i): LigneRetenue => ({
+        ...ligne(f),
+        // Chaque raison relit toutes les fiches : on ne la cherche que pour les lignes montrées.
+        raisons: i < LIGNES_PAR_BLOC ? raisonsRetenue(completes.get(f.numero)!, lecture, toutes, maintenant) : [],
+      })),
     // Une fiche archivée encore en ligne reste signalée. Les « retenues » ont déjà leur ligne.
     eteintesEnLigne: vues.filter((f) => !f.allumee && enLigne.has(f.numero)).map(ligne),
     aValider: actives
@@ -152,15 +159,13 @@ export function fichesAvecTexte(lecture: Lecture): LigneFiche[] {
   return charger(lecture).vues.filter((f) => f.versions.length > 0).map(ligne);
 }
 
-/** Les supports connus : ceux des réglages et ceux déjà notés sur des fiches visibles. */
-export function supportsConnus({ db, session }: Lecture): string[] {
-  return (
-    db
-      .prepare(
-        `SELECT nom FROM supports
-         UNION SELECT u.support FROM usages u JOIN fiches f ON f.id = u.fiche_id WHERE ${conditionVisibilite(session.compte.role)}
-         ORDER BY 1 COLLATE NOCASE`,
-      )
-      .all() as { nom: string }[]
-  ).map((s) => s.nom);
+/** Les supports connus : ceux que ce rôle peut voir sur des fiches, et ceux déjà notés sur les sorties. */
+export function supportsConnus(lecture: Lecture): string[] {
+  const { db, session } = lecture;
+  const sortis = db
+    .prepare(`SELECT u.support AS nom FROM usages u JOIN fiches f ON f.id = u.fiche_id WHERE ${conditionVisibilite(session.compte.role)}`)
+    .all() as { nom: string }[];
+  // Un même support écrit avec d'autres majuscules n'est proposé qu'une fois.
+  const uniques = new Map([...sortis.map((s) => s.nom), ...listerSupports(lecture)].map((n) => [n.toLowerCase(), n]));
+  return [...uniques.values()].sort((a, b) => a.localeCompare(b, 'fr'));
 }

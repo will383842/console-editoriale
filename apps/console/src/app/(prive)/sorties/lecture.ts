@@ -23,7 +23,8 @@ export interface Proposition {
   dejaLe: Jour | null;
 }
 
-const simple = (t: string) => t.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase();
+const simple = (t: string) =>
+  t.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase().replace(/œ/g, 'oe').replace(/æ/g, 'ae');
 
 /** Les fiches qui peuvent sortir et que ce rôle voit. D'abord celles prévues pour ce support et pas encore sorties. */
 export function propositions(lecture: Lecture, maintenant: Instant, support: string, recherche = ''): Proposition[] {

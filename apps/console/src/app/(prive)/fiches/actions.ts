@@ -3,7 +3,7 @@
 /** Tous les gestes sur les fiches. Chacun passe par `executerAction` et appelle le noyau. */
 import { randomUUID } from 'node:crypto';
 import {
-  NIVEAUX, allumer, allumerGroupe, archiver, blocagesAllumage, changerNiveau, confirmerPlusTard,
+  NIVEAUX, allumer, allumerGroupe, archiver, blocagesAllumage, changerNiveau, confirmerPlusTard, desarchiver,
   eteindre, revenirA, validerVersion, type Fiche, type Resultat,
 } from '@console/noyau';
 import { revalidatePath } from 'next/cache';
@@ -282,6 +282,20 @@ export async function archiverFiche(_avant: EtatGeste, donnees: FormData): Promi
     });
   });
   return echec ?? retour(numero, 'archivee');
+}
+
+/** Le retour dans les listes. La fiche reste éteinte, et rien d'elle ne sort. */
+export async function desarchiverFiche(_avant: EtatGeste, donnees: FormData): Promise<EtatGeste> {
+  let numero = '';
+  const echec = await tenter(async () => {
+    const s = valider(cible, champs(donnees));
+    numero = s.numero;
+    await executerAction({ nom: 'fiche.desarchiver', roles: PROPRIETAIRE }, (e) => {
+      const lue = lire(e, numero, s.revision);
+      enregistrerFiche(e, exiger(desarchiver(lue.fiche, { role: e.session.compte.role })), s.revision);
+    });
+  });
+  return echec ?? retour(numero, 'desarchivee');
 }
 
 export async function partagerFiche(_avant: EtatGeste, donnees: FormData): Promise<EtatGeste> {

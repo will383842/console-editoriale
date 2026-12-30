@@ -6,6 +6,7 @@ import { startTransition, useActionState, useState } from 'react';
 import { Bouton, LienBouton } from '@/composants/Bouton';
 import { BoutonEnvoi } from '@/composants/BoutonEnvoi';
 import { Case, Champ, Liste, ZoneTexte } from '@/composants/Champ';
+import { messageDeCoupure } from '@/composants/coupure';
 import { Message } from '@/composants/Message';
 import type { EtatFiche } from './actions';
 import s from './fiches.module.css';
@@ -43,7 +44,12 @@ export function Formulaire({
 }) {
   const [etat, envoyer, enCours] = useActionState(
     async (avant: EtatFiche & { revision: number }, donnees: FormData) => {
-      const suite = await action(avant, donnees);
+      let suite: EtatFiche;
+      try {
+        suite = await action(avant, donnees);
+      } catch (erreur) {
+        return { ...avant, message: await messageDeCoupure(erreur) };
+      }
       return { ...suite, revision: suite.conflit?.revision ?? avant.revision };
     },
     { revision },
