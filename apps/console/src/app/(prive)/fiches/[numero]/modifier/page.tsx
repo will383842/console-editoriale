@@ -1,6 +1,10 @@
+import { LIMITES } from '@console/donnees';
+import { versionEnAttente, versionValidee } from '@console/noyau';
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
+import { IMAGE_ASSISTANT_MAX } from '@/serveur/envois';
 import { lireFiche } from '@/serveur/fiches';
+import { tailles } from '@/serveur/images';
 import { exigerSession } from '@/serveur/next';
 import { listerSupports, listerTypes } from '@/serveur/reglages';
 import { EQUIPE } from '@/serveur/roles';
@@ -17,6 +21,8 @@ export default async function Page({ params }: { params: Promise<{ numero: strin
   const { fiche } = lue;
   const proprietaire = lecture.session.compte.role === 'proprietaire';
   const retour = `/fiches/${encodeURIComponent(fiche.numero)}`;
+  const empreinte = (versionEnAttente(fiche) ?? versionValidee(fiche))?.image;
+  const taille = empreinte ? tailles(lecture.db, [empreinte]).get(empreinte) : undefined;
   return (
     <>
       <h1>Modifier la fiche {fiche.numero}</h1>
@@ -37,6 +43,9 @@ export default async function Page({ params }: { params: Promise<{ numero: strin
             : undefined
         }
         annuler={retour}
+        image={empreinte && taille ? { empreinte, ...taille, alt: fiche.titrePublic || fiche.titre } : null}
+        limiteImage={proprietaire ? LIMITES.image : IMAGE_ASSISTANT_MAX}
+        envoiLimite={!proprietaire}
       />
     </>
   );

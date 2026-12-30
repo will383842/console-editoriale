@@ -798,3 +798,100 @@
   color: var(--prete-encre);
   font-weight: 600;
 }
+
+/* ——— Les images */
+.zone {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--e3);
+  min-width: 0;
+  margin: 0;
+  padding: var(--e5);
+  border: 2px dashed var(--bord-fort);
+  border-radius: var(--rayon-l);
+  background: var(--surface);
+}
+.zone > * {
+  margin: 0;
+}
+.zone[data-survol] {
+  border-color: var(--accent);
+  background: var(--accent-doux);
+}
+.zone .question {
+  display: flex;
+  align-items: center;
+  gap: var(--e2);
+}
+.choisie {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: var(--e3);
+  margin: 0;
+}
+.choisie img {
+  width: auto;
+  max-width: 100%;
+  height: auto;
+  max-height: 14rem;
+  border-radius: var(--rayon);
+}
+.choisie figcaption {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--e2);
+  min-width: 0;
+  color: var(--texte-doux);
+  font-size: var(--t-petit);
+  overflow-wrap: anywhere;
+}
+/* « Prendre une photo » n'a de sens que sur un appareil que l'on touche. */
+.appareil {
+  display: none;
+}
+@media (pointer: coarse) {
+  .appareil {
+    display: grid;
+  }
+}
+/* Sans JavaScript, le bouton ordinaire remplace celui qui attend le script. */
+@media (scripting: none) {
+  .avecScript {
+    display: none;
+  }
+}
+/* La place est réservée par la largeur et la hauteur écrites : la page ne saute pas. */
+.image {
+  display: block;
+  width: 100%;
+  height: auto;
+  max-height: 32rem;
+  margin: 0;
+  border-radius: var(--rayon);
+  background: var(--creux);
+  object-fit: contain;
+}
+.figure {
+  display: grid;
+  gap: var(--e2);
+  justify-items: start;
+  margin: 0 0 var(--e5);
+}
+.figure figcaption {
+  color: var(--texte-doux);
+  font-size: var(--t-petit);
+}
+.miniature {
+  width: 4rem;
+  height: 4rem;
+  border-radius: var(--rayon-s);
+  background: var(--creux);
+  object-fit: contain;
+}
+@media (max-width: 40rem) {
+  .zone {
+    padding: var(--e4);
+  }
+}

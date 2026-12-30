@@ -1,5 +1,5 @@
 /** « Préparer une sortie » : seulement ce que le noyau laisse sortir. */
-import { construireExport, versionValidee, visiblePour, type ElementPublic, type Instant, type Jour } from '@console/noyau';
+import { construireExport, exportables, versionValidee, visiblePour, type ElementPublic, type Instant, type Jour } from '@console/noyau';
 import type { Lecture } from '@/serveur/contexte';
 import { chargerToutesLesFiches, conditionVisibilite } from '@/serveur/fiches';
 
@@ -10,6 +10,16 @@ export function apercuPublic({ db }: Lecture, maintenant: Instant): ElementPubli
   return construireExport(chargerToutesLesFiches(db), maintenant).elements;
 }
 
+/** L'image validée de chaque contenu exportable, par numéro. Elle ne fait pas partie de l'export. */
+export function imagesPubliques({ db }: Lecture, maintenant: Instant): Map<string, string> {
+  return new Map(
+    exportables(chargerToutesLesFiches(db), maintenant).flatMap((f) => {
+      const image = versionValidee(f)?.image;
+      return image ? [[f.numero, image] as const] : [];
+    }),
+  );
+}
+
 /** Le texte que l'on copie : les mots validés, puis le lien public s'il y en a un. */
 export const texteACopier = (e: ElementPublic) => (e.lien ? `${e.texte}\n\n${e.lien}` : e.texte);
 
@@ -18,6 +28,8 @@ export interface Proposition {
   /** Titre de travail : pour se repérer, il ne sort jamais. */
   titre: string;
   versionNumero: number;
+  /** L'image validée, s'il y en a une. */
+  image: string | null;
   prevue: boolean;
   /** Dernière sortie encore en ligne sur ce support. */
   dejaLe: Jour | null;
@@ -54,6 +66,7 @@ export function propositions(lecture: Lecture, maintenant: Instant, support: str
         element,
         titre: f.titre,
         versionNumero: versionValidee(f)!.numero,
+        image: versionValidee(f)!.image ?? null,
         prevue: f.supports.some((s) => s.toLowerCase() === support.toLowerCase()),
         dejaLe: sorties.get(f.numero) ?? null,
       }];

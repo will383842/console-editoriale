@@ -23,7 +23,8 @@ export async function GET(requete: Request, { params }: { params: Promise<{ empr
   }
   const entetes: Record<string, string> = { ...PRUDENCE, 'Content-Type': 'image/webp' };
   if (demande.has('telecharger')) {
-    entetes['Content-Disposition'] = `attachment; filename="image-${empreinte.slice(0, 8)}.webp"`;
+    // Pas de nom ici : celui du lien (le numéro de la fiche) est gardé.
+    entetes['Content-Disposition'] = 'attachment';
   }
   return new Response(new Uint8Array(octets), { headers: entetes });
 }

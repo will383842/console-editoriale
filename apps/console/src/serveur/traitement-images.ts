@@ -6,6 +6,7 @@ import { createHash } from 'node:crypto';
 import { LIMITES } from '@console/donnees';
 import sharp from 'sharp';
 import { SaisieInvalide } from './erreurs';
+import { FORMAT_REFUSE, reconnaitre } from './formats';
 import type { ImageTraitee } from './images';
 
 export const GRAND_COTE = 2000;
@@ -13,29 +14,14 @@ export const COTE_VIGNETTE = 480;
 const QUALITE = 82;
 const EN_MEME_TEMPS = 2;
 
-export const FORMAT_REFUSE = 'Ce fichier n’est pas une image acceptée : JPEG, PNG, WebP ou AVIF seulement.';
 export const IMAGE_ABIMEE = 'Cette image est abîmée ou illisible.';
 export const IMAGE_VIDE = 'Ce fichier est vide.';
 export const IMAGE_LOURDE = 'Cette image est trop grosse : 12 Mo au plus.';
 export const IMAGE_GRANDE = 'Cette image a trop de points : 50 millions au plus.';
 
-const refus = (message: string) => new SaisieInvalide(message, { image: message });
+export { FORMAT_REFUSE };
 
-/** Le format lu dans le CONTENU. Le nom du fichier et le type annoncé ne comptent pas. */
-export function reconnaitre(o: Uint8Array): 'jpeg' | 'png' | 'webp' | 'avif' | null {
-  const texte = (debut: number, fin: number) => String.fromCharCode(...o.subarray(debut, fin));
-  if (o[0] === 0xff && o[1] === 0xd8 && o[2] === 0xff) return 'jpeg';
-  if (o[0] === 0x89 && texte(1, 8) === 'PNG\r\n\x1a\n') return 'png';
-  if (texte(0, 4) === 'RIFF' && texte(8, 12) === 'WEBP') return 'webp';
-  if (texte(4, 8) === 'ftyp' && o.byteLength >= 16) {
-    // La boîte « ftyp » donne la marque principale puis les marques compatibles. HEIC n'a jamais « avif ».
-    const taille = Math.min(new DataView(o.buffer, o.byteOffset).getUint32(0), 256, o.byteLength);
-    for (let i = 8; i + 4 <= taille; i += 4) {
-      if (i !== 12 && ['avif', 'avis'].includes(texte(i, i + 4))) return 'avif';
-    }
-  }
-  return null;
-}
+const refus = (message: string) => new SaisieInvalide(message, { image: message });
 
 let enCours = 0;
 const attente: (() => void)[] = [];

@@ -37,6 +37,8 @@ export interface EtatFiche extends EtatGeste {
   confirmer?: boolean;
   /** Ce qui avait été saisi : sans JavaScript, la page revient avec. */
   valeurs?: Saisie;
+  /** Sans JavaScript aussi : ce qui était affiché avant la saisie, et sa révision. */
+  depart?: { avant: string; revision: number };
 }
 
 /**
@@ -45,8 +47,9 @@ export interface EtatFiche extends EtatGeste {
  */
 async function imageRecue(donnees: FormData): Promise<ImageTraitee | null> {
   // Deux champs : le choix d'un fichier, et l'appareil photo du téléphone.
+  // Un champ laissé vide arrive quand même : sans nom, ou nommé « blob » par le navigateur.
   const fichier = [donnees.get('fichierImage'), donnees.get('photoImage')].find(
-    (f): f is File => f instanceof Blob && (f.size > 0 || f.name !== ''),
+    (f): f is File => f instanceof Blob && (f.size > 0 || !['', 'blob', 'undefined'].includes(f.name)),
   );
   if (!fichier) return null;
   exigerAcces(await base(), await demandeCourante(), EQUIPE);
@@ -196,7 +199,8 @@ export async function modifierFiche(_avant: EtatFiche, donnees: FormData): Promi
       enregistrerFiche(e, f, demande.revision);
     });
   } catch (erreur) {
-    return { ...(suite ?? enErreur(erreur)), valeurs: saisie };
+    const depart = { avant: String(donnees.get('avant') ?? '{}'), revision: Number(donnees.get('revision')) || 0 };
+    return { ...(suite ?? enErreur(erreur)), valeurs: saisie, depart };
   }
   return retour(numero, 'modifiee');
 }

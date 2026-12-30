@@ -217,6 +217,19 @@ describe('les gestes', () => {
     expect(() => m.base.db.prepare('UPDATE versions SET image = NULL WHERE numero = 1').run()).toThrow('ne change pas');
   });
 
+  it('un champ de fichier laissé vide ne change rien, quel que soit son nom', async () => {
+    comme('proprietaire');
+    const { numero } = creer({ versions: [version(await ranger(1))] }).fiche;
+    for (const nom of ['', 'blob', 'undefined']) {
+      const r = await appeler(actions.modifierFiche, edition(numero, { fichierImage: new File([], nom), photoImage: new File([], nom) }));
+      expect(r.vers).toContain('modifiee');
+    }
+    expect(lue(numero).fiche.versions).toHaveLength(1);
+    // Un vrai fichier vide, lui, est signalé.
+    const r = await appeler(actions.modifierFiche, edition(numero, { fichierImage: new File([], 'vide.jpg') }));
+    expect(r.etat!.message).toBe(IMAGE_VIDE);
+  });
+
   it('un refus garde la saisie et ne range rien', async () => {
     comme('proprietaire');
     const r = await appeler(actions.ajouterFiche, { type: 'photo', titre: 'Gardé', texte: 'Mes mots.', fichierImage: fichier(Buffer.from('<svg/>')) });

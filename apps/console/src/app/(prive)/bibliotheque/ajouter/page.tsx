@@ -1,4 +1,6 @@
+import { LIMITES } from '@console/donnees';
 import type { Metadata } from 'next';
+import { IMAGE_ASSISTANT_MAX } from '@/serveur/envois';
 import { exigerSession } from '@/serveur/next';
 import { listerSupports, listerTypes } from '@/serveur/reglages';
 import { EQUIPE } from '@/serveur/roles';
@@ -21,6 +23,8 @@ export default async function Page() {
         montrerRisque={proprietaire}
         montrerReponses={proprietaire}
         annuler="/bibliotheque"
+        limiteImage={proprietaire ? LIMITES.image : IMAGE_ASSISTANT_MAX}
+        envoiLimite={!proprietaire}
       />
     </>
   );

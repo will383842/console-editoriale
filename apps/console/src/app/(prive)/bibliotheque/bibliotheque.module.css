@@ -381,6 +381,25 @@ li:hover > .corps > .titre {
   top: calc(50% - 1.375rem);
 }
 
+/* La photo entière, sans recadrage, à la place de l'icône. */
+.vignette {
+  display: block;
+  width: 100%;
+  height: 9rem;
+  border-radius: var(--rayon);
+  background: var(--creux);
+  object-fit: contain;
+}
+.cartes > li:has(.vignette) .choix {
+  background: var(--surface);
+}
+.lignes .vignette {
+  flex: none;
+  width: 3rem;
+  height: 3rem;
+  border-radius: var(--rayon-s);
+}
+
 /* Dès qu'une fiche est cochée, le bouton d'ensemble reste sous les yeux. */
 .ensemble {
   display: flex;
@@ -440,6 +459,13 @@ li:hover > .corps > .titre {
   }
   .cartes .corps {
     padding-right: 2.25rem;
+  }
+  .cartes .vignette {
+    width: 4.5rem;
+    height: 4.5rem;
+  }
+  .cartes > li:has(.vignette) .choix {
+    background: none;
   }
   .cartes .etat {
     grid-column: 1 / -1;

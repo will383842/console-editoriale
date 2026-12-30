@@ -36,24 +36,28 @@ export function Publication({
 
   return (
     <>
-      <div className={s.apercu}>
-        <div className={c.champ}>
-          <label htmlFor="apercu">Ce qui sera copié</label>
-          <textarea
-            id="apercu" ref={zone} className={c.saisie} readOnly value={texte}
-            rows={Math.min(16, Math.max(4, texte.split('\n').reduce((n, l) => n + Math.max(1, Math.ceil(l.length / 40)), 0)))}
-          />
+      {texte === '' ? (
+        <Message ton="info">Cette fiche n’a pas de texte à copier. Téléchargez l’image.</Message>
+      ) : (
+        <div className={s.apercu}>
+          <div className={c.champ}>
+            <label htmlFor="apercu">Ce qui sera copié</label>
+            <textarea
+              id="apercu" ref={zone} className={c.saisie} readOnly value={texte}
+              rows={Math.min(16, Math.max(4, texte.split('\n').reduce((n, l) => n + Math.max(1, Math.ceil(l.length / 40)), 0)))}
+            />
+          </div>
+          <Bouton grand icone="copier" onClick={copier}>
+            Copier
+          </Bouton>
+          {copie === 'faite' && <Message ton="succes">Copié. Collez le texte sur {support}.</Message>}
+          {copie === 'a_la_main' && (
+            <Message ton="attention">
+              La copie automatique est refusée. Le texte est sélectionné : appuyez sur Ctrl+C, ou appui long puis « Copier ».
+            </Message>
+          )}
         </div>
-        <Bouton grand icone="copier" onClick={copier}>
-          Copier
-        </Bouton>
-        {copie === 'faite' && <Message ton="succes">Copié. Collez le texte sur {support}.</Message>}
-        {copie === 'a_la_main' && (
-          <Message ton="attention">
-            La copie automatique est refusée. Le texte est sélectionné : appuyez sur Ctrl+C, ou appui long puis « Copier ».
-          </Message>
-        )}
-      </div>
+      )}
       <form action={envoyer} className={`${s.apercu} ${s.formulaire}`}>
         <h2>Une fois publié sur {support}</h2>
         {etat.message && <Message ton="probleme">{resume(etat)}</Message>}
