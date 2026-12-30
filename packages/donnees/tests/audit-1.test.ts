@@ -1,0 +1,21 @@
+/** Défauts trouvés par l'audit 1. Chaque essai échouait avant sa correction. */
+import { describe, expect, it } from 'vitest';
+import { analyserImport, ecrireExportComplet, preparerImport, type Existant, type OptionsImport } from '../src';
+import { HISTOIRE, MAINTENANT, donnees, fiche, octets, usage, version } from './aides';
+
+const OPTIONS: OptionsImport = { maintenant: MAINTENANT, auteur: 'camille', typeParDefaut: 'histoire' };
+const base = (sur: Partial<Existant> = {}): Existant => ({ fiches: [], types: [HISTOIRE], ...sur });
+const v4 = (...elements: Record<string, unknown>[]) =>
+  octets(JSON.stringify({ version: 4, elements: elements.map((e) => ({ niveau: 'eteint', titre: 'T', ...e })) }));
+
+describe('rien ne se perd en silence', () => {
+  it('dit combien d’usages ne sont pas repris', () => {
+    const fichier = ecrireExportComplet(donnees({ fiches: [fiche({ titre: 'Autre', versions: [version()] })], usages: [usage()] }));
+    const locale = fiche({ versions: [version()] });
+    const avertis = (existant: Existant, remplacer: string[] = []) =>
+      analyserImport(fichier, existant, { ...OPTIONS, remplacer }).avertissements.join(' ');
+    expect(avertis(base({ fiches: [locale] }))).toMatch(/Usages non repris[^:]*: 1/);
+    expect(avertis(base({ fiches: [locale] }), ['A-01'])).not.toMatch(/Usages non repris/);
+    expect(avertis(base({ fiches: [locale], usages: [usage()] }))).not.toMatch(/Usages non repris/);
+  });
+});

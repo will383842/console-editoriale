@@ -302,12 +302,10 @@ export function preparerImport(octets: Uint8Array, existant: Existant, options: 
     return { action: avant ? ('remplacer' as const) : ('creer' as const), fiche };
   });
 
-  const usages = preparerUsages(
-    source,
-    new Map([...ecrites, ...identiques].map((c) => [c.apres.numero, c])),
-    existant,
-    erreurs,
-  );
+  const retenues = new Map([...ecrites, ...identiques].map((c) => [c.apres.numero, c]));
+  const usages = preparerUsages(source, retenues, existant, erreurs);
+  const usagesPresents = new Set((existant.usages ?? []).map((u) => u.id));
+  const perdus = source.usages.filter((u) => !retenues.has(u.fiche) && !usagesPresents.has(u.id)).length;
   apercu.format = source.format;
   apercu.champsIgnores = source.champsIgnores;
   apercu.nouvelles = ecrites
@@ -322,6 +320,7 @@ export function preparerImport(octets: Uint8Array, existant: Existant, options: 
       remplacer: aEcrire.has(c),
     }));
   apercu.avertissements = avertir(ecrites, tout, options);
+  if (perdus) apercu.avertissements.push(`Usages non repris, car leur fiche n’est pas écrite : ${perdus}.`);
   apercu.erreurs = borner(erreurs);
   return { apercu, fiches, types, usages, journal: source.journal, reglages: source.reglages };
 }
