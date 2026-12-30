@@ -14,6 +14,8 @@ Chaque lot a ses dossiers. On ne touche pas à ceux des autres. Fichiers communs
 | 8 Mise en service | `lot/service` | `Dockerfile`, `docker/`, `docs/exploitation` |
 | 9 Recettes par l'écran | `lot/recettes` | `apps/console/e2e`, `apps/site/e2e` |
 
+Essais par l'écran de la console : `apps/console/e2e/commun.ts` existe déjà (une console et une base par essai). Chaque lot ajoute SES fichiers `e2e/<lot>-*.spec.ts` et ne modifie ni `commun.ts` ni `playwright.config.ts`. Une seule migration à la fois : seul le lot 7 en ajoute une (002).
+
 Lots 1 à 4 ensemble. Puis 5 à 8 ensemble. Puis 9, relectures et corrections.
 
 ## Fonctions que le noyau doit exporter (contrat pour les autres lots)
