@@ -29,7 +29,7 @@ export const test = commun.extend<{ horloge: Horloge }>({
   },
   reglagesServeur: async ({ horloge }, fournir, infos) => {
     await fournir({
-      NODE_OPTIONS: `--require ${path.join(APPLICATION, 'e2e/recettes-a-horloge.cjs')}`,
+      NODE_OPTIONS: `--import ${path.join(APPLICATION, 'e2e/recettes-a-horloge.mjs')}`,
       HORLOGE_ESSAI: horloge.fichier,
       EXPORT_PUBLIC: infos.outputPath('export-du-serveur.json'),
     });

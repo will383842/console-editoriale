@@ -1,9 +1,9 @@
 /*
- * Horloge des essais. Ce fichier n'est chargé que par les essais, avec `node --require`.
+ * Horloge des essais. Ce fichier n'est chargé que par les essais, avec `node --import`.
  * L'application ne lit pas HORLOGE_ESSAI : en production, la variable ne fait rien.
  * Le fichier désigné par HORLOGE_ESSAI contient l'avance, en millisecondes.
  */
-const { readFileSync } = require('node:fs');
+import { readFileSync } from 'node:fs';
 
 const fichier = process.env.HORLOGE_ESSAI;
 if (fichier) {

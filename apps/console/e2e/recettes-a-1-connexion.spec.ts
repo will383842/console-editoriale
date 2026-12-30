@@ -145,7 +145,7 @@ test.describe('comptes prêts', () => {
     expect(ancien.status).toBe(307);
   });
 
-  test('session expirée : après 2 h sans rien faire, ou 12 h en tout', async ({ page, horloge, serveur }) => {
+  test('session expirée : après 2 h sans rien faire, ou 12 h en tout', async ({ page, horloge }) => {
     await seConnecter(page);
     await accueil(page);
     horloge.avancer(119 * MINUTE);
@@ -186,7 +186,7 @@ test.describe('comptes prêts', () => {
 });
 
 test('la variable d’horloge ne fait rien sans le fichier des essais', async () => {
-  // L'application ne la lit nulle part : seul recettes-a-horloge.cjs la connaît.
+  // L'application ne la lit nulle part : seul recettes-a-horloge.mjs la connaît.
   const { execSync } = await import('node:child_process');
   const { APPLICATION } = await import('./chemins');
   const trouve = execSync('grep -rl HORLOGE_ESSAI src scripts ../../packages/*/src ../../docker || true', { cwd: APPLICATION }).toString();
