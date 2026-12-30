@@ -6,7 +6,7 @@ import type { Fiche, Instant, Usage, Version } from '@console/noyau';
 import { borner, endroit, type Erreur } from './erreurs';
 import * as schemas from './schemas';
 import type { EntreeJournal, TypeContenu } from './schemas';
-import { lireSource, type ChampIgnore, type Entree, type FormatImport, type Source } from './sources';
+import { ignorer, lireSource, type ChampIgnore, type Entree, type FormatImport, type Source } from './sources';
 
 export interface Existant {
   fiches: Fiche[];
@@ -266,6 +266,9 @@ export function preparerImport(octets: Uint8Array, existant: Existant, options: 
       continue;
     }
     const c = candidate(entree, presentes.get(entree.numero), garder);
+    // Le « moment » ne s'écrit que sur une fiche nouvelle : sinon, le dire.
+    const moment = entree.defauts.resume;
+    if (c.avant && moment && !c.avant.resume.includes(moment)) ignorer(source, entree.endroit, 'moment', moment);
     if (c.avant && c.differences.length === 0) {
       tout.push(c);
       identiques.push(c);

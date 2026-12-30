@@ -61,7 +61,7 @@ const source = (format: FormatImport): Source => ({
   reglages: {},
 });
 
-const ignorer = (s: Source, ou: string, champ: string, valeur: unknown) => {
+export const ignorer = (s: Source, ou: string, champ: string, valeur: unknown) => {
   if (s.champsIgnores.length < 1000) {
     s.champsIgnores.push({
       endroit: ou,

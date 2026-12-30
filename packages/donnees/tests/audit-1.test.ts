@@ -18,4 +18,12 @@ describe('rien ne se perd en silence', () => {
     expect(avertis(base({ fiches: [locale] }), ['A-01'])).not.toMatch(/Usages non repris/);
     expect(avertis(base({ fiches: [locale], usages: [usage()] }))).not.toMatch(/Usages non repris/);
   });
+
+  it('signale le « moment » d’une fiche déjà présente, qui n’est pas écrit', () => {
+    const fichier = v4({ id: 'A-01', moment: 'Au printemps' });
+    const ignores = (resume: string) =>
+      preparerImport(fichier, base({ fiches: [fiche({ resume })] }), { ...OPTIONS, remplacer: ['A-01'] }).apercu.champsIgnores;
+    expect(ignores('À garder')).toEqual([{ endroit: 'elements[0]', champ: 'moment', valeur: '"Moment : Au printemps"' }]);
+    expect(ignores('Moment : Au printemps')).toEqual([]);
+  });
 });
