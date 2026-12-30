@@ -20,7 +20,8 @@ RUN --mount=type=secret,id=ca,required=false \
   if [ -f /run/secrets/ca ]; then export NODE_EXTRA_CA_CERTS=/run/secrets/ca; fi; \
   pnpm install --frozen-lockfile --prefer-offline
 COPY --from=contenu / /contenu/
-ARG NOM_AFFICHE="" SITE_URL="" SITE_INDEXABLE="" CONTACT_ADRESSE="" MENTIONS_LEGALES=""
+# Photo facultative : la poser dans « ./mon-export », puis PHOTO_ACCUEIL=/contenu/photo.jpg.
+ARG NOM_AFFICHE="" SITE_URL="" SITE_INDEXABLE="" CONTACT_ADRESSE="" MENTIONS_LEGALES="" PHOTO_ACCUEIL="" PHOTO_ALT=""
 RUN EXPORT_PUBLIC=/contenu/export-public.json pnpm --filter site build
 
 # L'image finale : des fichiers fixes et un serveur web sans privilège.
