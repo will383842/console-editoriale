@@ -1,6 +1,6 @@
 /** Données d'essai fictives et générateurs pour les tests par propriétés. */
 import type { Fiche, Usage, Version } from '@console/noyau';
-import fc from 'fast-check';
+import * as fc from 'fast-check';
 import type { DonneesCompletes, EntreeJournal, TypeContenu } from '../src';
 
 export const MAINTENANT = '2027-01-05T09:00:00.000Z';

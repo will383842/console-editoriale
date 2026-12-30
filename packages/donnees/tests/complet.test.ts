@@ -1,4 +1,4 @@
-import fc from 'fast-check';
+import * as fc from 'fast-check';
 import { describe, expect, it } from 'vitest';
 import { ErreurDonnees, LIMITES, ecrireExportComplet, lireExportComplet, type DonneesCompletes } from '../src';
 import { donnees, donneesAleatoires, fiche, octets, texteDe, usage, version } from './aides';
@@ -128,7 +128,7 @@ describe('fichiers hostiles', () => {
   });
 
   it('ne casse jamais sur des octets au hasard (propriété)', () => {
-    fc.assert(fc.property(fc.uint8Array({ maxLength: 200 }), (o) => expect(lireExportComplet(o).ok).toBe(false)));
+    fc.assert(fc.property(fc.uint8Array({ maxLength: 200 }), (o) => !lireExportComplet(o).ok));
   });
 
   it('garde une dépendance vers une fiche absente : la console l’autorise', () => {
