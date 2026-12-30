@@ -13,7 +13,6 @@ export default async function Page() {
   return (
     <>
       <h1>Ajouter une fiche</h1>
-      <p>Elle reste en réserve : rien ne sort sans votre accord.</p>
       <Formulaire
         action={ajouterFiche}
         valeurs={{}}

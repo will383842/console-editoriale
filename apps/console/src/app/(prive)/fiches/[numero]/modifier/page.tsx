@@ -19,7 +19,7 @@ export default async function Page({ params }: { params: Promise<{ numero: strin
   const retour = `/fiches/${encodeURIComponent(fiche.numero)}`;
   return (
     <>
-      <h1>Modifier {fiche.numero}</h1>
+      <h1>Modifier la fiche {fiche.numero}</h1>
       <Formulaire
         action={modifierFiche}
         valeurs={versSaisie(fiche)}
