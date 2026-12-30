@@ -21,7 +21,7 @@ async function nouvelleFiche(page: Page, titre: string) {
   await page.getByLabel('Titre de travail').fill(titre);
 }
 const compterTitre = async (page: Page, titre: string) => {
-  await page.goto(`/bibliotheque?recherche=${encodeURIComponent(titre)}`);
+  await page.goto(`/bibliotheque?q=${encodeURIComponent(titre)}`);
   return page.getByRole('link', { name: new RegExp(titre) }).count();
 };
 

@@ -39,9 +39,9 @@ test('chaque écran répond en moins d’une demi-seconde', async ({ page, entre
     ['lecteur', '/sorties'],
     ['proprietaire', '/bibliotheque'],
     ['proprietaire', '/bibliotheque?page=200'],
-    ['proprietaire', '/bibliotheque?recherche=atelier'],
-    ['proprietaire', '/bibliotheque?recherche=ETE+atelier&tri=titre'],
-    ['assistant', '/bibliotheque?recherche=atelier'],
+    ['proprietaire', '/bibliotheque?q=atelier'],
+    ['proprietaire', '/bibliotheque?q=ETE+atelier&tri=titre'],
+    ['assistant', '/bibliotheque?q=atelier'],
     ['proprietaire', '/usages'],
   ];
   const trop: string[] = [];

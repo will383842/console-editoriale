@@ -144,7 +144,7 @@ test('textes très longs, accents et emoji : rien n’est coupé, tout se retrou
 
   // Sans accents, avec des accents « décomposés », et en majuscules.
   for (const mot of ['ete oeuvre', 'été œuvre'.normalize('NFD'), 'ÉTÉ', 'deja coeur']) {
-    await page.goto(`/bibliotheque?recherche=${encodeURIComponent(mot)}`);
+    await page.goto(`/bibliotheque?q=${encodeURIComponent(mot)}`);
     await expect(page.locator(`a[href="${new URL(adresse).pathname}"]`), mot).toBeVisible();
   }
   await page.goto('/bibliotheque?tri=recent');

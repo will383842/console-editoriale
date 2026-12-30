@@ -39,8 +39,8 @@ Un essai est devenu plus strict : le refus fait à l'assistant (`recettes-a-4`).
 1. Au téléphone, la recherche et les pastilles prennent encore presque un demi-écran avant la première carte.
 2. « Peut sortir » et « À décider » suivent les mêmes règles dans le noyau : la nuance reste difficile à expliquer.
 3. Les messages de blocage viennent du noyau. Ils sont justes, mais plus secs que le reste.
-4. « Usages » et « Sorties » restent deux mots proches. Le menu gagnerait à dire « Où c'est sorti » et « Publier ».
+4. Corrigé ensuite : le menu dit « Préparer » et « Déjà sorti ».
 5. Les types ajoutés depuis la console ont tous la même icône neutre.
 6. Les champs de date suivent la langue du navigateur.
 7. Pas vus sur un vrai téléphone, ni sous Safari ou Firefox, ni avec un lecteur d'écran. Aucun débutant réel n'a essayé.
-8. Déjà là avant ce lot : des essais cherchent avec `?recherche=`, alors que l'écran lit `?q=`. Ils passent sans rien filtrer.
+8. Corrigé ensuite : trois essais cherchaient avec un mauvais nom de paramètre et ne filtraient rien.

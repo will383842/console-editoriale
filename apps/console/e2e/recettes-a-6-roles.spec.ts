@@ -32,7 +32,7 @@ const fiches = (c: Cas) =>
 /** Pages ouvertes à chaque rôle. Tout le reste doit répondre « introuvable ». */
 const ouvertes = (role: 'assistant' | 'lecteur', c: Cas) =>
   role === 'lecteur'
-    // « / » renvoie le lecteur vers « Sorties ».
+    // « / » renvoie le lecteur vers « Public ».
     ? ['/', '/sorties', '/sorties?support=site', '/reglages']
     : [
         '/', '/bibliotheque', '/bibliotheque/ajouter', '/usages', '/usages?vue=fiche', '/sorties', '/sorties?support=site', '/reglages',
