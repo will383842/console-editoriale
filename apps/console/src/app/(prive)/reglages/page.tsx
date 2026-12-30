@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import { exigerSession } from '@/serveur/next';
 import { TOUS } from '@/serveur/roles';
+import s from '../donnees/ecran.module.css';
 import { Entete } from './Entete';
 import { DoubleFacteur, MotDePasse } from './MonCompte';
 import { monDoubleFacteur } from './serveur/compte';
@@ -12,8 +13,10 @@ export default async function Page() {
   return (
     <>
       <Entete titre="Réglages" proprietaire={session.compte.role === 'proprietaire'} />
-      <DoubleFacteur {...monDoubleFacteur(db, session.compte.id)} />
-      <MotDePasse />
+      <div className={s.grille}>
+        <DoubleFacteur {...monDoubleFacteur(db, session.compte.id)} />
+        <MotDePasse />
+      </div>
     </>
   );
 }

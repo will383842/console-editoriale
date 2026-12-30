@@ -5,6 +5,8 @@ import { Bouton, LienBouton } from '@/composants/Bouton';
 import { Champ } from '@/composants/Champ';
 import { EtatVide } from '@/composants/EtatVide';
 import { Etiquette } from '@/composants/Etiquette';
+import { Icone, iconeSupport } from '@/composants/Icone';
+import { IconeType } from '@/composants/IconeType';
 import { Message } from '@/composants/Message';
 import { Pagination } from '@/composants/Pagination';
 import { exigerSession } from '@/serveur/next';
@@ -48,7 +50,7 @@ function Details({ e }: { e: ElementPublic }) {
 /** Le lecteur : l'aperçu de l'export public, rien d'autre. */
 function Apercu({ elements, page }: { elements: ElementPublic[]; page: number }) {
   if (elements.length === 0) {
-    return <EtatVide titre="Rien n’est public">Aucun contenu n’est allumé pour le moment.</EtatVide>;
+    return <EtatVide titre="Rien n’est public" dessin="repos">Aucun contenu n’est allumé pour le moment.</EtatVide>;
   }
   const pages = Math.ceil(elements.length / ELEMENTS_PAR_PAGE);
   const courante = Math.min(pages, Math.max(1, Math.trunc(page) || 1));
@@ -76,12 +78,12 @@ function Liste({ lignes, support, recherche, page }: { lignes: Proposition[]; su
       <form className={s.recherche} action="/sorties" role="search">
         <input type="hidden" name="support" value={support} />
         <Champ libelle="Chercher" name="q" type="search" defaultValue={recherche} />
-        <Bouton type="submit" variante="secondaire">
+        <Bouton type="submit" variante="secondaire" icone="chercher">
           Chercher
         </Bouton>
       </form>
       {lignes.length === 0 ? (
-        <EtatVide titre={recherche ? 'Aucun résultat' : 'Rien ne peut sortir'}>
+        <EtatVide titre={recherche ? 'Aucun résultat' : 'Rien ne peut sortir'} dessin={recherche ? 'recherche' : 'repos'}>
           {recherche ? 'Essayez un autre mot.' : 'Seules les fiches allumées, avec un texte validé, apparaissent ici.'}
         </EtatVide>
       ) : (
@@ -89,13 +91,14 @@ function Liste({ lignes, support, recherche, page }: { lignes: Proposition[]; su
           {lignes.slice((courante - 1) * ELEMENTS_PAR_PAGE, courante * ELEMENTS_PAR_PAGE).map((p) => (
             <li key={p.element.numero}>
               <Link className={s.lien} href={adresse({ support, fiche: p.element.numero })}>
-                <span>
-                  <span className={s.numero}>{p.element.numero}</span>
-                  <span className={s.nom}>{p.titre}</span>
-                </span>
-                <span className={s.etiquettes}>
-                  {p.prevue && <Etiquette ton="info">Prévue ici</Etiquette>}
-                  {p.dejaLe && <Etiquette ton="attention">{`Déjà sortie le ${dateFr(p.dejaLe)}`}</Etiquette>}
+                <IconeType type={p.element.type} taille="s" />
+                <span className={s.corps}>
+                  <span className={s.nom}>{p.titre}</span>{' '}
+                  <span className={s.suite}>
+                    {p.prevue && <Etiquette icone="calendrier" ton="info">Prévue ici</Etiquette>}
+                    {p.dejaLe && <Etiquette icone="coche" ton="neutre">{`Déjà sortie le ${dateFr(p.dejaLe)}`}</Etiquette>}
+                    <span className={s.numero}>{p.element.numero}</span>
+                  </span>
                 </span>
               </Link>
             </li>
@@ -141,24 +144,25 @@ export default async function Page({ searchParams }: { searchParams: Promise<Rec
         </Message>
       )}
       {!support && propositions(lecture, maintenant, '').length === 0 && (
-        <EtatVide titre="Rien ne peut sortir pour le moment">
+        <EtatVide titre="Rien ne peut sortir pour le moment" dessin="repos">
           Seules les fiches allumées, avec un texte validé, peuvent sortir.
         </EtatVide>
       )}
       <nav aria-label="Support">
-        <p className={s.doux}>{support ? 'Support choisi' : 'Où allez-vous publier ?'}</p>
-        <ul className={s.choix}>
+        <p className={s.question}>{support ? 'Support choisi' : 'Où allez-vous publier ?'}</p>
+        <ul className={s.tuiles}>
           {supports.map((n) => (
             <li key={n}>
               <Link href={adresse({ support: n })} aria-current={n.toLowerCase() === support.toLowerCase() ? 'true' : undefined}>
-                {n}
+                <Icone nom={iconeSupport(n)} taille={24} />
+                <span>{n}</span>
               </Link>
             </li>
           ))}
         </ul>
       </nav>
       <details className={`${s.plier} ${s.sansCadre}`} open={supports.length === 0 ? true : undefined}>
-        <summary>Un autre support</summary>
+        <summary><Icone nom="ajouter" /><span>Un autre support</span></summary>
         <div>
           <form className={s.recherche} action="/sorties">
             <Champ libelle="Nom du support" name="support" required maxLength={60} />
@@ -179,14 +183,13 @@ export default async function Page({ searchParams }: { searchParams: Promise<Rec
       {choisie && (
         <>
           <p>
-            <LienBouton variante="discret" href={adresse({ support })}>
+            <LienBouton variante="discret" icone="retour" href={adresse({ support })}>
               Choisir un autre contenu
             </LienBouton>
           </p>
           <section className={s.apercu}>
             <h2>
-              <span className={s.numero}>{choisie.element.numero}</span>
-              {choisie.titre}
+              {choisie.titre} <span className={s.numero}>{choisie.element.numero}</span>
             </h2>
             {choisie.dejaLe && <Message ton="attention">Déjà sortie sur {support} le {dateFr(choisie.dejaLe)}.</Message>}
             <Details e={choisie.element} />

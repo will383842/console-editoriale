@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { Confirmation } from '@/composants/Confirmation';
+import { Icone, iconeSupport } from '@/composants/Icone';
 import { EtatVide } from '@/composants/EtatVide';
 import { Etiquette } from '@/composants/Etiquette';
 import { Message } from '@/composants/Message';
@@ -28,20 +29,21 @@ function Sortie({ l, vue }: { l: LigneSortie; vue: Vue }) {
     <li>
       <div className={s.sortie}>
         <div>
-          {vue === 'support' ? <LienFiche numero={l.numero} titre={l.titre} /> : <p><strong>{l.support}</strong></p>}
+          {vue === 'support' ? <LienFiche numero={l.numero} titre={l.titre} type={l.type} /> : <p className={s.support}><Icone nom={iconeSupport(l.support)} /><strong>{l.support}</strong></p>}
           <p className={s.etiquettes}>
-            <Etiquette ton={l.retireLe ? 'neutre' : l.aRetirer ? 'probleme' : 'succes'}>
+            <Etiquette icone={l.retireLe ? 'coche' : 'site'} ton={l.retireLe ? 'neutre' : l.aRetirer ? 'probleme' : 'succes'}>
               {l.retireLe ? `Retiré le ${dateFr(l.retireLe)}` : 'En ligne'}
             </Etiquette>
             {l.aRetirer && (
-              <Etiquette ton="probleme">{l.aRetirer === 'eteinte' ? 'Fiche éteinte : à retirer' : 'Fiche retenue : à retirer'}</Etiquette>
+              <Etiquette icone="alerte" ton="probleme">{l.aRetirer === 'eteinte' ? 'Fiche éteinte : à retirer' : 'Fiche retenue : à retirer'}</Etiquette>
             )}
             {l.tiersNonMaitrise && <Etiquette ton="attention">Tiers, non maîtrisé</Etiquette>}
+            <span className={s.doux}>Sorti le {dateFr(l.sortiLe)}</span>
           </p>
-          <p className={s.doux}>Sorti le {dateFr(l.sortiLe)}</p>
           {l.lien ? (
             <a className={s.adresse} href={l.lien} target="_blank" rel="noreferrer noopener">
-              {l.lien}
+              <span>{l.lien}</span>
+              <Icone nom="dehors" taille={16} />
             </a>
           ) : (
             <AjouterLienManquant id={l.id} vue={vue} sujet={`${l.numero}, ${l.support}`} />
@@ -94,10 +96,10 @@ export default async function Page({ searchParams }: { searchParams: Promise<Rec
                 : '1 fiche à retirer : encore en ligne alors qu’elle n’est plus publique.'}
             </strong>
           </p>
-          <ul>
+          <ul className={s.alertes}>
             {alertes.slice(0, 10).map((a) => (
               <li key={a.numero}>
-                <LienFiche numero={a.numero} titre={`${a.titre} (${a.allumee ? 'retenue' : 'éteinte'})`} />
+                <LienFiche numero={a.numero} titre={`${a.titre} (${a.allumee ? 'retenue' : 'éteinte'})`} type={a.type} />
               </li>
             ))}
           </ul>
@@ -105,7 +107,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<Rec
       )}
       <AjouterSortie fiches={fichesAvecTexte(lecture)} supports={supportsConnus(lecture)} jour={jourParis(maintenant)} vue={vue} />
       {total === 0 ? (
-        <EtatVide titre="Aucune sortie notée">
+        <EtatVide titre="Aucune sortie notée" dessin="sortie">
           Quand vous publiez un texte, notez-le dans « Sorties » ou ajoutez son lien ici.
         </EtatVide>
       ) : (
@@ -114,11 +116,13 @@ export default async function Page({ searchParams }: { searchParams: Promise<Rec
             <ul className={s.choix}>
               <li>
                 <Link href="/usages?vue=support" aria-current={vue === 'support' ? 'page' : undefined}>
+                  <Icone nom="support" taille={18} />
                   Par support
                 </Link>
               </li>
               <li>
                 <Link href="/usages?vue=fiche" aria-current={vue === 'fiche' ? 'page' : undefined}>
+                  <Icone nom="fiches" taille={18} />
                   Par fiche
                 </Link>
               </li>
@@ -126,7 +130,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<Rec
           </nav>
           {[...groupes].map(([cle, sorties]) => (
             <section key={cle} className={s.bloc}>
-              <h2>{vue === 'support' ? cle : <LienFiche numero={cle} titre={sorties[0]!.titre} />}</h2>
+              <h2 className={s.support}>{vue === 'support' ? <><Icone nom={iconeSupport(cle)} />{cle}</> : <LienFiche numero={cle} titre={sorties[0]!.titre} type={sorties[0]!.type} />}</h2>
               <ul className={s.liste}>
                 {sorties.map((l) => (
                   <Sortie key={l.id} l={l} vue={vue} />

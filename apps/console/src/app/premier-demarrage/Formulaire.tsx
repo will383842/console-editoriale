@@ -26,7 +26,7 @@ export function Formulaire() {
         name="motDePasse"
         erreur={etat.champs?.motDePasse}
       />
-      <BoutonEnvoi disabled={envoi}>
+      <BoutonEnvoi grand disabled={envoi}>
         Créer le compte
       </BoutonEnvoi>
     </form>

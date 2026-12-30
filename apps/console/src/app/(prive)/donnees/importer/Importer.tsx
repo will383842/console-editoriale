@@ -77,8 +77,8 @@ export function Importer({ types }: { types: { valeur: string; libelle: string }
 
   return (
     <>
-      <section className={s.bloc}>
-        <p>Choisissez un export complet, un fichier d’activation ou un tableau. Rien ne sera allumé.</p>
+      <section className={`${s.bloc} ${s.etroit}`}>
+        <p>Une sauvegarde complète, un fichier d’activation ou un tableau. Rien ne sera allumé.</p>
         <Champ
           libelle="Fichier à importer"
           aide="20 Mo au plus."
@@ -105,6 +105,7 @@ export function Importer({ types }: { types: { valeur: string; libelle: string }
           onChange={(e) => changer({ garderValidations: e.target.checked })}
         />
         <Bouton
+          icone="a_valider"
           variante={apercu ? 'secondaire' : 'principal'}
           disabled={!choix.fichier || envoi}
           onClick={() => voir(choix)}
@@ -217,7 +218,7 @@ export function Importer({ types }: { types: { valeur: string; libelle: string }
           )}
 
           {aEcrire > 0 ? (
-            <Bouton disabled={envoi} onClick={importer}>
+            <Bouton grand icone="televerser" disabled={envoi} onClick={importer}>
               Importer {pluriel(aEcrire, 'fiche')}
             </Bouton>
           ) : (

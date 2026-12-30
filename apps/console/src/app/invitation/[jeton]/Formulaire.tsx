@@ -31,7 +31,7 @@ export function Formulaire({ jeton, identifiant }: { jeton: string; identifiant:
         required
         erreur={etat.champs?.confirmation}
       />
-      <BoutonEnvoi disabled={envoi}>Créer mon accès</BoutonEnvoi>
+      <BoutonEnvoi grand disabled={envoi}>Créer mon accès</BoutonEnvoi>
     </form>
   );
 }

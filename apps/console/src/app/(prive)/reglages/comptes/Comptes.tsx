@@ -8,6 +8,8 @@ import { Champ, Liste } from '@/composants/Champ';
 import { Confirmation } from '@/composants/Confirmation';
 import { garderLaSaisie } from '@/composants/coupure';
 import { Etiquette } from '@/composants/Etiquette';
+import { Icone, type NomIcone } from '@/composants/Icone';
+import { TitreBloc } from '@/composants/TitreBloc';
 import type { CompteListe } from '@/serveur/comptes';
 import s from '../../donnees/ecran.module.css';
 import { Retour } from '../../donnees/Retour';
@@ -20,12 +22,17 @@ const inviter = garderLaSaisie(invitation);
 const ROLES: Record<Role, string> = { proprietaire: 'Propriétaire', assistant: 'Assistant', lecteur: 'Lecteur' };
 const CHOIX = Object.entries(ROLES).map(([valeur, libelle]) => ({ valeur, libelle }));
 
+const INVITES: { valeur: Role; icone: NomIcone; droit: string }[] = [
+  { valeur: 'assistant', icone: 'modifier', droit: 'Prépare les fiches.' },
+  { valeur: 'lecteur', icone: 'a_valider', droit: 'Voit seulement ce qui est public.' },
+];
+
 export function Inviter() {
   const [etat, action, envoi] = useActionState(inviter, {} as Reponse<{ lien: string; jusquau: string }>);
   const [copie, setCopie] = useState('');
   return (
     <section className={s.bloc}>
-      <h2>Inviter quelqu’un</h2>
+      <TitreBloc icone="ajouter">Inviter quelqu’un</TitreBloc>
       {etat.donnees && (
         <>
           <p role="status">
@@ -62,14 +69,17 @@ export function Inviter() {
           defaultValue={etat.valeurs?.identifiant}
           erreur={etat.champs?.identifiant}
         />
-        <Liste
-          libelle="Son rôle"
-          aide="L’assistant prépare les fiches. Le lecteur voit seulement ce qui est public."
-          name="role"
-          defaultValue={etat.valeurs?.role ?? 'assistant'}
-          key={etat.valeurs?.role}
-          choix={CHOIX.filter((c) => c.valeur !== 'proprietaire')}
-        />
+        <fieldset className={s.choix} key={etat.valeurs?.role}>
+          <legend>Son rôle</legend>
+          {INVITES.map((r) => (
+            <label key={r.valeur}>
+              <Icone nom={r.icone} />
+              <strong>{ROLES[r.valeur]}</strong>
+              <span className={s.doux}>{r.droit}</span>
+              <input type="radio" name="role" value={r.valeur} defaultChecked={(etat.valeurs?.role ?? 'assistant') === r.valeur} />
+            </label>
+          ))}
+        </fieldset>
         <BoutonEnvoi disabled={envoi}>Créer le lien</BoutonEnvoi>
         {!etat.champs?.identifiant && <Retour etat={etat} />}
       </form>
@@ -83,12 +93,15 @@ function Compte({ c, moi }: { c: CompteListe; moi: boolean }) {
   const [voulu, setVoulu] = useState<string>(c.role);
   return (
     <li>
+      <span className={s.pastille}>
+        <Icone nom="personne" />
+      </span>
       <p>
         <strong>{c.nom}</strong> <span className={s.doux}>· {c.identifiant}</span>
         <br />
         <span className={s.doux}>
           {ROLES[c.role]}
-          {c.doubleFacteur ? ' · double facteur' : ''}
+          {c.doubleFacteur ? ' · code au téléphone' : ''}
         </span>
       </p>
       <Etiquette ton={c.actif ? 'succes' : 'neutre'}>{moi ? 'Vous' : c.actif ? 'Actif' : 'Coupé'}</Etiquette>
@@ -135,7 +148,7 @@ function Attente({ invitations }: { invitations: InvitationEnAttente[] }) {
   if (invitations.length === 0 && !etat.succes) return null;
   return (
     <section className={s.bloc}>
-      <h2>Liens pas encore utilisés</h2>
+      <TitreBloc icone="liens">Liens pas encore utilisés</TitreBloc>
       <Retour etat={etat} />
       <ul className={s.liste}>
         {invitations.map((i) => (
@@ -166,18 +179,20 @@ export function Comptes({
   moi: string;
 }) {
   return (
-    <>
-      <section className={s.bloc}>
-        <h2>Qui a un accès</h2>
-        <ul className={s.liste}>
-          {comptes.map((c) => (
-            // La clé suit le rôle et l'état : le formulaire repart à jour.
-            <Compte key={`${c.id}-${c.role}-${c.actif}`} c={c} moi={c.id === moi} />
-          ))}
-        </ul>
-      </section>
-      <Attente invitations={invitations} />
+    <div className={s.grille}>
+      <div className={s.pile2}>
+        <section className={s.bloc}>
+          <TitreBloc icone="equipe">Qui a un accès</TitreBloc>
+          <ul className={s.liste}>
+            {comptes.map((c) => (
+              // La clé suit le rôle et l'état : le formulaire repart à jour.
+              <Compte key={`${c.id}-${c.role}-${c.actif}`} c={c} moi={c.id === moi} />
+            ))}
+          </ul>
+        </section>
+        <Attente invitations={invitations} />
+      </div>
       <Inviter />
-    </>
+    </div>
   );
 }

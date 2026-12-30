@@ -1,7 +1,8 @@
 import type { Metadata } from 'next';
-import Link from 'next/link';
 import { connection } from 'next/server';
+import { LienBouton } from '@/composants/Bouton';
 import { lireInvitation } from '@/app/(prive)/reglages/serveur/invitations';
+import { Seuil } from '@/composants/Seuil';
 import { base, sessionCourante } from '@/serveur/next';
 import { Formulaire } from './Formulaire';
 
@@ -14,18 +15,14 @@ export default async function Page({ params }: { params: Promise<{ jeton: string
   const session = await sessionCourante();
   if (!invitation) {
     return (
-      <main className="seul pile">
-        <h1>Ce lien ne sert plus</h1>
+      <Seuil dessin="panne" titre="Ce lien ne sert plus">
         <p>Il a déjà été utilisé, annulé, ou il est trop ancien. Demandez-en un nouveau.</p>
-        <p>
-          <Link href="/connexion">Se connecter</Link>
-        </p>
-      </main>
+        <LienBouton href="/connexion">Se connecter</LienBouton>
+      </Seuil>
     );
   }
   return (
-    <main className="seul pile">
-      <h1>Bienvenue, {invitation.nom}</h1>
+    <Seuil dessin="lampe" titre={`Bienvenue, ${invitation.nom}`}>
       {session ? (
         // Accepter ici remplacerait la session ouverte dans ce navigateur.
         <p>
@@ -35,6 +32,6 @@ export default async function Page({ params }: { params: Promise<{ jeton: string
       ) : (
         <Formulaire jeton={jeton} identifiant={invitation.identifiant} />
       )}
-    </main>
+    </Seuil>
   );
 }
