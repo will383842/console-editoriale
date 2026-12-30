@@ -8,12 +8,12 @@
 - Schéma d'export du noyau. Toujours aucun JavaScript, cookie ni ressource d'un autre site.
 
 ## Réglages
-- Couleur d'accent : `--accent` dans `apps/site/src/app/globals.css` (brique, au lieu du gris ardoise).
+- Couleur d'accent : `--accent` dans `apps/site/src/app/globals.css` (gris ardoise neutre, en attendant le choix de la couleur).
 - `PHOTO_ACCUEIL` : fichier jpg, png, webp ou avif, 1 Mo au plus. `PHOTO_ALT` : sa description.
 
 ## À savoir
 - **Changement** : un export invalide arrête la construction (avant : page « en préparation »).
-  La spécification §10 dit encore l'inverse : à corriger. Fichier absent ou vide : page neutre, comme avant.
+  Fichier absent ou vide : page neutre, comme avant.
 - Une photo mal réglée arrête aussi la construction. Elle n'apparaît pas avec `pnpm dev`.
 - Au téléphone, l'accueil masque les extraits quand une rubrique a plusieurs éléments titrés.
 - Vitesse mesurée dans Chromium seulement. Pas de PR, pas de fusion, pas de mise en ligne.
