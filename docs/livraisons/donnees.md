@@ -26,5 +26,4 @@
 - L'export complet ne contient ni comptes, ni dates d'allumage (table `allumages`), ni compteurs de numéros.
 - Un réglage ou un détail du journal dont le nom ressemble à un secret fait refuser tout l'export.
 - Le CSV n'est pas une sauvegarde : ni historique des versions, ni archivage, ni partage.
-
 - Doute : remplacer une fiche peut changer son niveau de plusieurs crans, alors que la console avance d'un cran.
