@@ -1,6 +1,6 @@
 export default function Introuvable() {
   return (
-    <main className="colonne attente">
+    <main className="attente">
       <title>Page introuvable</title>
       <h1>Page introuvable</h1>
       <p>Cette page n’existe pas.</p>

@@ -1,7 +1,5 @@
-import type { ElementPublic, ExportPublic } from '@console/noyau';
-import { describe, expect, expectTypeOf, it } from 'vitest';
-import type { z } from 'zod';
-import { schemaElement, schemaExport } from '../src/lib/schema.ts';
+import { schemaExportPublic, type ElementPublic, type ExportPublic } from '@console/noyau';
+import { describe, expect, it } from 'vitest';
 
 const element: ElementPublic = {
   numero: 'A-01', type: 'conviction', titre: null, texte: 'Texte fictif.', date: '2026-03-01',
@@ -12,21 +10,9 @@ const exporte: ExportPublic = {
 };
 const avec = (changement: Record<string, unknown>) => ({ ...exporte, elements: [{ ...element, ...changement }] });
 
-describe('schéma local', () => {
-  it('a exactement les types du noyau', () => {
-    // Vérifié par « pnpm types » : toute différence est une erreur.
-    expectTypeOf<z.infer<typeof schemaExport>>().toEqualTypeOf<ExportPublic>();
-    expectTypeOf<z.infer<typeof schemaElement>>().toEqualTypeOf<ElementPublic>();
-    const clesElement: Record<keyof ElementPublic, true> = {
-      numero: true, type: true, titre: true, texte: true, date: true, lien: true, auteur: true, publics: true, supports: true,
-    };
-    const clesExport: Record<keyof ExportPublic, true> = { format: true, version: true, genereLe: true, elements: true };
-    expect(Object.keys(schemaElement.shape).sort()).toEqual(Object.keys(clesElement).sort());
-    expect(Object.keys(schemaExport.shape).sort()).toEqual(Object.keys(clesExport).sort());
-  });
-
+describe('schéma de l’export (celui du noyau)', () => {
   it('accepte un export correct', () => {
-    expect(schemaExport.safeParse(exporte).success).toBe(true);
+    expect(schemaExportPublic.safeParse(exporte).success).toBe(true);
   });
 
   it.each([
@@ -41,6 +27,6 @@ describe('schéma local', () => {
     ['autre format', { ...exporte, format: 'export-complet' }],
     ['autre version', { ...exporte, version: 2 }],
   ])('refuse : %s', (_nom, valeur) => {
-    expect(schemaExport.safeParse(valeur).success).toBe(false);
+    expect(schemaExportPublic.safeParse(valeur).success).toBe(false);
   });
 });

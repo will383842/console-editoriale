@@ -30,20 +30,7 @@ export function Cadre({ page, plan, reglages, children }: { page: Page; plan: Pl
           </div>
         </header>
       )}
-      <main id="contenu" className="colonne" tabIndex={-1}>
-        {plan.publics.length > 0 && (page.genre === 'accueil' || page.genre === 'public') && (
-          <nav className="entrees" aria-label="Choisir votre entrée">
-            <span aria-hidden="true">Vous êtes :</span>
-            <ul>
-              {page.genre === 'public' && <li><a href="/">Tout voir</a></li>}
-              {plan.publics.map((p) => (
-                <li key={p.chemin}>
-                  <a href={p.chemin} aria-current={courant(p.chemin === page.chemin)}>{p.titre}</a>
-                </li>
-              ))}
-            </ul>
-          </nav>
-        )}
+      <main id="contenu" tabIndex={-1}>
         {children}
       </main>
       {mentions && (
