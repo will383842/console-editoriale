@@ -3,7 +3,8 @@ node_modules/
 out/
 dist/
 coverage/
-donnees/
+/donnees/
+/apps/*/donnees/
 *.sqlite*
 *.db*
 *.chiffre
