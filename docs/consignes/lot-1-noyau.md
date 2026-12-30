@@ -1,1 +1,9 @@
-undefined
+Lisez AGENTS.md, docs/SPECIFICATION.md, docs/LOTS.md et packages/noyau/src/types.ts, puis réalisez le LOT 1 « Noyau » en entier. Branche : lot/noyau, créée depuis origin/main. Dossier : packages/noyau seulement (plus pnpm-lock.yaml).
+
+À livrer : toutes les fonctions listées dans docs/LOTS.md, pures, sans horloge cachée (le temps est un paramètre), sans base ni réseau ; un fichier par sujet (statut, versions, niveaux, allumage, groupe, export, temps) ; schemaExportPublic en Zod strict ; scripts types, lint et test dans package.json (TypeScript, ESLint, Vitest).
+
+Points à ne pas rater : blocagesAllumage rend TOUTES les raisons, pas seulement la première ; heure de Paris juste, y compris aux changements d'heure ; seconde confirmation un autre jour calendaire et au plus 7 jours après ; cadence de 14 jours ; lancement groupé tout ou rien, dépendances internes au groupe comptées comme allumées, cycles de dépendances gérés sans boucle infinie ; une fiche allumée dont une dépendance s'éteint sort de l'export, en cascade ; l'export sort la dernière version VALIDÉE, jamais la version en attente ; aucun champ de réserve ni titre de travail dans l'export ; un lien autre que http ou https n'est jamais exporté ; droits expirés = hors export ; aucune mutation des objets reçus.
+
+Tests d'abord. Un test au moins par règle numérotée de la spécification, plus des tests par propriétés (fast-check) : aucune suite d'actions ne permet d'exporter une fiche non validée, éteinte, archivée ou de niveau jamais. Vérifiez que les tests rougissent quand vous cassez une règle.
+
+Commitez et poussez à chaque étape sur lot/noyau. Ne fusionnez pas, n'ouvrez pas de PR. À la fin : pnpm verifier vert, puis un fichier docs/livraisons/noyau.md de 30 lignes au plus : fait, choix, limites, commandes, doutes sur la spécification.

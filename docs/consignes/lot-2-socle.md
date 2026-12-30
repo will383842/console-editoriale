@@ -1,1 +1,15 @@
-undefined
+Lisez AGENTS.md, docs/SPECIFICATION.md, docs/LOTS.md et packages/noyau/src/types.ts, puis réalisez le LOT 2 « Socle console » en entier. Branche : lot/socle, créée depuis origin/main. Dossier : apps/console seulement (plus pnpm-lock.yaml). Le noyau est écrit en parallèle par un autre lot : importez ses types depuis @console/noyau et n'écrivez aucune règle métier ici.
+
+À livrer :
+1. Next.js (version actuelle, App Router, TypeScript, lisez node_modules/next/dist/docs avant d'écrire), sortie standalone, écoute sur 127.0.0.1 par défaut. Styles simples et propres (CSS modules ou Tailwind), police Manrope hébergée localement.
+2. SQLite par better-sqlite3 : migrations SQL numérotées appliquées au démarrage dans une transaction, WAL, clés étrangères. Tables : comptes, sessions, codes de secours, essais de connexion, types, compteurs de numéros, fiches, versions, dépendances, réponses requises, personnes, étiquettes, publics, supports, usages, journal, allumages, réglages. Recherche plein texte FTS5 sans accents. Index pour des milliers de fiches.
+3. Dépôts de données typés : lireFiche, listerFiches (filtres, pagination, visibilité selon le rôle appliquée dans la requête SQL), creerFiche (numéro attribué dans la transaction, jamais réutilisé), enregistrerFiche (contrôle de concurrence par numéro de révision), usages, journal (ajout seulement : des déclencheurs SQL interdisent de modifier ou supprimer une ligne), réglages. Une fonction executer(session, action, fn) qui vérifie la session, le rôle et l'origine, ouvre la transaction, écrit le journal et déclenche la sauvegarde.
+4. Sauvegarde automatique par l'API backup de SQLite : au plus une par minute, 50 gardées.
+5. Comptes : premier démarrage protégé par un code affiché dans le terminal du serveur ; connexion ; déconnexion ; scrypt ; sessions en base avec jeton haché, durée limitée ; limite d'essais ; TOTP écrit avec node:crypto (vecteurs de test de la RFC 6238) et codes de secours ; rôles.
+6. En-têtes stricts : CSP avec nonce, frame-ancestors none, nosniff, referrer no-referrer, X-Robots-Tag noindex.
+7. Gabarit : menu à gauche sur ordinateur, barre en bas au téléphone, pages vides mais utiles pour chaque écran de la spécification, et une bibliothèque de composants accessibles (bouton, champ, liste, étiquette de statut avec texte, boîte de confirmation non native, message, tableau, pagination, état vide). Une page /composants visible seulement hors production.
+8. Un script pnpm --filter console semer qui crée des données FICTIVES (Camille Exemple) pour les essais, refusé si la base contient déjà des fiches.
+
+Tests Vitest sur une vraie base temporaire : migrations, numéros jamais réutilisés, visibilité par rôle, journal non modifiable, concurrence, sessions, TOTP, limite d'essais. Scripts types, lint, test, build, dev, start.
+
+Commitez et poussez à chaque étape sur lot/socle. Ne fusionnez pas, n'ouvrez pas de PR. À la fin : pnpm verifier et pnpm build verts, puis docs/livraisons/socle.md (40 lignes au plus) : comment un écran lit et écrit, exemples de code, choix, limites.

@@ -1,1 +1,11 @@
-undefined
+Lisez AGENTS.md, docs/SPECIFICATION.md (surtout les parties 7 et 10), docs/LOTS.md et packages/noyau/src/types.ts, puis réalisez le LOT 3 « Site public » en entier. Branche : lot/site, créée depuis origin/main. Dossier : apps/site seulement (plus pnpm-lock.yaml).
+
+À livrer : un site Next.js (version actuelle, App Router, TypeScript, lisez node_modules/next/dist/docs avant d'écrire), exporté en statique, qui lit UN fichier au format ExportPublic dont le chemin est dans EXPORT_PUBLIC. Contrôle strict par Zod (schéma local au site en attendant celui du noyau, avec un test qui compare aux types du noyau). Fichier absent, illisible, invalide ou vide : page « Site en préparation », noindex, construction réussie quand même.
+
+Pages : accueil, parcours et convictions, presse (articles, interviews, podcasts, vidéos avec lien vers l'original, jamais le texte entier), prises de parole, articles, contact (affiché seulement si une adresse est fournie par variable), mentions légales (contenu par variable, page absente sinon). Chaque bloc disparaît s'il n'a aucun contenu, et une page sans contenu n'existe pas (ni lien, ni sitemap). Filtre d'entrée discret pour médias, dirigeants, grand public. Le nom affiché vient de NOM_AFFICHE, jamais du code. Aucun slogan ni texte de marque inventé.
+
+Qualité : design sobre et chaleureux, vraiment soigné, neutres clairs, police Manrope hébergée localement, variable --accent ; aucun traceur, cookie ni appel à un tiers ; liens externes avec rel noopener noreferrer ; texte toujours échappé, liens http et https seulement ; données structurées Person et Article, canonique, sitemap et robots seulement si SITE_INDEXABLE=oui et contenu non vide, sinon noindex partout ; image de partage générée sans photo ; accessibilité complète ; le moins de JavaScript possible ; CLS 0.
+
+Données d'essai FICTIVES (Camille Exemple) : vide, une seule fiche, complète (60 éléments, textes longs), hostile (balises, liens javascript:, champs en trop). Tests Vitest et Playwright (ordinateur et téléphone) sur ces quatre cas, avec contrôle axe.
+
+Commitez et poussez à chaque étape sur lot/site. Ne fusionnez pas, n'ouvrez pas de PR. À la fin : pnpm verifier, build et e2e verts, puis docs/livraisons/site.md (30 lignes au plus).
