@@ -12,6 +12,9 @@ const VUES = [
   ['vide', '/', 'en-preparation'],
 ] as const;
 
+// Chrome rate parfois une image quand la machine est chargée. Ces essais ne contrôlent rien : on réessaie.
+test.describe.configure({ retries: 2 });
+
 for (const [cas, chemin, nom] of VUES) {
   test(`capture : ${nom}`, async ({ page }, infos) => {
     await page.goto(adresse(cas) + chemin);
