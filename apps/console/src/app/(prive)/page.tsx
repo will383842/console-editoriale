@@ -159,6 +159,8 @@ export default async function Page({ searchParams }: { searchParams: Promise<Rec
     { libelle: 'Rappels', nombre: a.rappels.length, icone: 'rappel', id: 'rappels' },
     { libelle: 'Droits à surveiller', nombre: a.droits.length, icone: 'droits', id: 'droits' },
   ];
+  // Un compteur à zéro n'apprend rien : on ne montre que ce qui attend vraiment.
+  const enAttente = compteurs.filter((c) => c.nombre > 0);
 
   // Une fiche n'est montrée qu'une fois : dans la première liste qui la concerne.
   const vues = new Set(geste.numero ? [geste.numero] : []);
@@ -199,21 +201,18 @@ export default async function Page({ searchParams }: { searchParams: Promise<Rec
         </span>
       </section>
 
-      <ul className={s.compteurs}>
-        {compteurs.map((c) => {
-          const contenu = (
-            <>
-              <Icone nom={c.icone} taille={22} />
-              <strong>{c.nombre}</strong> <span>{c.libelle}</span>
-            </>
-          );
-          return (
+      {enAttente.length > 0 && (
+        <ul className={s.compteurs}>
+          {enAttente.map((c) => (
             <li key={c.id} data-genre={c.id}>
-              {c.nombre > 0 ? <Link href={`/?voir=${c.id}`}>{contenu}</Link> : <div>{contenu}</div>}
+              <Link href={`/?voir=${c.id}`}>
+                <Icone nom={c.icone} taille={22} />
+                <strong>{c.nombre}</strong> <span>{c.libelle}</span>
+              </Link>
             </li>
-          );
-        })}
-      </ul>
+          ))}
+        </ul>
+      )}
 
       <section className={s.chemin} aria-labelledby="chemin">
         <h2 id="chemin">Le chemin de vos fiches</h2>

@@ -70,7 +70,7 @@
 /* ——— Ce qui vous attend, en nombres */
 .compteurs {
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(9rem, 100%), 1fr));
   gap: var(--e3);
   margin: 0;
   padding: 0;
@@ -93,11 +93,6 @@
 }
 .compteurs li > a:hover {
   background: var(--accent-doux);
-}
-.compteurs li > div {
-  background: transparent;
-  box-shadow: inset 0 0 0 1.5px var(--bord);
-  color: var(--texte-doux);
 }
 .compteurs svg {
   grid-row: span 2;
@@ -207,6 +202,10 @@
   columns: 24rem 2;
   column-gap: var(--e5);
 }
+/* Une seule liste prend toute la largeur : pas de vide à côté. */
+.blocs:has(> section:only-child) {
+  columns: auto;
+}
 .blocs section {
   padding-bottom: var(--e5);
   break-inside: avoid;
@@ -237,11 +236,6 @@
   text-decoration: underline;
 }
 
-@media (max-width: 64rem) {
-  .compteurs {
-    grid-template-columns: repeat(auto-fit, minmax(min(9rem, 100%), 1fr));
-  }
-}
 @media (max-width: 40rem) {
   .geste {
     position: relative;

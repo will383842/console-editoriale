@@ -108,7 +108,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<Rec
       <AjouterSortie fiches={fichesAvecTexte(lecture)} supports={supportsConnus(lecture)} jour={jourParis(maintenant)} vue={vue} />
       {total === 0 ? (
         <EtatVide titre="Aucune sortie notée" dessin="sortie">
-          Quand vous publiez un texte, notez-le dans « Sorties » ou ajoutez son lien ici.
+          Quand vous publiez un texte, notez-le dans « Préparer » ou ajoutez son lien ici.
         </EtatVide>
       ) : (
         <>

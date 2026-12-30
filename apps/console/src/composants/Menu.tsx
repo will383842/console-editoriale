@@ -15,8 +15,9 @@ interface Entree {
 const ENTREES: Entree[] = [
   { chemin: '/', libelle: 'Aujourd’hui', icone: 'aujourdhui', roles: ['proprietaire', 'assistant'] },
   { chemin: '/bibliotheque', libelle: 'Fiches', icone: 'fiches', roles: ['proprietaire', 'assistant'] },
-  { chemin: '/usages', libelle: 'Usages', icone: 'usages', roles: ['proprietaire', 'assistant'] },
-  { chemin: '/sorties', libelle: 'Sorties', icone: 'sorties', roles: ['proprietaire', 'assistant', 'lecteur'] },
+  { chemin: '/sorties', libelle: 'Préparer', icone: 'sorties', roles: ['proprietaire', 'assistant'] },
+  { chemin: '/sorties', libelle: 'Public', icone: 'sorties', roles: ['lecteur'] },
+  { chemin: '/usages', libelle: 'Déjà sorti', icone: 'usages', roles: ['proprietaire', 'assistant'] },
   { chemin: '/donnees', libelle: 'Données', icone: 'donnees', roles: ['proprietaire'] },
   { chemin: '/reglages', libelle: 'Réglages', icone: 'reglages', roles: ['proprietaire', 'assistant', 'lecteur'] },
 ];
