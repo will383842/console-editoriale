@@ -1,4 +1,4 @@
-import type { Bloc, Plan } from '../lib/plan.ts';
+import { famille, type Bloc, type Plan } from '../lib/plan.ts';
 import type { Element } from '../lib/schema.ts';
 import { dateLisible, extrait, lienSur, paragraphes } from '../lib/texte.ts';
 
@@ -34,75 +34,90 @@ const ORIGINAL: Record<string, string> = {
   video: 'Voir la vidéo', podcast: 'Écouter le podcast', interview: 'Lire ou voir l’interview',
 };
 
+const ETIQUETTE: Record<string, string> = {
+  'article-de-presse': 'Article de presse', interview: 'Interview', podcast: 'Podcast', video: 'Vidéo',
+};
+
 /** Sur une page qui renvoie ailleurs (l'accueil), un long texte est résumé. */
 function Corps({ element, bloc }: { element: Element; bloc: Bloc }) {
-  if (bloc.suite && element.texte.length > 300) return <p>{extrait(element.texte, 220)}</p>;
+  if (bloc.suite && element.texte.length > 200) return <p>{extrait(element.texte, 150)}</p>;
   return <Texte texte={element.texte} />;
 }
 
 function Carte({ element, bloc, plan }: { element: Element; bloc: Bloc; plan: Plan }) {
   const titre = element.titre;
+  const resume = () => <p>{extrait(element.texte, bloc.suite ? 130 : 200)}</p>;
   switch (bloc.forme) {
     case 'chiffres':
       return (
-        <li className="carte chiffre">
+        <li className="carte">
           {titre && <p className="grand">{titre}</p>}
           <Corps element={element} bloc={bloc} />
         </li>
       );
     case 'citations':
       return (
-        <li className="carte citation">
+        <li className="carte">
           {titre && <h3>{titre}</h3>}
           <Corps element={element} bloc={bloc} />
           <Meta element={element} />
           <LienOriginal element={element} libelle="Voir la source" />
         </li>
       );
-    case 'originaux':
+    case 'originaux': {
       // Presse : un début de texte et le lien, jamais le texte entier.
+      const genre = famille(element.type);
       return (
         <li className="carte">
+          {/* Sur l'accueil, la presse est mêlée : chaque carte dit ce qu'elle est. */}
+          {bloc.cle === 'presse' && <p className="etiquette">{ETIQUETTE[genre]}</p>}
           <Meta element={element} />
           {titre && <h3>{titre}</h3>}
-          <p>{extrait(element.texte)}</p>
-          <LienOriginal element={element} libelle={ORIGINAL[bloc.cle] ?? 'Lire l’original'} />
+          {resume()}
+          <LienOriginal element={element} libelle={ORIGINAL[genre] ?? 'Lire l’original'} />
         </li>
       );
+    }
     case 'titres':
       return (
-        <li className="carte">
+        <li className="carte lien-entier">
           <Meta element={element} />
           <h3><a href={plan.adresseArticle.get(element)}>{titre ?? extrait(element.texte, 80)}</a></h3>
-          <p>{extrait(element.texte)}</p>
+          {resume()}
         </li>
       );
     default:
       return (
         <li className="carte">
           <Meta element={element} />
-          {titre && <h3>{titre}</h3>}
-          <Corps element={element} bloc={bloc} />
-          <LienOriginal element={element} libelle="Voir la source" />
+          <div className="contenu">
+            {titre && <h3>{titre}</h3>}
+            <Corps element={element} bloc={bloc} />
+            <LienOriginal element={element} libelle="Voir la source" />
+          </div>
         </li>
       );
   }
 }
 
-export function Blocs({ blocs, plan }: { blocs: Bloc[]; plan: Plan }) {
-  return blocs.map((bloc) => (
-    <section key={bloc.cle} className={`bloc ${bloc.forme}`} aria-labelledby={`bloc-${bloc.cle}`}>
-      <div className="tete-bloc">
-        <h2 id={`bloc-${bloc.cle}`}>{bloc.titre}</h2>
-        {bloc.suite && (
-          <a className="suite" href={bloc.suite}>
-            Tout voir<span className="cache"> : {bloc.titre}</span>
-          </a>
-        )}
-      </div>
-      <ul>
-        {bloc.elements.map((element, i) => <Carte key={i} element={element} bloc={bloc} plan={plan} />)}
-      </ul>
-    </section>
-  ));
+export function Blocs({ blocs, plan, titrePage }: { blocs: Bloc[]; plan: Plan; titrePage: string }) {
+  return blocs.map((bloc) => {
+    // Un titre qui répète celui de la page reste pour les lecteurs d'écran seulement.
+    const repete = bloc.titre === titrePage;
+    return (
+      <section key={bloc.cle} className={`bloc ${bloc.forme}${repete ? ' sans-tete' : ''}`} aria-labelledby={`bloc-${bloc.cle}`}>
+        <div className={repete ? 'cache' : 'tete-bloc'}>
+          <h2 id={`bloc-${bloc.cle}`}>{bloc.titre}</h2>
+          {bloc.suite && (
+            <a className="suite fleche" href={bloc.suite}>
+              Tout voir<span className="cache"> : {bloc.titre}</span>
+            </a>
+          )}
+        </div>
+        <ul>
+          {bloc.elements.map((element, i) => <Carte key={i} element={element} bloc={bloc} plan={plan} />)}
+        </ul>
+      </section>
+    );
+  });
 }

@@ -1,0 +1,397 @@
+{
+  "format": "export-public",
+  "version": 1,
+  "genereLe": "2027-01-05T09:00:00.000Z",
+  "elements": [
+    {
+      "numero": "FICTIF-0001",
+      "type": "article de presse",
+      "titre": "Titre fictif numéro 1 : un sujet d’essai",
+      "texte": "Camille Exemple décrit ici un travail fictif, mené avec patience dans un atelier imaginaire. Camille Exemple décrit ici un travail fictif, mené avec patience dans un atelier imaginaire.\n\nCette dernière phrase marque la fin du texte entier.",
+      "date": "2026-02-15",
+      "lien": "https://exemple.test/original/1",
+      "auteur": "Journal Exemple",
+      "publics": [
+        "dirigeants"
+      ],
+      "supports": [
+        "site"
+      ]
+    },
+    {
+      "numero": "FICTIF-0002",
+      "type": "article de presse",
+      "titre": "Titre fictif numéro 2 : un sujet d’essai",
+      "texte": "Camille Exemple décrit ici un travail fictif, mené avec patience dans un atelier imaginaire. Camille Exemple décrit ici un travail fictif, mené avec patience dans un atelier imaginaire. Camille Exemple décrit ici un travail fictif, mené avec patience dans un atelier imaginaire.\n\nCette dernière phrase marque la fin du texte entier.",
+      "date": "2026-03-15",
+      "lien": "https://exemple.test/original/2",
+      "auteur": "Journal Exemple",
+      "publics": [
+        "grand_public"
+      ],
+      "supports": [
+        "site"
+      ]
+    },
+    {
+      "numero": "FICTIF-0003",
+      "type": "interview",
+      "titre": "Titre fictif numéro 3 : un sujet d’essai",
+      "texte": "Camille Exemple décrit ici un travail fictif, mené avec patience dans un atelier imaginaire.\n\nCette dernière phrase marque la fin du texte entier.",
+      "date": "2026-04-15",
+      "lien": "https://exemple.test/original/3",
+      "auteur": null,
+      "publics": [
+        "medias"
+      ],
+      "supports": [
+        "site"
+      ]
+    },
+    {
+      "numero": "FICTIF-0004",
+      "type": "interview",
+      "titre": "Titre fictif numéro 4 : un sujet d’essai",
+      "texte": "Camille Exemple décrit ici un travail fictif, mené avec patience dans un atelier imaginaire. Camille Exemple décrit ici un travail fictif, mené avec patience dans un atelier imaginaire.\n\nCette dernière phrase marque la fin du texte entier.",
+      "date": "2026-05-15",
+      "lien": "https://exemple.test/original/4",
+      "auteur": null,
+      "publics": [
+        "dirigeants"
+      ],
+      "supports": [
+        "site"
+      ]
+    },
+    {
+      "numero": "FICTIF-0005",
+      "type": "podcast",
+      "titre": "Titre fictif numéro 5 : un sujet d’essai",
+      "texte": "Camille Exemple décrit ici un travail fictif, mené avec patience dans un atelier imaginaire. Camille Exemple décrit ici un travail fictif, mené avec patience dans un atelier imaginaire. Camille Exemple décrit ici un travail fictif, mené avec patience dans un atelier imaginaire.\n\nCette dernière phrase marque la fin du texte entier.",
+      "date": "2026-06-15",
+      "lien": "https://exemple.test/original/5",
+      "auteur": null,
+      "publics": [
+        "grand_public"
+      ],
+      "supports": [
+        "site"
+      ]
+    },
+    {
+      "numero": "FICTIF-0006",
+      "type": "podcast",
+      "titre": "Titre fictif numéro 6 : un sujet d’essai",
+      "texte": "Camille Exemple décrit ici un travail fictif, mené avec patience dans un atelier imaginaire.\n\nCette dernière phrase marque la fin du texte entier.",
+      "date": "2026-07-15",
+      "lien": "https://exemple.test/original/6",
+      "auteur": null,
+      "publics": [
+        "medias"
+      ],
+      "supports": [
+        "site"
+      ]
+    },
+    {
+      "numero": "FICTIF-0007",
+      "type": "vidéo",
+      "titre": "Titre fictif numéro 7 : un sujet d’essai",
+      "texte": "Camille Exemple décrit ici un travail fictif, mené avec patience dans un atelier imaginaire. Camille Exemple décrit ici un travail fictif, mené avec patience dans un atelier imaginaire.\n\nCette dernière phrase marque la fin du texte entier.",
+      "date": "2026-08-15",
+      "lien": "https://exemple.test/original/7",
+      "auteur": null,
+      "publics": [
+        "dirigeants"
+      ],
+      "supports": [
+        "site"
+      ]
+    },
+    {
+      "numero": "FICTIF-0008",
+      "type": "vidéo",
+      "titre": "Titre fictif numéro 8 : un sujet d’essai",
+      "texte": "Camille Exemple décrit ici un travail fictif, mené avec patience dans un atelier imaginaire. Camille Exemple décrit ici un travail fictif, mené avec patience dans un atelier imaginaire. Camille Exemple décrit ici un travail fictif, mené avec patience dans un atelier imaginaire.\n\nCette dernière phrase marque la fin du texte entier.",
+      "date": "2026-09-15",
+      "lien": "https://exemple.test/original/8",
+      "auteur": null,
+      "publics": [
+        "grand_public"
+      ],
+      "supports": [
+        "site"
+      ]
+    },
+    {
+      "numero": "FICTIF-0009",
+      "type": "article de blog",
+      "titre": "Titre fictif numéro 9 : un sujet d’essai",
+      "texte": "Camille Exemple décrit ici un travail fictif, mené avec patience dans un atelier imaginaire.\n\nCette dernière phrase marque la fin du texte entier.",
+      "date": "2026-10-15",
+      "lien": null,
+      "auteur": null,
+      "publics": [
+        "medias"
+      ],
+      "supports": [
+        "site"
+      ]
+    },
+    {
+      "numero": "FICTIF-0010",
+      "type": "article de blog",
+      "titre": "Titre fictif numéro 10 : un sujet d’essai",
+      "texte": "Camille Exemple décrit ici un travail fictif, mené avec patience dans un atelier imaginaire. Camille Exemple décrit ici un travail fictif, mené avec patience dans un atelier imaginaire.\n\nCette dernière phrase marque la fin du texte entier.",
+      "date": "2026-11-15",
+      "lien": null,
+      "auteur": null,
+      "publics": [
+        "dirigeants"
+      ],
+      "supports": [
+        "site"
+      ]
+    },
+    {
+      "numero": "FICTIF-0011",
+      "type": "conférence",
+      "titre": "Titre fictif numéro 11 : un sujet d’essai",
+      "texte": "Camille Exemple décrit ici un travail fictif, mené avec patience dans un atelier imaginaire. Camille Exemple décrit ici un travail fictif, mené avec patience dans un atelier imaginaire. Camille Exemple décrit ici un travail fictif, mené avec patience dans un atelier imaginaire.\n\nCette dernière phrase marque la fin du texte entier.",
+      "date": "2026-12-15",
+      "lien": null,
+      "auteur": null,
+      "publics": [
+        "grand_public"
+      ],
+      "supports": [
+        "site"
+      ]
+    },
+    {
+      "numero": "FICTIF-0012",
+      "type": "conférence",
+      "titre": "Titre fictif numéro 12 : un sujet d’essai",
+      "texte": "Camille Exemple décrit ici un travail fictif, mené avec patience dans un atelier imaginaire.\n\nCette dernière phrase marque la fin du texte entier.",
+      "date": "2026-01-15",
+      "lien": null,
+      "auteur": null,
+      "publics": [
+        "medias"
+      ],
+      "supports": [
+        "site"
+      ]
+    },
+    {
+      "numero": "FICTIF-0013",
+      "type": "témoignage",
+      "titre": "Titre fictif numéro 13 : un sujet d’essai",
+      "texte": "Camille Exemple décrit ici un travail fictif, mené avec patience dans un atelier imaginaire. Camille Exemple décrit ici un travail fictif, mené avec patience dans un atelier imaginaire.\n\nCette dernière phrase marque la fin du texte entier.",
+      "date": "2026-02-15",
+      "lien": null,
+      "auteur": "Dominique Essai",
+      "publics": [
+        "dirigeants"
+      ],
+      "supports": [
+        "site"
+      ]
+    },
+    {
+      "numero": "FICTIF-0014",
+      "type": "témoignage",
+      "titre": "Titre fictif numéro 14 : un sujet d’essai",
+      "texte": "Camille Exemple décrit ici un travail fictif, mené avec patience dans un atelier imaginaire. Camille Exemple décrit ici un travail fictif, mené avec patience dans un atelier imaginaire. Camille Exemple décrit ici un travail fictif, mené avec patience dans un atelier imaginaire.\n\nCette dernière phrase marque la fin du texte entier.",
+      "date": "2026-03-15",
+      "lien": null,
+      "auteur": "Dominique Essai",
+      "publics": [
+        "grand_public"
+      ],
+      "supports": [
+        "site"
+      ]
+    },
+    {
+      "numero": "FICTIF-0015",
+      "type": "histoire",
+      "titre": "Titre fictif numéro 15 : un sujet d’essai",
+      "texte": "Camille Exemple décrit ici un travail fictif, mené avec patience dans un atelier imaginaire.\n\nCette dernière phrase marque la fin du texte entier.",
+      "date": "2026-04-15",
+      "lien": null,
+      "auteur": null,
+      "publics": [
+        "medias"
+      ],
+      "supports": [
+        "site"
+      ]
+    },
+    {
+      "numero": "FICTIF-0016",
+      "type": "histoire",
+      "titre": "Titre fictif numéro 16 : un sujet d’essai",
+      "texte": "Camille Exemple décrit ici un travail fictif, mené avec patience dans un atelier imaginaire. Camille Exemple décrit ici un travail fictif, mené avec patience dans un atelier imaginaire.\n\nCette dernière phrase marque la fin du texte entier.",
+      "date": "2026-05-15",
+      "lien": null,
+      "auteur": null,
+      "publics": [
+        "dirigeants"
+      ],
+      "supports": [
+        "site"
+      ]
+    },
+    {
+      "numero": "FICTIF-0017",
+      "type": "conviction",
+      "titre": "Titre fictif numéro 17 : un sujet d’essai",
+      "texte": "Camille Exemple préfère un travail fictif bien fait à une promesse vite dite.",
+      "date": "2026-06-15",
+      "lien": null,
+      "auteur": null,
+      "publics": [
+        "grand_public"
+      ],
+      "supports": [
+        "site"
+      ]
+    },
+    {
+      "numero": "FICTIF-0018",
+      "type": "conviction",
+      "titre": "Titre fictif numéro 18 : un sujet d’essai",
+      "texte": "Camille Exemple préfère un travail fictif bien fait à une promesse vite dite.",
+      "date": "2026-07-15",
+      "lien": null,
+      "auteur": null,
+      "publics": [
+        "medias"
+      ],
+      "supports": [
+        "site"
+      ]
+    },
+    {
+      "numero": "FICTIF-0019",
+      "type": "chiffre",
+      "titre": "57 ateliers fictifs",
+      "texte": "Camille Exemple décrit ici un travail fictif, mené avec patience dans un atelier imaginaire. Camille Exemple décrit ici un travail fictif, mené avec patience dans un atelier imaginaire.\n\nCette dernière phrase marque la fin du texte entier.",
+      "date": "2026-08-15",
+      "lien": null,
+      "auteur": null,
+      "publics": [
+        "dirigeants"
+      ],
+      "supports": [
+        "site"
+      ]
+    },
+    {
+      "numero": "FICTIF-0020",
+      "type": "chiffre",
+      "titre": "60 ateliers fictifs",
+      "texte": "Camille Exemple décrit ici un travail fictif, mené avec patience dans un atelier imaginaire. Camille Exemple décrit ici un travail fictif, mené avec patience dans un atelier imaginaire. Camille Exemple décrit ici un travail fictif, mené avec patience dans un atelier imaginaire.\n\nCette dernière phrase marque la fin du texte entier.",
+      "date": "2026-09-15",
+      "lien": null,
+      "auteur": null,
+      "publics": [
+        "grand_public"
+      ],
+      "supports": [
+        "site"
+      ]
+    },
+    {
+      "numero": "FICTIF-0021",
+      "type": "preuve",
+      "titre": "Titre fictif numéro 21 : un sujet d’essai",
+      "texte": "Camille Exemple décrit ici un travail fictif, mené avec patience dans un atelier imaginaire.\n\nCette dernière phrase marque la fin du texte entier.",
+      "date": "2026-10-15",
+      "lien": null,
+      "auteur": null,
+      "publics": [
+        "medias"
+      ],
+      "supports": [
+        "site"
+      ]
+    },
+    {
+      "numero": "FICTIF-0022",
+      "type": "preuve",
+      "titre": "Titre fictif numéro 22 : un sujet d’essai",
+      "texte": "Camille Exemple décrit ici un travail fictif, mené avec patience dans un atelier imaginaire. Camille Exemple décrit ici un travail fictif, mené avec patience dans un atelier imaginaire.\n\nCette dernière phrase marque la fin du texte entier.",
+      "date": "2026-11-15",
+      "lien": null,
+      "auteur": null,
+      "publics": [
+        "dirigeants"
+      ],
+      "supports": [
+        "site"
+      ]
+    },
+    {
+      "numero": "FICTIF-0023",
+      "type": "photo",
+      "titre": "Titre fictif numéro 23 : un sujet d’essai",
+      "texte": "Camille Exemple décrit ici un travail fictif, mené avec patience dans un atelier imaginaire. Camille Exemple décrit ici un travail fictif, mené avec patience dans un atelier imaginaire. Camille Exemple décrit ici un travail fictif, mené avec patience dans un atelier imaginaire.\n\nCette dernière phrase marque la fin du texte entier.",
+      "date": "2026-12-15",
+      "lien": null,
+      "auteur": null,
+      "publics": [
+        "grand_public"
+      ],
+      "supports": [
+        "site"
+      ]
+    },
+    {
+      "numero": "FICTIF-0024",
+      "type": "photo",
+      "titre": "Titre fictif numéro 24 : un sujet d’essai",
+      "texte": "Camille Exemple décrit ici un travail fictif, mené avec patience dans un atelier imaginaire.\n\nCette dernière phrase marque la fin du texte entier.",
+      "date": "2026-01-15",
+      "lien": null,
+      "auteur": null,
+      "publics": [
+        "medias"
+      ],
+      "supports": [
+        "site"
+      ]
+    },
+    {
+      "numero": "FICTIF-0025",
+      "type": "exposition",
+      "titre": "Titre fictif numéro 25 : un sujet d’essai",
+      "texte": "Camille Exemple décrit ici un travail fictif, mené avec patience dans un atelier imaginaire. Camille Exemple décrit ici un travail fictif, mené avec patience dans un atelier imaginaire.\n\nCette dernière phrase marque la fin du texte entier.",
+      "date": "2026-02-15",
+      "lien": null,
+      "auteur": null,
+      "publics": [
+        "dirigeants"
+      ],
+      "supports": [
+        "site"
+      ]
+    },
+    {
+      "numero": "FICTIF-0026",
+      "type": "exposition",
+      "titre": "Titre fictif numéro 26 : un sujet d’essai",
+      "texte": "Camille Exemple décrit ici un travail fictif, mené avec patience dans un atelier imaginaire. Camille Exemple décrit ici un travail fictif, mené avec patience dans un atelier imaginaire. Camille Exemple décrit ici un travail fictif, mené avec patience dans un atelier imaginaire.\n\nCette dernière phrase marque la fin du texte entier.",
+      "date": "2026-03-15",
+      "lien": null,
+      "auteur": null,
+      "publics": [
+        "grand_public"
+      ],
+      "supports": [
+        "site"
+      ]
+    }
+  ]
+}

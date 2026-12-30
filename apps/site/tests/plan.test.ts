@@ -64,3 +64,51 @@ describe('plan du site', () => {
     ]);
   });
 });
+
+describe('accueil', () => {
+  const beaucoup = (type: string, n = 12) => Array.from({ length: n }, (_, i) => el(`${type}-${i}`, type));
+  const accueil = (elements: ElementPublic[]) => construirePlan(elements, rien).pages[0]!;
+  const types = [
+    'conviction', 'chiffre', 'histoire', 'article de blog', 'article de presse', 'interview', 'podcast',
+    'vidéo', 'conférence', 'témoignage', 'preuve', 'photo', 'exposition',
+  ];
+
+  it('montre au plus trois éléments par rubrique, avec un lien vers la page complète', () => {
+    const plan = construirePlan(types.flatMap((t) => beaucoup(t)), rien);
+    const chemins = plan.pages.map((p) => p.chemin);
+    for (const bloc of plan.pages[0]!.blocs) {
+      expect(bloc.elements.length, bloc.cle).toBeLessThanOrEqual(3);
+      expect(chemins, bloc.cle).toContain(bloc.suite);
+    }
+  });
+
+  it('réunit la presse, les interviews, les podcasts et les vidéos : les trois plus récents', () => {
+    const page = accueil([
+      el('vieux', 'article de presse', { date: '2020-01-01' }), el('a', 'podcast', { date: '2026-03-01' }),
+      el('b', 'vidéo', { date: '2026-02-01' }), el('c', 'interview', { date: '2026-01-01' }),
+    ]);
+    expect(page.blocs.map((b) => b.cle)).toEqual(['presse']);
+    expect(page.blocs[0]!.elements.map((e) => e.numero)).toEqual(['a', 'b', 'c']);
+  });
+
+  it('un type ajouté dans la console a sa page complète', () => {
+    expect(chemins(beaucoup('exposition'))).toEqual(['/', '/decouvrir/']);
+  });
+
+  it('la phrase forte est une conviction courte, jamais répétée plus bas', () => {
+    const page = accueil([el('A', 'conviction', { texte: 'Une phrase fictive.' }), el('B', 'conviction')]);
+    expect(page.vedette?.phrase).toBe('Une phrase fictive.');
+    expect(page.blocs.flatMap((b) => b.elements.map((e) => e.numero))).toEqual(['B']);
+  });
+
+  it('une conviction longue donne son titre, jamais un texte coupé', () => {
+    const texte = 'mot '.repeat(200);
+    expect(accueil([el('A', 'conviction', { texte, titre: 'Titre fictif' })]).vedette?.phrase).toBe('Titre fictif');
+    expect(accueil([el('A', 'conviction', { texte, titre: null })]).vedette).toBeUndefined();
+  });
+
+  it('sans conviction, aucune phrase n’est inventée', () => {
+    expect(accueil([el('A', 'chiffre')]).vedette).toBeUndefined();
+    expect(accueil([]).vedette).toBeUndefined();
+  });
+});

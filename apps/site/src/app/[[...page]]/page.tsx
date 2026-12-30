@@ -2,6 +2,8 @@ import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { Blocs, LienOriginal, Meta, Texte } from '../../composants/Blocs.tsx';
 import { Cadre } from '../../composants/Cadre.tsx';
+import { Entrees } from '../../composants/Entrees.tsx';
+import { Haut } from '../../composants/Haut.tsx';
 import { donneesStructurees } from '../../lib/donnees-structurees.ts';
 import { site } from '../../lib/site.ts';
 import { extrait, jsonSur, paragraphes } from '../../lib/texte.ts';
@@ -52,7 +54,7 @@ export async function generateMetadata(props: Props): Promise<Metadata> {
 
 export default async function PageDuSite(props: Props) {
   const page = await trouver(props);
-  const { reglages, plan, indexable } = site();
+  const { reglages, plan, photo, indexable } = site();
   const donnees = indexable && !page.horsIndex ? donneesStructurees(page, reglages) : null;
   const article = page.article;
 
@@ -64,30 +66,38 @@ export default async function PageDuSite(props: Props) {
           <p>Ce site sera bientôt disponible.</p>
         </div>
       )}
-      {page.genre === 'accueil' && !plan.enPreparation && <h1 className="titre-accueil">{reglages.nom ?? page.titre}</h1>}
-      {page.genre === 'public' && <h1>{page.titre}</h1>}
-      {(page.genre === 'rubrique' || page.genre === 'contact' || page.genre === 'mentions') && <h1>{page.titre}</h1>}
-
-      {article && (
-        <article className="article">
-          <h1>{page.titre}</h1>
-          <Meta element={article} />
-          <Texte texte={article.texte} />
-          <LienOriginal element={article} libelle="Lire l’original" />
-          <p><a className="retour" href="/articles/">Tous les articles</a></p>
-        </article>
-      )}
-      {page.genre === 'contact' && (
-        <p>
-          Pour écrire : <a className="original" href={`mailto:${reglages.contact}`}>{reglages.contact}</a>
-        </p>
-      )}
-      {page.genre === 'mentions' && (
-        <div className="article">
-          {paragraphes(reglages.mentions ?? '').map((p, i) => <p key={i}>{p}</p>)}
+      {page.genre === 'accueil' && !plan.enPreparation && <Haut page={page} plan={plan} reglages={reglages} photo={photo} />}
+      {page.genre !== 'accueil' && page.genre !== 'article' && (
+        <div className="tete-page">
+          <div className="colonne">
+            {page.genre === 'public' && <Entrees page={page} plan={plan} />}
+            <h1>{page.titre}</h1>
+          </div>
         </div>
       )}
-      <Blocs blocs={page.blocs} plan={plan} />
+
+      <div className="colonne corps">
+        {article && (
+          <article className="article">
+            <h1>{page.titre}</h1>
+            <Meta element={article} />
+            <Texte texte={article.texte} />
+            <LienOriginal element={article} libelle="Lire l’original" />
+            <p><a className="retour" href="/articles/">Tous les articles</a></p>
+          </article>
+        )}
+        {page.genre === 'contact' && (
+          <p className="contact">
+            Pour écrire : <a className="original" href={`mailto:${reglages.contact}`}>{reglages.contact}</a>
+          </p>
+        )}
+        {page.genre === 'mentions' && (
+          <div className="article">
+            {paragraphes(reglages.mentions ?? '').map((p, i) => <p key={i}>{p}</p>)}
+          </div>
+        )}
+        <Blocs blocs={page.blocs} plan={plan} titrePage={page.titre} />
+      </div>
 
       {donnees && <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonSur(donnees) }} />}
     </Cadre>

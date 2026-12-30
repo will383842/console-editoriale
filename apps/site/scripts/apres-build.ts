@@ -1,5 +1,5 @@
 // Après « next build » : retire tout JavaScript et écrit sitemap et robots si le site est indexable.
-import { readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { copyFileSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { sansScripts, fichiersReferencement } from '../src/lib/sortie.ts';
@@ -14,4 +14,6 @@ for (const nom of readdirSync(sortie, { recursive: true, encoding: 'utf8' })) {
   else if (nom.endsWith('.js') || nom.endsWith('.txt')) rmSync(chemin);
 }
 
-for (const [nom, contenu] of Object.entries(fichiersReferencement(lireSite()))) writeFileSync(join(sortie, nom), contenu);
+const site = lireSite();
+if (site.photo) copyFileSync(site.photo.source, join(sortie, site.photo.fichier));
+for (const [nom, contenu] of Object.entries(fichiersReferencement(site))) writeFileSync(join(sortie, nom), contenu);
