@@ -1,6 +1,7 @@
 packages:
   - packages/*
   - apps/*
+  - scripts
 # Seuls ces paquets peuvent lancer un script à l'installation.
 onlyBuiltDependencies:
   - better-sqlite3

@@ -1,0 +1,18 @@
+# Seul le code part dans les images : jamais de données, de secrets ni de résultats locaux.
+.git
+.github
+**/node_modules
+**/.next
+**/out
+**/dist
+**/coverage
+**/captures
+**/test-results
+**/playwright-report
+/donnees
+apps/*/donnees
+**/*.sqlite*
+**/*.chiffre
+**/.env*
+**/export-public.json
+docs

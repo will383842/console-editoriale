@@ -1,0 +1,40 @@
+# Exemple. Depuis la racine du dépôt : docker compose -f docker/compose.yml up -d --build
+# La console n'écoute que sur cet ordinateur. Pour la mettre en ligne : compose.https.yml.
+name: console-editoriale
+
+x-durci: &durci
+  read_only: true
+  cap_drop: [ALL]
+  security_opt: ['no-new-privileges:true']
+  tmpfs: [/tmp]
+  restart: unless-stopped
+
+services:
+  console:
+    <<: *durci
+    build:
+      context: ..
+    image: console-editoriale/console
+    ports: ['127.0.0.1:${PORT_CONSOLE:-3000}:3000']
+    volumes: ['donnees:/donnees']
+    environment:
+      ORIGINE_CONSOLE: ${ORIGINE_CONSOLE:-}
+
+  site:
+    <<: *durci
+    build:
+      context: ..
+      dockerfile: docker/site.Dockerfile
+      additional_contexts:
+        contenu: ${DOSSIER_EXPORT:-./contenu}
+      args:
+        NOM_AFFICHE: ${NOM_AFFICHE:-}
+        SITE_URL: ${SITE_URL:-}
+        SITE_INDEXABLE: ${SITE_INDEXABLE:-}
+        CONTACT_ADRESSE: ${CONTACT_ADRESSE:-}
+        MENTIONS_LEGALES: ${MENTIONS_LEGALES:-}
+    image: console-editoriale/site
+    ports: ['127.0.0.1:${PORT_SITE:-8080}:8080']
+
+volumes:
+  donnees:
