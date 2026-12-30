@@ -1,7 +1,8 @@
 import { z } from 'zod';
 import type { Sql } from './base';
-import type { Ecriture } from './contexte';
+import type { Ecriture, Lecture } from './contexte';
 import { Interdit, SaisieInvalide } from './erreurs';
+import { conditionVisibilite } from './fiches';
 import { valider } from './validation';
 
 function exigerProprietaire({ session }: Ecriture): void {
@@ -58,6 +59,16 @@ export function ajouterType(ecriture: Ecriture, saisie: z.input<typeof nouveauTy
   ecriture.noter(type.code, { geste: 'type' });
 }
 
-export function listerSupports(db: Sql): string[] {
-  return (db.prepare('SELECT nom FROM supports ORDER BY nom').all() as { nom: string }[]).map((s) => s.nom);
+/** Un support qui ne sert qu'à des fiches cachées à ce rôle n'est pas proposé. */
+export function listerSupports({ db, session }: Lecture): string[] {
+  const lignes = db
+    .prepare(
+      `SELECT nom FROM supports s
+       WHERE NOT EXISTS (SELECT 1 FROM fiche_supports l WHERE l.support_id = s.id)
+          OR EXISTS (SELECT 1 FROM fiche_supports l JOIN fiches f ON f.id = l.fiche_id
+                     WHERE l.support_id = s.id AND ${conditionVisibilite(session.compte.role)})
+       ORDER BY nom`,
+    )
+    .all() as { nom: string }[];
+  return lignes.map((s) => s.nom);
 }

@@ -31,7 +31,10 @@ export function listerSauvegardes(dossier: string): { nom: string; chemin: strin
 export async function sauvegarderMaintenant(db: Sql, dossier: string): Promise<string> {
   const racine = dossierSauvegardes(dossier);
   mkdirSync(racine, { recursive: true, mode: 0o700 });
-  const horodatage = new Date().toISOString().replace(/[:.]/g, '-');
+  // Le nom suit toujours celui de la dernière copie : si l'horloge recule, la nouvelle n'est pas prise pour la plus vieille.
+  const nomDerniere = listerSauvegardes(dossier).at(-1)?.nom ?? '';
+  const derniere = Date.parse(nomDerniere.replace(/^sauvegarde-(.{10}T..)-(..)-(..)-(\d{3}Z)\.sqlite$/, '$1:$2:$3.$4'));
+  const horodatage = new Date(Math.max(Date.now(), (derniere || 0) + 1)).toISOString().replace(/[:.]/g, '-');
   const final = path.join(racine, `sauvegarde-${horodatage}.sqlite`);
   const provisoire = `${final}.partiel`;
   try {
@@ -43,6 +46,12 @@ export async function sauvegarderMaintenant(db: Sql, dossier: string): Promise<s
   const toutes = listerSauvegardes(dossier);
   for (const vieille of toutes.slice(0, Math.max(0, toutes.length - SAUVEGARDES_GARDEES))) {
     rmSync(vieille.chemin, { force: true });
+  }
+  // Restes d'un arrêt brutal. Une copie en cours est plus récente.
+  for (const nom of readdirSync(racine).filter((n) => /\.partiel(-journal|-wal|-shm)?$/.test(n))) {
+    const chemin = path.join(racine, nom);
+    const age = Date.now() - (statSync(chemin, { throwIfNoEntry: false })?.mtimeMs ?? Infinity);
+    if (age > 3_600_000) rmSync(chemin, { force: true });
   }
   return final;
 }
@@ -91,7 +100,10 @@ export class Sauvegardeur {
     this.enCours = sauvegarderMaintenant(this.db, this.dossier)
       .then(
         () => undefined,
-        (erreur: unknown) => console.error('La sauvegarde a échoué.', erreur),
+        (erreur: unknown) => {
+          console.error('La sauvegarde a échoué.', erreur);
+          this.aRefaire = true;
+        },
       )
       .finally(() => {
         this.enCours = null;

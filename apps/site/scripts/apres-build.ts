@@ -4,6 +4,7 @@ import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { sansScripts, fichiersReferencement } from '../src/lib/sortie.ts';
 import { lireSite } from '../src/lib/site.ts';
+import { ecrirePhotoPropre } from './photo-propre.ts';
 
 const sortie = fileURLToPath(new URL('../out/', import.meta.url));
 
@@ -14,4 +15,6 @@ for (const nom of readdirSync(sortie, { recursive: true, encoding: 'utf8' })) {
   else if (nom.endsWith('.js') || nom.endsWith('.txt')) rmSync(chemin);
 }
 
-for (const [nom, contenu] of Object.entries(fichiersReferencement(lireSite()))) writeFileSync(join(sortie, nom), contenu);
+const site = lireSite();
+if (site.photo) await ecrirePhotoPropre(site.photo.source, join(sortie, site.photo.fichier));
+for (const [nom, contenu] of Object.entries(fichiersReferencement(site))) writeFileSync(join(sortie, nom), contenu);

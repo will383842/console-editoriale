@@ -14,12 +14,20 @@ export interface Bloc {
   suite?: string;
 }
 
+export interface Vedette {
+  phrase: string;
+  element: Element;
+  suite: { chemin: string; titre: string };
+}
+
 export interface Page {
   chemin: string;
   genre: 'accueil' | 'rubrique' | 'public' | 'article' | 'contact' | 'mentions';
   titre: string;
   blocs: Bloc[];
   article?: Element;
+  /** Accueil : la phrase forte, tirée d'une conviction. */
+  vedette?: Vedette;
   /** Jamais indexée, absente du sitemap. */
   horsIndex?: boolean;
 }
@@ -39,7 +47,7 @@ const ALIAS: Record<string, string> = {
   presse: 'article-de-presse', 'article-presse': 'article-de-presse',
   blog: 'article-de-blog', 'article-blog': 'article-de-blog', article: 'article-de-blog',
 };
-const famille = (type: string) => {
+export const famille = (type: string) => {
   const cle = ascii(type);
   return ALIAS[cle] ?? cle;
 };
@@ -77,11 +85,27 @@ const RUBRIQUES: { chemin: string; titre: string; blocs: Modele[] }[] = [
   },
 ];
 
-/** À l'accueil : quelques éléments de chaque bloc, dans cet ordre. */
+/** À l'accueil : peu d'éléments par rubrique, dans cet ordre. La page complète montre tout. */
 const ACCUEIL: [cle: string, combien: number][] = [
-  ['conviction', 2], ['chiffre', 4], ['histoire', 2], ['article-de-blog', 3], ['article-de-presse', 3],
-  ['interview', 2], ['video', 2], ['podcast', 2], ['conference', 3], ['temoignage', 2], ['preuve', 2], ['photo', 2],
+  ['conviction', 2], ['chiffre', 3], ['histoire', 2], ['article-de-blog', 3], ['presse', 3],
+  ['conference', 2], ['temoignage', 2], ['preuve', 2], ['photo', 2], ['autres', 3],
 ];
+/** À l'accueil, ces blocs n'en font qu'un. */
+const PRESSE = ['article-de-presse', 'interview', 'podcast', 'video'];
+
+/** Une conviction courte en entier, sinon le titre d'une conviction. Jamais un texte inventé ou coupé. */
+function choisirPhrase(convictions: Element[]): { element: Element; phrase: string } | null {
+  const plat = (texte: string) => texte.replace(/\s+/g, ' ').trim();
+  for (const element of convictions) {
+    const phrase = plat(element.texte);
+    if (phrase && phrase.length <= 240) return { element, phrase };
+  }
+  for (const element of convictions) {
+    const phrase = plat(element.titre ?? '');
+    if (phrase && phrase.length <= 140) return { element, phrase };
+  }
+  return null;
+}
 
 const PUBLICS: Record<PublicVise, [chemin: string, titre: string]> = {
   medias: ['/pour/medias/', 'Médias'],
@@ -118,18 +142,30 @@ export function construirePlan(elements: Element[], reglages: Reglages): Plan {
     adresseArticle.set(e, `/articles/${nom}/`);
   }
 
-  const rubriques: Page[] = RUBRIQUES.map((r): Page => ({
-    chemin: r.chemin, genre: 'rubrique', titre: r.titre, blocs: blocsDe(r.blocs, elements),
-  })).filter((page) => page.blocs.length > 0);
+  const rubriques: Page[] = [
+    ...RUBRIQUES.map((r): Page => ({
+      chemin: r.chemin, genre: 'rubrique', titre: r.titre, blocs: blocsDe(r.blocs, elements),
+    })),
+    { chemin: '/decouvrir/', genre: 'rubrique' as const, titre: 'À découvrir', blocs: blocAutres },
+  ].filter((page) => page.blocs.length > 0);
 
-  const tousLesBlocs = rubriques.flatMap((page) => page.blocs.map((bloc) => ({ ...bloc, suite: page.chemin })));
+  const tousLesBlocs: Bloc[] = rubriques.flatMap((page) => page.blocs.map((bloc) => ({ ...bloc, suite: page.chemin })));
+  const presse = recents(elements.filter((e) => PRESSE.includes(famille(e.type))));
+  if (presse.length) tousLesBlocs.push({ cle: 'presse', titre: 'Presse', forme: 'originaux', elements: presse, suite: '/presse/' });
+
+  const convictions = tousLesBlocs.find((b) => b.cle === 'conviction');
+  const choix = choisirPhrase(convictions?.elements ?? []);
+  const vedette: Vedette | undefined = convictions && choix
+    ? { ...choix, suite: { chemin: '/parcours/', titre: 'Parcours et convictions' } }
+    : undefined;
+
   const accueil: Page = {
-    chemin: '/', genre: 'accueil', titre: enPreparation ? 'Site en préparation' : 'Accueil',
-    blocs: [
-      ...ACCUEIL.flatMap(([cle, combien]) =>
-        tousLesBlocs.filter((b) => b.cle === cle).map((b) => ({ ...b, elements: b.elements.slice(0, combien) }))),
-      ...blocAutres,
-    ],
+    chemin: '/', genre: 'accueil', titre: enPreparation ? 'Site en préparation' : 'Accueil', vedette,
+    blocs: ACCUEIL.flatMap(([cle, combien]) =>
+      tousLesBlocs
+        .filter((b) => b.cle === cle)
+        .map((b) => ({ ...b, elements: b.elements.filter((e) => e !== vedette?.element).slice(0, combien) }))
+        .filter((b) => b.elements.length > 0)),
   };
 
   const publics: Page[] = (Object.keys(PUBLICS) as PublicVise[])

@@ -39,10 +39,10 @@ const depart = fc.tuple(...NUMEROS.map((n) =>
 ));
 
 describe('propriétés', () => {
-  it('aucune suite d’actions n’exporte une fiche non validée, éteinte, archivée ou « jamais »', () => {
+  it('aucune suite d’actions n’exporte une fiche non validée, éteinte, archivée ou « jamais »', async () => {
     // Garde-fou : sans ces compteurs, la propriété pourrait passer à vide.
     const vus = { export: 0, dependance: 0, allumage: 0, groupe: 0 };
-    fc.assert(
+    await fc.assert(
       fc.property(depart, fc.array(action, { maxLength: 60, size: 'max' }), (initiales, actions) => {
         const base = new Map<string, Fiche>(initiales.map((f) => [f.numero, geler(f)]));
         let temps = Date.parse('2027-01-01T09:00:00.000Z');

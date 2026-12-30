@@ -1,0 +1,25 @@
+.onglets ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 0.25rem;
+  margin: 0;
+  padding: 0;
+  border-bottom: 1px solid var(--bord);
+  list-style: none;
+}
+.onglets a {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 2.75rem;
+  min-height: 2.75rem;
+  padding: 0 0.6rem;
+  border-bottom: 3px solid transparent;
+  color: var(--texte-doux);
+  text-decoration: none;
+}
+.onglets a[aria-current='page'] {
+  border-bottom-color: var(--accent);
+  color: var(--texte);
+  font-weight: 800;
+}

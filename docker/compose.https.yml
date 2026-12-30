@@ -1,0 +1,50 @@
+# Mise en ligne derrière HTTPS. Voir docs/exploitation/mettre-en-ligne.md
+#   DOMAINE_CONSOLE=console.exemple.test DOMAINE_SITE=exemple.test \
+#   docker compose -f docker/compose.yml -f docker/compose.https.yml up -d --build
+services:
+  console:
+    environment:
+      ORIGINE_CONSOLE: https://${DOMAINE_CONSOLE:?indiquez DOMAINE_CONSOLE}
+
+  # Refuse la mise en ligne tant qu'un compte n'a pas le double facteur.
+  controle:
+    image: console-editoriale/console
+    command: ['node', 'outils/controle-en-ligne.mjs']
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ['no-new-privileges:true']
+    tmpfs: [/tmp]
+    volumes: ['donnees:/donnees']
+    environment:
+      ORIGINE_CONSOLE: https://${DOMAINE_CONSOLE:?indiquez DOMAINE_CONSOLE}
+    healthcheck:
+      disable: true
+    depends_on:
+      console:
+        condition: service_healthy
+
+  https:
+    image: caddy:2-alpine@sha256:003a97808e781aa9f7e75cc2f43d34d461099031faf5e20faefb9f61126836f0
+    restart: unless-stopped
+    ports: ['80:80', '443:443']
+    read_only: true
+    cap_drop: [ALL]
+    cap_add: [NET_BIND_SERVICE]
+    security_opt: ['no-new-privileges:true']
+    tmpfs: [/tmp]
+    environment:
+      DOMAINE_CONSOLE: ${DOMAINE_CONSOLE:?indiquez DOMAINE_CONSOLE}
+      DOMAINE_SITE: ${DOMAINE_SITE:?indiquez DOMAINE_SITE}
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - certificats:/data
+      - reglages-https:/config
+    depends_on:
+      controle:
+        condition: service_completed_successfully
+      site:
+        condition: service_healthy
+
+volumes:
+  certificats:
+  reglages-https:

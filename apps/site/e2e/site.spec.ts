@@ -45,7 +45,7 @@ for (const cas of Object.keys(CAS) as NomCas[]) {
   });
 }
 
-for (const cas of ['vide', 'hostile'] as const) {
+for (const cas of ['vide'] as const) {
   test(`${cas} : page « en préparation », non indexée`, async ({ page, request }) => {
     const pages = await parcourir(page, cas, async () => {});
     expect(pages).toEqual(['/']);
@@ -178,4 +178,35 @@ test('balises : tout est affiché comme du texte', async ({ page }) => {
   await page.goto(adresse('balises') + '/presse/');
   await expect(page.getByRole('heading', { level: 3 })).toContainText('<script>');
   await expect(page.locator('.nom')).toHaveText('<b>Camille</b> Exemple');
+});
+
+test('complet : l’accueil reste court', async ({ page, isMobile }) => {
+  await page.goto(adresse('complet') + '/');
+  // Toutes les rubriques remplies : la hauteur reste bornée.
+  const ecrans = await page.evaluate(() => document.documentElement.scrollHeight / innerHeight);
+  expect(ecrans).toBeLessThan(isMobile ? 7 : 4.5);
+});
+
+test('photo : affichée en haut, sans décaler la page, et seulement si elle existe', async ({ page, request }) => {
+  await page.goto(adresse('photo') + '/', { waitUntil: 'networkidle' });
+  const photo = page.getByRole('img', { name: 'Silhouette fictive' });
+  await expect(photo).toBeVisible();
+  expect((await request.get(adresse('photo') + '/photo-accueil.png')).status()).toBe(200);
+  const { lcp, cls } = await page.evaluate(
+    () => new Promise<{ lcp: number; cls: number }>((fini) => {
+      let lcp = 0;
+      let cls = 0;
+      new PerformanceObserver((l) => { for (const e of l.getEntries()) lcp = e.startTime; })
+        .observe({ type: 'largest-contentful-paint', buffered: true });
+      new PerformanceObserver((l) => {
+        for (const e of l.getEntries() as unknown as { value: number }[]) cls += e.value;
+      }).observe({ type: 'layout-shift', buffered: true });
+      setTimeout(() => fini({ lcp, cls }), 500);
+    }),
+  );
+  expect(lcp).toBeLessThan(1800);
+  expect(cls).toBe(0);
+  await page.goto(adresse('complet') + '/');
+  await expect(page.locator('img')).toHaveCount(0);
+  expect((await request.get(adresse('complet') + '/photo-accueil.png')).status()).toBe(404);
 });

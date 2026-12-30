@@ -1,0 +1,74 @@
+.tete {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+.filtres > * + * {
+  margin-top: 0.75rem;
+}
+.recherche {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 0.75rem;
+}
+.recherche > :first-child {
+  flex: 1 1 14rem;
+}
+.grille {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(11rem, 100%), 1fr));
+  gap: 0.75rem;
+}
+.fiches {
+  margin: 0;
+  padding: 0 1rem;
+  border: 1px solid var(--bord);
+  border-radius: var(--rayon);
+  background: var(--surface);
+  list-style: none;
+}
+.fiches li {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.5rem;
+  padding: 0.6rem 0;
+}
+.fiches li + li {
+  border-top: 1px solid var(--bord);
+}
+.choix {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 2.75rem;
+  height: 2.75rem;
+}
+.choix input {
+  width: 1.25rem;
+  height: 1.25rem;
+  accent-color: var(--accent);
+}
+.corps {
+  flex: 1;
+  min-width: 0;
+}
+.titre {
+  display: flex;
+  align-items: center;
+  min-height: 2.75rem;
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+.sous {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.25rem 0.75rem;
+  margin: 0;
+  color: var(--texte-doux);
+  font-size: 0.9rem;
+}

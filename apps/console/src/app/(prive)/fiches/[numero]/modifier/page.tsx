@@ -1,0 +1,43 @@
+import type { Metadata } from 'next';
+import { notFound } from 'next/navigation';
+import { lireFiche } from '@/serveur/fiches';
+import { exigerSession } from '@/serveur/next';
+import { listerSupports, listerTypes } from '@/serveur/reglages';
+import { EQUIPE } from '@/serveur/roles';
+import { modifierFiche } from '../../actions';
+import { Formulaire } from '../../Formulaire';
+import { versSaisie } from '../../saisie';
+
+export const metadata: Metadata = { title: 'Modifier la fiche' };
+
+export default async function Page({ params }: { params: Promise<{ numero: string }> }) {
+  const lecture = await exigerSession(EQUIPE);
+  const lue = lireFiche(lecture, (await params).numero);
+  if (!lue || lue.fiche.archiveeLe) notFound();
+  const { fiche } = lue;
+  const proprietaire = lecture.session.compte.role === 'proprietaire';
+  const retour = `/fiches/${encodeURIComponent(fiche.numero)}`;
+  return (
+    <>
+      <h1>Modifier {fiche.numero}</h1>
+      <Formulaire
+        action={modifierFiche}
+        valeurs={versSaisie(fiche)}
+        numero={fiche.numero}
+        revision={lue.revision}
+        types={listerTypes(lecture.db).filter((t) => t.actif || t.code === fiche.type)}
+        supports={listerSupports(lecture)}
+        montrerRisque={proprietaire || fiche.partageeAvecAssistant}
+        montrerReponses={proprietaire || fiche.partageeAvecAssistant}
+        avertissement={
+          fiche.allumee
+            ? proprietaire
+              ? 'Cette fiche est allumée. Ce qui est public change dès l’enregistrement, après votre confirmation. Un nouveau texte attend d’abord d’être validé.'
+              : 'Cette fiche est allumée. Seul le propriétaire peut changer ce qui est visible dehors.'
+            : undefined
+        }
+        annuler={retour}
+      />
+    </>
+  );
+}

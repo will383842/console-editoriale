@@ -6,7 +6,7 @@ import type { Fiche, Instant, Usage, Version } from '@console/noyau';
 import { borner, endroit, type Erreur } from './erreurs';
 import * as schemas from './schemas';
 import type { EntreeJournal, TypeContenu } from './schemas';
-import { lireSource, type ChampIgnore, type Entree, type FormatImport, type Source } from './sources';
+import { ignorer, lireSource, type ChampIgnore, type Entree, type FormatImport, type Source } from './sources';
 
 export interface Existant {
   fiches: Fiche[];
@@ -266,6 +266,9 @@ export function preparerImport(octets: Uint8Array, existant: Existant, options: 
       continue;
     }
     const c = candidate(entree, presentes.get(entree.numero), garder);
+    // Le « moment » ne s'écrit que sur une fiche nouvelle : sinon, le dire.
+    const moment = entree.defauts.resume;
+    if (c.avant && moment && !c.avant.resume.includes(moment)) ignorer(source, entree.endroit, 'moment', moment);
     if (c.avant && c.differences.length === 0) {
       tout.push(c);
       identiques.push(c);
@@ -302,12 +305,10 @@ export function preparerImport(octets: Uint8Array, existant: Existant, options: 
     return { action: avant ? ('remplacer' as const) : ('creer' as const), fiche };
   });
 
-  const usages = preparerUsages(
-    source,
-    new Map([...ecrites, ...identiques].map((c) => [c.apres.numero, c])),
-    existant,
-    erreurs,
-  );
+  const retenues = new Map([...ecrites, ...identiques].map((c) => [c.apres.numero, c]));
+  const usages = preparerUsages(source, retenues, existant, erreurs);
+  const usagesPresents = new Set((existant.usages ?? []).map((u) => u.id));
+  const perdus = source.usages.filter((u) => !retenues.has(u.fiche) && !usagesPresents.has(u.id)).length;
   apercu.format = source.format;
   apercu.champsIgnores = source.champsIgnores;
   apercu.nouvelles = ecrites
@@ -322,6 +323,10 @@ export function preparerImport(octets: Uint8Array, existant: Existant, options: 
       remplacer: aEcrire.has(c),
     }));
   apercu.avertissements = avertir(ecrites, tout, options);
+  if (perdus) apercu.avertissements.push(`Usages non repris, car leur fiche n’est pas écrite : ${perdus}.`);
+  if (source.ignoresEnPlus) {
+    apercu.avertissements.push(`Champs ignorés en plus de la liste : ${source.ignoresEnPlus}.`);
+  }
   apercu.erreurs = borner(erreurs);
   return { apercu, fiches, types, usages, journal: source.journal, reglages: source.reglages };
 }

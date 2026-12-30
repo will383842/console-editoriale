@@ -34,8 +34,8 @@ describe('un import n’allume rien', () => {
     expect(r.apercu.avertissements.join(' ')).toMatch(/A-01.*éteinte/);
   });
 
-  it('n’allume rien, quel que soit le fichier (propriété)', () => {
-    fc.assert(
+  it('n’allume rien, quel que soit le fichier (propriété)', async () => {
+    await fc.assert(
       fc.property(donneesAleatoires, fc.boolean(), (d, garder) => {
         const octetsComplets = ecrireExportComplet(d);
         const numeros = d.fiches.map((f) => f.numero);
@@ -100,8 +100,8 @@ describe('numéros déjà présents', () => {
     expect(r.apercu.presentes[0]!.differences).toEqual([]);
   });
 
-  it('retrouve toutes les fiches identiques après un aller-retour (propriété)', () => {
-    fc.assert(
+  it('retrouve toutes les fiches identiques après un aller-retour (propriété)', async () => {
+    await fc.assert(
       fc.property(donneesAleatoires, (d) => {
         const apercu = analyserImport(ecrireExportComplet(d), base(d.fiches), OPTIONS);
         expect(apercu.presentes.flatMap((p) => p.differences)).toEqual([]);
@@ -285,8 +285,8 @@ describe('fichiers hostiles', () => {
     expect(analyserImport(trop, base(), OPTIONS).erreurs).toHaveLength(1);
   });
 
-  it('ne lève jamais d’exception (propriété)', () => {
-    fc.assert(
+  it('ne lève jamais d’exception (propriété)', async () => {
+    await fc.assert(
       fc.property(fc.oneof(fc.string(), fc.json()), (t) => {
         expect(() => preparerImport(octets(t), base(), OPTIONS)).not.toThrow();
       }),

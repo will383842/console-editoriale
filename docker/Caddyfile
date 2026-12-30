@@ -1,0 +1,12 @@
+# Certificats automatiques. Le navigateur n'accepte ensuite plus que HTTPS.
+(securite) {
+	header Strict-Transport-Security "max-age=31536000"
+}
+{$DOMAINE_CONSOLE} {
+	import securite
+	reverse_proxy console:3000
+}
+{$DOMAINE_SITE} {
+	import securite
+	reverse_proxy site:8080
+}

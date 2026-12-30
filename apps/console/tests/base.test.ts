@@ -18,6 +18,7 @@ afterEach(() => {
 });
 
 describe('migrations', () => {
+  const suivante = lireMigrations().length + 1;
   it('créent le schéma, en WAL avec clés étrangères, et ne rejouent rien', async () => {
     const base = await ouvrirBase({ dossier });
     expect(base.db.pragma('journal_mode', { simple: true })).toBe('wal');
@@ -36,8 +37,8 @@ describe('migrations', () => {
     (await ouvrirBase({ dossier })).fermer();
     const suite = [
       ...lireMigrations(),
-      { numero: 2, nom: '002-a.sql', sql: 'CREATE TABLE ajout (x)' },
-      { numero: 3, nom: '003-b.sql', sql: 'CREATE TABLE casse (' },
+      { numero: suivante, nom: 'a.sql', sql: 'CREATE TABLE ajout (x)' },
+      { numero: suivante + 1, nom: 'b.sql', sql: 'CREATE TABLE casse (' },
     ];
     await expect(ouvrirBase({ dossier, migrations: suite })).rejects.toThrow();
     expect(listerSauvegardes(dossier)).toHaveLength(1);
@@ -47,7 +48,7 @@ describe('migrations', () => {
   });
 
   it('refusent une base plus récente que le programme', async () => {
-    const suite = [...lireMigrations(), { numero: 2, nom: '002-a.sql', sql: 'CREATE TABLE ajout (x)' }];
+    const suite = [...lireMigrations(), { numero: suivante, nom: 'a.sql', sql: 'CREATE TABLE ajout (x)' }];
     (await ouvrirBase({ dossier, migrations: suite })).fermer();
     await expect(ouvrirBase({ dossier })).rejects.toThrow('plus récente');
   });
