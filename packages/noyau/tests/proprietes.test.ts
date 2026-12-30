@@ -4,7 +4,7 @@ import {
   NIVEAUX, ROLES, allumer, allumerGroupe, archiver, changerNiveau, confirmerPlusTard, construireExport, eteindre,
   modifierTexte, revenirA, schemaExportPublic, validerVersion, versionValidee,
 } from '../src/index';
-import type { ContexteAllumage, Fiche, Resultat } from '../src/index';
+import type { ContexteAllumage, Fiche, Resultat, Version } from '../src/index';
 import { enAttente, fiche, geler, version } from './aides';
 
 const NUMEROS = ['A', 'B', 'C'] as const;
@@ -28,8 +28,11 @@ const action = fc.record({
 const depart = fc.tuple(...NUMEROS.map((n) =>
   fc.record({
     niveau: fc.constantFrom(...NIVEAUX),
-    dependances: fc.oneof({ weight: 3, arbitrary: fc.constant<string[]>([]) }, { weight: 1, arbitrary: fc.subarray([...NUMEROS]) }),
-    versions: fc.constantFrom([], [enAttente(1)], [version()], [version()], [version(), enAttente(2)]),
+    dependances: fc.oneof(
+      { weight: 3, arbitrary: fc.constant<string[]>([]) },
+      { weight: 1, arbitrary: fc.subarray<string>([...NUMEROS]) },
+    ),
+    versions: fc.constantFrom<Version[]>([], [enAttente(1)], [version()], [version()], [version(), enAttente(2)]),
     allumee: fc.boolean(),
     archiveeLe: fc.constantFrom(null, null, null, '2027-01-01T09:00:00.000Z'),
   }).map((c) => fiche({ numero: n, ...c })),
