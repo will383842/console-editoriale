@@ -29,6 +29,7 @@ export const version = z.strictObject({
   creeePar: requis(),
   valideeLe: instant.nullable(),
   valideePar: facultatif(),
+  image: z.string().regex(/^[a-f0-9]{64}$/, 'Image non reconnue.').nullable().optional(),
 });
 
 export const fiche = z.strictObject({

@@ -1,5 +1,5 @@
 import type { Usage } from '@console/noyau';
-import type { EntreeJournal, TypeContenu } from '@console/donnees';
+import type { EntreeJournal, ImageFichier, TypeContenu } from '@console/donnees';
 import type { Sql } from '@/serveur/base';
 
 export function lireTypesComplets(db: Sql): TypeContenu[] {
@@ -32,4 +32,11 @@ export function lireJournalComplet(db: Sql): EntreeJournal[] {
 export function lireReglages(db: Sql): Record<string, unknown> {
   const lignes = db.prepare('SELECT cle, valeur FROM reglages').all() as { cle: string; valeur: string }[];
   return Object.fromEntries(lignes.map((l) => [l.cle, JSON.parse(l.valeur) as unknown]));
+}
+
+/** Seulement les images citées par une version. */
+export function lireImagesCitees(db: Sql): ImageFichier[] {
+  return db
+    .prepare('SELECT empreinte, octets FROM images WHERE empreinte IN (SELECT image FROM versions) ORDER BY empreinte')
+    .all() as ImageFichier[];
 }

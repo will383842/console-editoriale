@@ -12,7 +12,7 @@ import { PROPRIETAIRE } from '@/serveur/roles';
 import { listerSauvegardes } from '@/serveur/sauvegarde';
 import { valider } from '@/serveur/validation';
 import { exiger } from './acces';
-import { lireJournalComplet, lireReglages, lireTypesComplets, lireUsages } from './lecture';
+import { lireImagesCitees, lireJournalComplet, lireReglages, lireTypesComplets, lireUsages } from './lecture';
 
 export interface Fichier {
   nom: string;
@@ -36,6 +36,7 @@ export function exporterComplet(base: Base, demande: Demande): Fichier {
       journal: lireJournalComplet(db),
       types: lireTypesComplets(db),
       reglages: lireReglages(db),
+      images: lireImagesCitees(db),
     }),
   }));
 }
