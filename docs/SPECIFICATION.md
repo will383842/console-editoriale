@@ -48,15 +48,17 @@ Le temps est toujours passé en paramètre aux règles (jamais d'horloge cachée
 Une fiche invisible répond comme une fiche inexistante (404), y compris dans la recherche, les dépendances et les compteurs.
 
 ## 6. Écrans
-1. **Aujourd'hui** (`/`) : allumé, à valider, rappels du jour, droits qui expirent sous 60 jours, prochaine date d'allumage possible.
-2. **Bibliothèque** (`/bibliotheque`) : recherche plein texte sans accents, filtres (type, statut, public, niveau, étiquette), pagination côté serveur, Ajouter.
-3. **Fiche** (`/fiches/[numero]`) : modifier, valider, allumer, éteindre, programmer, versions, historique. Ce qui bloque est écrit en clair, en haut.
+1. **Aujourd'hui** (`/`) : UNE prochaine action en grand, avec son bouton. Puis les compteurs (à retirer, retenues, rappels, droits qui expirent sous 60 jours). Puis le chemin « en réserve → à valider → prêtes → allumées » avec les nombres. Puis des listes de 3 lignes au plus ; « Tout voir » (`/?voir=…`) montre la liste entière. Une fiche n'apparaît qu'une fois dans les listes. En bas : prochaine date d'allumage possible, dernière sauvegarde.
+2. **Fiches** (`/bibliotheque`) : cartes ou liste (`?vue=liste`), recherche plein texte sans accents, pastilles par statut et par type avec leur nombre, filtres rares repliés (public, niveau, étiquette, ordre), pagination côté serveur, Ajouter.
+3. **Une fiche** (`/fiches/[numero]`) : le texte public d'abord, comme un lecteur le verra. À côté, le chemin (écrite, validée, allumée), ce qui bloque écrit en clair, et UN bouton principal. « Éteindre » est toujours visible sur une fiche allumée. Niveau, rappel, partage, archive, versions et historique sont repliés. Ajouter : le type par tuiles, le titre, le texte ; le reste sous « Ajouter des précisions ».
 4. **Où c'est sorti** (`/usages`) : liens par support, « tiers, non maîtrisé », marquer comme retiré.
 5. **Préparer une sortie** (`/sorties`) : un support choisi, seulement l'exportable ; Copier ; « C'est publié » crée l'usage.
 6. **Import, export, sauvegarde** (`/donnees`).
 7. **Réglages** (`/reglages`) : comptes, types, étiquettes, double facteur.
 
-Menu à gauche sur ordinateur, barre en bas au téléphone. Fonds clairs, texte foncé, police Manrope hébergée localement, neutres seulement, une variable CSS `--accent` (gris ardoise par défaut). Statuts toujours écrits, jamais dits par la seule couleur. États vides utiles.
+Menu à gauche sur ordinateur, toujours à l'écran. Au téléphone, barre en bas : cinq cases au plus, la fin sous « Plus ».
+
+**Identité visuelle** (jetons dans `apps/console/src/app/globals.css`) : fond clair chaud, encre foncée, UN accent outremer, le jaune lampe réservé à ce qui est allumé, une couleur par statut, une teinte douce et une icône par type. Thème clair, et thème sombre qui suit le système. Titres en Bricolage Grotesque, texte en Manrope, hébergées localement. Icônes et dessins SVG dans le dépôt. Un statut est toujours écrit, jamais dit par la seule couleur. États vides utiles : un dessin, une phrase, un bouton.
 
 ## 7. Export public
 Format `ExportPublic` (voir `types.ts`). Construit par **liste blanche** : aucun champ de réserve, aucun titre ni numéro de fiche éteinte. Contrôlé par Zod en mode strict à l'écriture et à la lecture. Ordre stable.
