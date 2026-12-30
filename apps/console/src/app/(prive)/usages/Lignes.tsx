@@ -1,16 +1,22 @@
 import Link from 'next/link';
 import type { ReactNode } from 'react';
+import { IconeType } from '@/composants/IconeType';
 import s from './suivi.module.css';
 
-/** Numéro et titre d'une fiche : toute la ligne mène à elle. */
-export function LienFiche({ numero, titre, children }: { numero: string; titre: string; children?: ReactNode }) {
+/** Une fiche dans une liste : son type en image, son titre, son numéro discret. Toute la ligne mène à elle. */
+export function LienFiche({
+  numero, titre, type, children,
+}: { numero: string; titre: string; type?: string; children?: ReactNode }) {
   return (
     <Link className={s.lien} href={`/fiches/${encodeURIComponent(numero)}`}>
-      <span>
-        <span className={s.numero}>{numero}</span>
-        <span className={s.nom}>{titre}</span>
+      {type !== undefined && <IconeType type={type} taille="s" />}
+      <span className={s.corps}>
+        <span className={s.nom}>{titre}</span>{' '}
+        <span className={s.suite}>
+          {children}
+          <span className={s.numero}>{numero}</span>
+        </span>
       </span>
-      {children}
     </Link>
   );
 }

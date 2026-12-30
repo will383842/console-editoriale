@@ -5,11 +5,15 @@ import { PUBLICS } from '@console/noyau';
 import { startTransition, useActionState, useState } from 'react';
 import { Bouton, LienBouton } from '@/composants/Bouton';
 import { BoutonEnvoi } from '@/composants/BoutonEnvoi';
-import { Case, Champ, Liste, ZoneTexte } from '@/composants/Champ';
+import { Case, Champ, ZoneTexte } from '@/composants/Champ';
 import { messageDeCoupure } from '@/composants/coupure';
+import { Icone } from '@/composants/Icone';
+import { IconeType } from '@/composants/IconeType';
 import { Message } from '@/composants/Message';
+import c from '@/composants/composants.module.css';
 import type { EtatFiche } from './actions';
 import s from './fiches.module.css';
+import { Repli } from './Lecture';
 import type { Saisie } from './saisie';
 import { PUBLICS_ECRITS, RAPPEL_INTIME } from './textes';
 
@@ -58,14 +62,38 @@ export function Formulaire({
   const [ouverture] = useState(valeurs);
   const depart = JSON.parse(ouverture.personnes || '[]') as Personne[];
   const [rangs, setRangs] = useState(Math.max(1, depart.length));
-  const erreur = (c: string) => etat.champs?.[c];
-  const champ = (c: keyof Saisie) => ({ name: c, defaultValue: ouverture[c] ?? '', erreur: erreur(c) });
+  const erreur = (nom: string) => etat.champs?.[nom];
+  const champ = (nom: keyof Saisie) => ({ name: nom, defaultValue: ouverture[nom] ?? '', erreur: erreur(nom) });
   const ouvert = (...cles: (keyof Saisie)[]) =>
-    cles.some((c) => erreur(c) || (ouverture[c] ?? '').replace('[]', '')) || undefined;
+    cles.some((nom) => erreur(nom) || (ouverture[nom] ?? '').replace('[]', ''));
+
+  const nomDuType = types.find((t) => t.code === ouverture.type)?.nom;
+  const erreurCachee = Object.keys(etat.champs ?? {}).some((nom) => !['type', 'titre', 'texte'].includes(nom));
+
+  const choixDuType = (
+    <fieldset className={s.groupe} aria-describedby={erreur('type') && 'erreur-type'}>
+      <legend className={s.question}>Quel type de fiche ?</legend>
+      {erreur('type') && (
+        <p className={c.erreur} id="erreur-type">
+          <Icone nom="alerte" taille={16} />
+          {erreur('type')}
+        </p>
+      )}
+      <div className={s.tuiles}>
+        {types.map((t) => (
+          <label key={t.code}>
+            <IconeType type={t.code} />
+            <span>{t.nom}</span>
+            <input type="radio" name="type" value={t.code} defaultChecked={ouverture.type === t.code} />
+          </label>
+        ))}
+      </div>
+    </fieldset>
+  );
 
   return (
     <form
-      className="pile"
+      className={s.formulaire}
       noValidate
       onSubmit={(evenement) => {
         evenement.preventDefault();
@@ -74,7 +102,10 @@ export function Formulaire({
         startTransition(() => envoyer(donnees));
       }}
     >
-      <Message ton="info">{RAPPEL_INTIME}</Message>
+      <p className={s.intime}>
+        <Icone nom="bouclier" />
+        <span>{RAPPEL_INTIME}</span>
+      </p>
       {avertissement && <Message ton="attention">{avertissement}</Message>}
       {numero && (
         <>
@@ -84,94 +115,100 @@ export function Formulaire({
         </>
       )}
 
+      {/* À la modification, le type est déjà choisi : il se replie. */}
+      {!numero && choixDuType}
+
       <section className={s.carte} aria-label="L’essentiel">
-        <Liste
-          libelle="Type"
-          {...champ('type')}
-          choix={[{ valeur: '', libelle: 'Choisissez un type' }, ...types.map((t) => ({ valeur: t.code, libelle: t.nom }))]}
-        />
         <Champ libelle="Titre de travail" aide="Pour vous repérer. Il ne sort jamais." required {...champ('titre')} />
-        <Champ libelle="Titre public" aide="Celui que les autres liront." {...champ('titrePublic')} />
         <ZoneTexte
           libelle="Texte public"
-          aide="Les mots exacts. Ils attendent votre validation avant de pouvoir sortir."
-          rows={6}
+          aide="Les mots exacts. Rien ne sort avant votre validation."
+          rows={8}
           {...champ('texte')}
         />
-        <ZoneTexte libelle="Résumé" aide="Pour vous. Il ne sort pas." rows={3} {...champ('resume')} />
       </section>
 
-      <section className={s.carte} aria-label="D’où ça vient et pour qui">
-        <Champ libelle="Source" {...champ('source')} />
-        <Champ libelle="Auteur" {...champ('auteur')} />
-        <Champ libelle="Date de l’événement" type="date" {...champ('dateEvenement')} />
-        <Champ libelle="Lien" type="url" placeholder="https://" {...champ('lien')} />
-        <fieldset className={s.groupe}>
-          <legend>Publics</legend>
-          <div className="rangee">
-            {PUBLICS.map((p) => (
-              <Case
-                key={p}
-                libelle={PUBLICS_ECRITS[p]}
-                name="publics"
-                value={p}
-                defaultChecked={(ouverture.publics ?? '').split(',').includes(p)}
-              />
-            ))}
-          </div>
-        </fieldset>
-        <Champ libelle="Étiquettes" aide="Séparées par des virgules." {...champ('etiquettes')} />
-      </section>
-
-      <details className={s.repli} open={ouvert('contenuDeTiers', 'titulaire', 'usagePermis', 'piece', 'finLe', 'personnes')}>
-        <summary>Droits et personnes citées</summary>
-        <div className={s.dedans}>
-          <Case libelle="Ce contenu appartient à quelqu’un d’autre" name="contenuDeTiers" defaultChecked={ouverture.contenuDeTiers === 'oui'} />
-          <Champ libelle="Titulaire des droits" aide="Obligatoire pour un contenu de tiers." {...champ('titulaire')} />
-          <Champ libelle="Usage permis" aide="Obligatoire pour un contenu de tiers." {...champ('usagePermis')} />
-          <Champ libelle="Pièce des droits" {...champ('piece')} />
-          <Champ libelle="Fin des droits" type="date" {...champ('finLe')} />
-          {Array.from({ length: rangs }, (_, i) => (
-            <fieldset key={i} className={`${s.groupe} ${s.personne}`}>
-              <legend>Personne citée {i + 1}</legend>
-              <Champ libelle="Nom" name={`personne.${i}.nom`} defaultValue={depart[i]?.nom ?? ''} aide="Videz le nom pour la retirer." />
-              <Case libelle="Accord écrit reçu" name={`personne.${i}.accord`} defaultChecked={depart[i]?.accordEcrit} />
-              <Champ libelle="Pièce de l’accord" name={`personne.${i}.piece`} defaultValue={depart[i]?.piece ?? ''} />
+      <div className={s.precisions}>
+        <Repli icone="ajouter" titre={numero ? 'Les précisions' : 'Ajouter des précisions'} ouvert={numero !== undefined || erreurCachee}>
+          <Champ libelle="Titre public" aide="Celui que les autres liront." {...champ('titrePublic')} />
+          <ZoneTexte libelle="Résumé" aide="Pour vous. Il ne sort pas." rows={2} {...champ('resume')} />
+          <div className={s.colonnes}>
+            <Champ libelle="Auteur" {...champ('auteur')} />
+            <Champ libelle="Date de l’événement" type="date" {...champ('dateEvenement')} />
+            <Champ libelle="Lien" type="url" placeholder="https://" {...champ('lien')} />
+            <Champ libelle="Source" {...champ('source')} />
+            <Champ libelle="Étiquettes" aide="Séparées par des virgules." {...champ('etiquettes')} />
+            <fieldset className={s.groupe}>
+              <legend>Pour qui ?</legend>
+              <div className="rangee">
+                {PUBLICS.map((p) => (
+                  <Case
+                    key={p}
+                    libelle={PUBLICS_ECRITS[p]}
+                    name="publics"
+                    value={p}
+                    defaultChecked={(ouverture.publics ?? '').split(',').includes(p)}
+                  />
+                ))}
+              </div>
             </fieldset>
-          ))}
-          <Bouton variante="secondaire" onClick={() => setRangs(rangs + 1)}>
-            Ajouter une personne
-          </Bouton>
-        </div>
-      </details>
+          </div>
 
-      <details className={s.repli} open={ouvert('dependances', 'reponsesRequises')}>
-        <summary>Liens avec d’autres fiches</summary>
-        <div className={s.dedans}>
-          <Champ
-            libelle="Fiches nécessaires"
-            aide="Leurs numéros. Elles doivent être allumées pour que celle-ci sorte."
-            {...champ('dependances')}
-          />
-          {montrerReponses && (
-            <Champ libelle="Réponses requises" aide="Leurs numéros. Leurs mots doivent être validés." {...champ('reponsesRequises')} />
+          {numero && (
+            <Repli icone="types" titre={nomDuType ? `Type : ${nomDuType}` : 'Type'} ouvert={erreur('type') !== undefined}>
+              {choixDuType}
+            </Repli>
           )}
-        </div>
-      </details>
 
-      <details className={s.repli} open={ouvert('supports', 'rappelLe', 'signal', 'risque')}>
-        <summary>Suivi</summary>
-        <div className={s.dedans}>
-          <Champ
-            libelle="Supports"
-            aide={`Séparés par des virgules.${supports.length ? ` Déjà utilisés : ${supports.join(', ')}.` : ''}`}
-            {...champ('supports')}
-          />
-          <Champ libelle="Rappel prévu" type="date" aide="Un simple rappel. Rien ne s’allumera tout seul." {...champ('rappelLe')} />
-          <Champ libelle="Signal" {...champ('signal')} />
-          {montrerRisque && <ZoneTexte libelle="Risque" rows={3} {...champ('risque')} />}
-        </div>
-      </details>
+          <Repli
+            icone="droits"
+            titre="Droits et personnes citées"
+            ouvert={ouvert('contenuDeTiers', 'titulaire', 'usagePermis', 'piece', 'finLe', 'personnes')}
+          >
+            <Case libelle="Ce contenu appartient à quelqu’un d’autre" name="contenuDeTiers" defaultChecked={ouverture.contenuDeTiers === 'oui'} />
+            <div className={s.colonnes}>
+              <Champ libelle="Titulaire des droits" aide="Obligatoire pour un contenu de tiers." {...champ('titulaire')} />
+              <Champ libelle="Usage permis" aide="Obligatoire pour un contenu de tiers." {...champ('usagePermis')} />
+              <Champ libelle="Pièce des droits" {...champ('piece')} />
+              <Champ libelle="Fin des droits" type="date" {...champ('finLe')} />
+            </div>
+            {Array.from({ length: rangs }, (_, i) => (
+              <fieldset key={i} className={`${s.groupe} ${s.personne}`}>
+                <legend className="invisible">Personne citée {i + 1}</legend>
+                <strong aria-hidden="true">Personne citée {i + 1}</strong>
+                <Champ libelle="Nom" name={`personne.${i}.nom`} defaultValue={depart[i]?.nom ?? ''} aide="Videz le nom pour la retirer." />
+                <Case libelle="Accord écrit reçu" name={`personne.${i}.accord`} defaultChecked={depart[i]?.accordEcrit} />
+                <Champ libelle="Pièce de l’accord" name={`personne.${i}.piece`} defaultValue={depart[i]?.piece ?? ''} />
+              </fieldset>
+            ))}
+            <Bouton variante="secondaire" icone="ajouter" onClick={() => setRangs(rangs + 1)}>
+              Ajouter une personne
+            </Bouton>
+          </Repli>
+
+          <Repli icone="liens" titre="Liens avec d’autres fiches" ouvert={ouvert('dependances', 'reponsesRequises')}>
+            <Champ
+              libelle="Fiches nécessaires"
+              aide="Leurs numéros. Elles doivent être allumées pour que celle-ci sorte."
+              {...champ('dependances')}
+            />
+            {montrerReponses && (
+              <Champ libelle="Réponses requises" aide="Leurs numéros. Leurs mots doivent être validés." {...champ('reponsesRequises')} />
+            )}
+          </Repli>
+
+          <Repli icone="rappel" titre="Suivi" ouvert={ouvert('supports', 'rappelLe', 'signal', 'risque')}>
+            <Champ
+              libelle="Supports"
+              aide={`Séparés par des virgules.${supports.length ? ` Déjà utilisés : ${supports.join(', ')}.` : ''}`}
+              {...champ('supports')}
+            />
+            <Champ libelle="Rappel prévu" type="date" aide="Un simple rappel. Rien ne s’allumera tout seul." {...champ('rappelLe')} />
+            <Champ libelle="Signal" {...champ('signal')} />
+            {montrerRisque && <ZoneTexte libelle="Risque" rows={3} {...champ('risque')} />}
+          </Repli>
+        </Repli>
+      </div>
 
       {etat.message && (
         <Message ton={etat.confirmer ? 'attention' : 'probleme'}>
@@ -192,15 +229,15 @@ export function Formulaire({
           )}
         </Message>
       )}
-      <div className="rangee">
+      <div className={s.envoi}>
         {etat.confirmer ? (
-          <BoutonEnvoi name="confirme" value="oui" disabled={enCours}>
+          <BoutonEnvoi grand name="confirme" value="oui" disabled={enCours}>
             Oui, remplacer dans l’export
           </BoutonEnvoi>
         ) : (
-          <BoutonEnvoi disabled={enCours}>{etat.conflit ? 'Enregistrer ma saisie' : numero ? 'Enregistrer' : 'Ajouter la fiche'}</BoutonEnvoi>
+          <BoutonEnvoi grand disabled={enCours}>{etat.conflit ? 'Enregistrer ma saisie' : numero ? 'Enregistrer' : 'Ajouter la fiche'}</BoutonEnvoi>
         )}
-        <LienBouton variante="discret" href={annuler}>
+        <LienBouton variante="discret" grand href={annuler}>
           Annuler
         </LienBouton>
       </div>

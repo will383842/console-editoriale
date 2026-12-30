@@ -238,9 +238,8 @@ const TRIS = {
   titre: 'f.titre COLLATE NOCASE, f.id',
 };
 
-export function listerFiches({ db, session }: Lecture, options: Filtres = {}): Page<FicheLue> {
-  const f = schemas.valider(filtres, options);
-  const { role } = session.compte;
+/** Les conditions SQL d'une recherche. La visibilité du rôle est toujours la première. */
+function filtrer(role: Role, f: z.output<typeof filtres>): { conditions: string[]; params: Record<string, unknown> } {
   const conditions = [conditionVisibilite(role)];
   const params: Record<string, unknown> = {};
   const ajouter = (condition: string, nom: string, valeur: unknown) => {
@@ -267,6 +266,13 @@ export function listerFiches({ db, session }: Lecture, options: Filtres = {}): P
       f.etiquette,
     );
   }
+  return { conditions, params };
+}
+
+export function listerFiches({ db, session }: Lecture, options: Filtres = {}): Page<FicheLue> {
+  const f = schemas.valider(filtres, options);
+  const { role } = session.compte;
+  const { conditions, params } = filtrer(role, f);
   const ou = conditions.join(' AND ');
   const { total } = db.prepare(`SELECT count(*) AS total FROM fiches f WHERE ${ou}`).get(params) as {
     total: number;
@@ -281,6 +287,14 @@ export function listerFiches({ db, session }: Lecture, options: Filtres = {}): P
     parPage: f.parPage,
     pages: Math.max(1, Math.ceil(total / f.parPage)),
   };
+}
+
+/** Combien de fiches par statut et par type, pour la même recherche : seulement celles que ce rôle voit. */
+export function compterFiches({ db, session }: Lecture, options: Filtres = {}): { statut: string; type: string; nombre: number }[] {
+  const { conditions, params } = filtrer(session.compte.role, schemas.valider(filtres, { ...options, type: '', statut: '' }));
+  return db
+    .prepare(`SELECT f.statut, f.type, count(*) AS nombre FROM fiches f WHERE ${conditions.join(' AND ')} GROUP BY f.statut, f.type`)
+    .all(params) as { statut: string; type: string; nombre: number }[];
 }
 
 /** Les étiquettes des fiches visibles, avec leur nombre. */

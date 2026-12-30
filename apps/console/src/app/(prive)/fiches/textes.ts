@@ -8,19 +8,19 @@ export const NIVEAUX_ECRITS: Record<Niveau, string> = {
   jamais: 'Jamais',
 };
 
+/** Le niveau en mots de tous les jours, pour les cartes et l'en-tête d'une fiche. */
+export const NIVEAUX_CLAIRS: Record<Niveau, { mots: string; explication: string }> = {
+  ouvert: { mots: 'Peut sortir', explication: 'Vous pouvez l’allumer quand vous voulez.' },
+  eteint: { mots: 'À décider', explication: 'Elle attend votre choix.' },
+  plus_tard: { mots: 'Pour plus tard', explication: 'Il faudra confirmer deux fois, deux jours différents.' },
+  jamais: { mots: 'Ne sort jamais', explication: 'Aucun bouton ne permet de l’allumer.' },
+};
+
 export const PUBLICS_ECRITS: Record<Public, string> = {
   medias: 'Médias',
   dirigeants: 'Dirigeants',
   grand_public: 'Grand public',
 };
-
-export const STATUTS_ECRITS = {
-  reserve: 'En réserve',
-  a_valider: 'À valider',
-  pret: 'Prête',
-  allume: 'Allumée',
-  archive: 'Archivée',
-} as const;
 
 export const RAPPEL_INTIME = 'Rien d’intime ici : ni famille, ni santé, ni argent personnel, ni épreuves.';
 
