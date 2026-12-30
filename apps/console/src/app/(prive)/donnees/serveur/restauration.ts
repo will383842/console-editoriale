@@ -6,12 +6,12 @@ import { randomBytes } from 'node:crypto';
 import { mkdirSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { dechiffrer } from '@console/donnees';
-import type { Role } from '@console/noyau';
+import { aEteindreALaRestauration, type Role } from '@console/noyau';
 import { ouvrirBase, type Base } from '@/serveur/base';
 import { ErreurConsole, SaisieInvalide } from '@/serveur/erreurs';
 import { executer, type Demande } from '@/serveur/executer';
 import { chargerToutesLesFiches } from '@/serveur/fiches';
-import { adapter, aEteindre, controler, lireEtat } from '@/serveur/restauration';
+import { adapter, controler, lireEtat } from '@/serveur/restauration';
 import { PROPRIETAIRE } from '@/serveur/roles';
 import { listerSauvegardes, sauvegarderMaintenant } from '@/serveur/sauvegarde';
 import { exiger } from './acces';
@@ -50,7 +50,7 @@ function nettoyer(base: Base): void {
 
 function apercevoir(base: Base, preparee: Base, jeton: string): ApercuRestauration {
   const copiees = chargerToutesLesFiches(preparee.db);
-  const eteintes = aEteindre(chargerToutesLesFiches(base.db), copiees, new Date().toISOString());
+  const eteintes = aEteindreALaRestauration(chargerToutesLesFiches(base.db), copiees, new Date().toISOString());
   const comptes = preparee.db.prepare('SELECT identifiant, nom, role, actif FROM comptes ORDER BY nom').all() as {
     identifiant: string;
     nom: string;

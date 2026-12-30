@@ -8,3 +8,4 @@ export {
 } from './allumage';
 export { allumerGroupe, blocagesGroupe } from './groupe';
 export { construireExport, exportables, schemaExportPublic } from './export';
+export { aEteindreALaRestauration } from './restauration';

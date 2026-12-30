@@ -3,7 +3,7 @@
  * la copie est contrôlée, puis adaptée avant de remplacer la base.
  * Imports relatifs : les commandes de `scripts/` lisent ce fichier.
  */
-import { construireExport, eteindre, type Fiche } from '@console/noyau';
+import { aEteindreALaRestauration, eteindre, type Fiche } from '@console/noyau';
 import Database from 'better-sqlite3';
 import { lireMigrations, migrer, type Base, type Sql } from './base';
 import type { Ecriture } from './contexte';
@@ -44,35 +44,6 @@ export function controler(chemin: string, migrations = lireMigrations()): void {
   }
 }
 
-/** La fiche telle qu'elle sortirait si rien d'autre ne la retenait, selon le noyau. */
-function enPublic(f: Fiche, maintenant: string): string {
-  const seule: Fiche = {
-    ...f,
-    allumee: true,
-    archiveeLe: null,
-    dependances: [],
-    reponsesRequises: [],
-    personnes: [],
-    droits: { contenuDeTiers: false, titulaire: null, usagePermis: null, piece: null, finLe: null },
-  };
-  return JSON.stringify(construireExport([seule], maintenant).elements);
-}
-
-/** Restaurer n'allume rien : ne reste allumé que ce qui sort déjà aujourd'hui, à l'identique. */
-export function aEteindre(actuelles: Fiche[], copiees: Fiche[], maintenant: string): Fiche[] {
-  const parNumero = new Map(actuelles.map((f) => [f.numero, f]));
-  const dehors = (fiches: Fiche[]) => new Set(construireExport(fiches, maintenant).elements.map((e) => e.numero));
-  const sortAujourdhui = dehors(actuelles);
-  const sortiraient = dehors(copiees);
-  return copiees.filter((f) => {
-    if (!f.allumee) return false;
-    const actuelle = parNumero.get(f.numero);
-    if (!actuelle?.allumee) return true;
-    if (sortiraient.has(f.numero) && !sortAujourdhui.has(f.numero)) return true;
-    return enPublic(actuelle, maintenant) !== enPublic(f, maintenant);
-  });
-}
-
 /** Ce que la base actuelle transmet à la copie : les garde-fous ne reculent pas. */
 export interface EtatActuel {
   fiches: Fiche[];
@@ -105,7 +76,7 @@ export interface Trace {
 export function adapter(actuelle: EtatActuel | null, preparee: Base, trace: Trace): Fiche[] {
   const maintenant = new Date().toISOString();
   const { db } = preparee;
-  const eteintes = aEteindre(actuelle?.fiches ?? [], chargerToutesLesFiches(db), maintenant);
+  const eteintes = aEteindreALaRestauration(actuelle?.fiches ?? [], chargerToutesLesFiches(db), maintenant);
   const { auteur } = trace;
   db.transaction(() => {
     const e: Ecriture = {

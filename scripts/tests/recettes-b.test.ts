@@ -85,6 +85,16 @@ describe('la commande de restauration ne rallume rien', () => {
     expect(allumees(await ouvrir())).toEqual([numero]);
   });
 
+  it('éteint une fiche allumée des deux côtés dont les droits ont changé depuis', async () => {
+    const { base, fichier, numero } = await preparer();
+    const e = ecriture(base);
+    const lue = lireFiche(e, numero)!;
+    enregistrerFiche(e, { ...lue.fiche, droits: { ...lue.fiche.droits, finLe: '2099-12-31' } }, lue.revision);
+    fermer(base);
+    expect((await restaurer(racine, fichier, migrations)).eteintes).toEqual([numero]);
+    expect(allumees(await ouvrir())).toEqual([]);
+  });
+
   it('éteint tout si la base actuelle est absente', async () => {
     const { fichier } = await preparer();
     const neuf = path.join(racine, 'neuf');
