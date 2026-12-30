@@ -90,11 +90,15 @@ export function marquerRetire(ecriture: Ecriture, id: string, retireLe: Jour): v
   const jour = schemas.valider(schemas.jour, retireLe);
   const usage = db
     .prepare(
-      `SELECT f.numero FROM usages u JOIN fiches f ON f.id = u.fiche_id
+      `SELECT f.numero, u.sorti_le FROM usages u JOIN fiches f ON f.id = u.fiche_id
        WHERE u.id = ? AND ${conditionVisibilite(session.compte.role)}`,
     )
-    .get(id) as { numero: string } | undefined;
+    .get(id) as { numero: string; sorti_le: string } | undefined;
   if (!usage) throw new Introuvable();
+  if (jour < usage.sorti_le) {
+    const message = `La date de retrait ne peut pas être avant la date de sortie (${usage.sorti_le}).`;
+    throw new SaisieInvalide(message, { retireLe: message });
+  }
   db.prepare('UPDATE usages SET retire_le = ? WHERE id = ?').run(jour, id);
   ecriture.noter(usage.numero, { geste: 'usage_retire', usage: id });
 }
