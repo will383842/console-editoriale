@@ -7,6 +7,7 @@ import { Champ } from '@/composants/Champ';
 import { Message } from '@/composants/Message';
 import s from '../usages/suivi.module.css';
 import c from '@/composants/composants.module.css';
+import { resume } from '../usages/etat';
 import { publie } from './actions';
 
 type Copie = 'non' | 'faite' | 'a_la_main';
@@ -50,7 +51,7 @@ export function Publication({
       </div>
       <form action={envoyer} className={`${s.apercu} ${s.formulaire}`}>
         <h2>Une fois publié sur {support}</h2>
-        {etat.message && <Message ton="probleme">{etat.message}</Message>}
+        {etat.message && <Message ton="probleme">{resume(etat)}</Message>}
         <input type="hidden" name="fiche" value={fiche} />
         <input type="hidden" name="support" value={support} />
         <input type="hidden" name="versionNumero" value={versionNumero} />

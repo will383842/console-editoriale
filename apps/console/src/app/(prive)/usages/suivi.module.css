@@ -1,5 +1,6 @@
 /* Aujourd'hui, Où c'est sorti, Préparer une sortie. */
-.page > * + * { margin-top: 1.25rem; }
+/* Classe doublée : cet espace l'emporte sur les « margin: 0 » des blocs. */
+.page.page > * + * { margin-top: 1.25rem; }
 .doux { margin: 0; color: var(--texte-doux); font-size: 0.9rem; }
 .reperes { display: flex; flex-wrap: wrap; gap: 0.25rem 2rem; margin: 0; }
 .reperes div { display: flex; flex-wrap: wrap; gap: 0 0.4rem; }
@@ -34,6 +35,8 @@
 
 .plier { border: 1px solid var(--bord); border-radius: var(--rayon); background: var(--surface); }
 .plier > summary { display: flex; align-items: center; min-height: 2.75rem; padding: 0 1rem; font-weight: 700; cursor: pointer; color: var(--accent); }
+.plier > summary::before { content: '+'; margin-right: 0.5rem; font-size: 1.2rem; }
+.plier[open] > summary::before { content: '−'; }
 .plier > div { padding: 0 1rem 1rem; }
 .sansCadre { border: 0; background: transparent; }
 .sansCadre > summary { padding: 0; font-weight: 400; }

@@ -5,6 +5,7 @@ import { BoutonEnvoi } from '@/composants/BoutonEnvoi';
 import { Case, Champ } from '@/composants/Champ';
 import { Message } from '@/composants/Message';
 import { ajouter, ajouterLien } from './actions';
+import { resume } from './etat';
 import s from './suivi.module.css';
 
 export function AjouterSortie({
@@ -17,7 +18,7 @@ export function AjouterSortie({
       <summary>Ajouter un lien</summary>
       <div>
         <form action={envoyer} className={s.formulaire}>
-          {etat.message && <Message ton="probleme">{etat.message}</Message>}
+          {etat.message && <Message ton="probleme">{resume(etat)}</Message>}
           <input type="hidden" name="vue" value={vue} />
           <Champ
             libelle="Fiche" aide="Tapez son numéro ou choisissez-la." name="fiche" list="fiches-connues"
@@ -59,7 +60,7 @@ export function AjouterLienManquant({ id, vue, sujet }: { id: string; vue: strin
       <summary>Ajouter le lien manquant</summary>
       <div>
         <form action={envoyer} className={s.formulaire}>
-          {etat.message && <Message ton="probleme">{etat.message}</Message>}
+          {etat.message && <Message ton="probleme">{resume(etat)}</Message>}
           <input type="hidden" name="id" value={id} />
           <input type="hidden" name="vue" value={vue} />
           <Champ libelle={`Lien pour ${sujet}`} name="lien" type="url" required defaultValue={etat.valeurs?.lien} erreur={etat.champs?.lien} />

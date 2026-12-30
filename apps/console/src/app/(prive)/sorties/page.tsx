@@ -140,6 +140,11 @@ export default async function Page({ searchParams }: { searchParams: Promise<Rec
           </p>
         </Message>
       )}
+      {!support && propositions(lecture, maintenant, '').length === 0 && (
+        <EtatVide titre="Rien ne peut sortir pour le moment">
+          Seules les fiches allumées, avec un texte validé, peuvent sortir.
+        </EtatVide>
+      )}
       <nav aria-label="Support">
         <p className={s.doux}>{support ? 'Support choisi' : 'Où allez-vous publier ?'}</p>
         <ul className={s.choix}>

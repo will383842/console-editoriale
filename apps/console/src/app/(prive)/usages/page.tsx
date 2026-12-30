@@ -9,7 +9,7 @@ import { exigerSession } from '@/serveur/next';
 import { EQUIPE } from '@/serveur/roles';
 import { jourParis } from '@console/noyau';
 import { retirer } from './actions';
-import { dateFr, pluriel, premier } from './format';
+import { dateFr, premier } from './format';
 import { AjouterLienManquant, AjouterSortie } from './Formulaires';
 import { fichesAvecTexte, lireSorties, supportsConnus, type LigneSortie, type Vue } from './lecture';
 import { LienFiche } from './Lignes';
@@ -88,7 +88,11 @@ export default async function Page({ searchParams }: { searchParams: Promise<Rec
       {alertes.length > 0 && (
         <Message ton="probleme">
           <p>
-            <strong>{pluriel(alertes.length, 'fiche', 'fiches')} à retirer : encore en ligne alors qu’elle n’est plus publique.</strong>
+            <strong>
+              {alertes.length > 1
+                ? `${alertes.length} fiches à retirer : encore en ligne alors qu’elles ne sont plus publiques.`
+                : '1 fiche à retirer : encore en ligne alors qu’elle n’est plus publique.'}
+            </strong>
           </p>
           <ul>
             {alertes.slice(0, 10).map((a) => (
