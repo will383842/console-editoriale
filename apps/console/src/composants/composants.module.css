@@ -36,6 +36,9 @@
 }
 
 .champ {
+  /* Dans une rangée, un champ ne dépasse jamais l'écran, même texte agrandi. */
+  min-width: 0;
+  max-width: 100%;
   display: flex;
   flex-direction: column;
   gap: 0.3rem;
@@ -56,6 +59,7 @@
 }
 .saisie {
   width: 100%;
+  min-width: 0;
   min-height: 2.75rem;
   padding: 0.5rem 0.75rem;
   border: 1px solid var(--bord-fort);
@@ -87,7 +91,8 @@
   border-radius: 99px;
   font-size: 0.85rem;
   font-weight: 700;
-  white-space: nowrap;
+  /* Une longue étiquette passe à la ligne plutôt que de sortir de l'écran. */
+  max-width: 100%;
 }
 .neutre {
   color: var(--texte-doux);
