@@ -1,5 +1,6 @@
 import { BoutonEnvoi } from '@/composants/BoutonEnvoi';
 import s from '@/composants/gabarit.module.css';
+import { Marque } from '@/composants/Marque';
 import { Menu } from '@/composants/Menu';
 import { TOUS } from '@/serveur/roles';
 import { exigerSession } from '@/serveur/next';
@@ -15,20 +16,20 @@ export default async function Gabarit({ children }: { children: React.ReactNode 
       <a className="evitement" href="#contenu">
         Aller au contenu
       </a>
-      <header className={s.entete}>
-        <div>
-          <p className={s.marque}>Console</p>
+      <header className={s.cote}>
+        <Marque />
+        <Menu role={role} />
+        <div className={s.pied}>
           <p className={s.qui}>
             {nom} · {ROLES[role]}
           </p>
+          <form action={deconnexion}>
+            <BoutonEnvoi variante="discret" icone="deconnexion">
+              <span>Se déconnecter</span>
+            </BoutonEnvoi>
+          </form>
         </div>
-        <form action={deconnexion}>
-          <BoutonEnvoi variante="secondaire">
-            Se déconnecter
-          </BoutonEnvoi>
-        </form>
       </header>
-      <Menu role={role} />
       <main className={s.contenu} id="contenu" tabIndex={-1}>
         {children}
       </main>
