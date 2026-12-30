@@ -300,7 +300,7 @@ export default async function Page({
                 key={cle('valider')}
                 action={validerMots}
                 champs={[...base, ['version', String(attente.numero)], ...(f.allumee ? [['confirme', 'oui'] as [string, string]] : [])]}
-                libelle="Valider les mots"
+                libelle={desImages ? 'Valider les mots et l’image' : 'Valider les mots'}
                 variante="principal"
                 icone="coche"
                 grand
@@ -510,7 +510,7 @@ export default async function Page({
               </Repli>
             )}
 
-            <Repli icone="versions" titre={`Versions du texte (${f.versions.length})`}>
+            <Repli icone="versions" titre={`Versions du texte${f.versions.some((v) => v.image) ? ' et de l’image' : ''} (${f.versions.length})`}>
               {f.versions.length === 0 && <p>Pas encore de texte.</p>}
               <ul className={s.liste}>
                 {[...f.versions].reverse().map((v, i) => (
@@ -527,7 +527,7 @@ export default async function Page({
                           width={mesures.get(v.image)!.largeur} height={mesures.get(v.image)!.hauteur} loading="lazy"
                         />
                       )}
-                      <p className={s.motsCourts}>{v.textePublic}</p>
+                      <p className={s.motsCourts}>{v.textePublic || (v.image ? 'Image seule, sans texte.' : '')}</p>
                     </div>
                     {i > 0 && !archivee && (
                       <Geste

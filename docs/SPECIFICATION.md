@@ -15,6 +15,8 @@ Types au départ : vidéo, article de presse, article de blog, podcast, intervie
 
 Rubriques : numéro, type, titre, résumé, source et auteur, date de l'événement, lien, droits (titulaire, usage permis, pièce, date de fin, contenu de tiers), personnes citées avec accord, publics, étiquettes, niveau, verrous, dépendances, réponses requises, signal, risque, supports, dates prévues, usages, historique.
 
+**Image** : chaque version du texte peut porter une image (`Version.image`, empreinte SHA-256). Voir la section 8 bis.
+
 **Numéro** : `TYPE-0001`, donné une fois, jamais changé, jamais réutilisé, même après archivage. Un numéro importé (par exemple `A-01`) est gardé tel quel. Le numéro ne dit jamais le niveau.
 
 ## 4. Verrous et niveaux
@@ -69,6 +71,14 @@ SQLite (WAL, clés étrangères actives), un fichier dans `DONNEES_DIR` (défaut
 - Copie chiffrée à la demande : AES-256-GCM, clé dérivée par scrypt d'une phrase que seul le propriétaire connaît, jamais enregistrée.
 - Restauration : vérifie l'intégrité et la version, sauvegarde l'état actuel d'abord, puis remplace.
 - Export complet en JSON ouvert et import du même format, sans perte. Import du format « activation v4 » (`docs/exemples/activation-v4.json`) avec aperçu avant écriture. **Un import n'allume jamais rien** : tout ce qui arrive est éteint. Une validation importée n'est gardée que si le propriétaire le coche.
+
+## 8 bis. Images
+- L'image appartient à une version : l'ajouter, la remplacer ou la retirer crée une version en attente. Changer le texte garde l'image. Revenir en arrière reprend l'ancienne image.
+- Les octets vivent dans SQLite (table `images`) : sauvegardes, copie chiffrée et restauration les prennent. Une image ne se modifie pas et ne s'efface pas.
+- Entrée : JPEG, PNG, WebP, AVIF reconnus par leur contenu ; 12 Mo et 50 millions de pixels au plus ; première image d'une animation. Tout est réencodé en WebP (2000 px au plus, qualité 82, vignette de 480 px), sans aucune information cachée. L'original n'est pas gardé.
+- 40 Mo d'images et vignettes au plus en tout. Deux traitements en même temps au plus.
+- Lecture par `/images/[empreinte]` seulement : session exigée, fiche visible pour le rôle (lecteur : contenu exportable), sinon le même « introuvable ». Rien en cache.
+- L'export complet emporte les images (`images`, en base64). L'export public n'en contient aucune.
 
 ## 9. Sécurité
 Premier démarrage : création du compte propriétaire, protégée par un code affiché dans le terminal du serveur. Mots de passe scrypt (12 caractères au moins), sessions en base (jeton haché), cookie httpOnly + SameSite=Strict, limite d'essais, double facteur TOTP avec codes de secours. En-têtes stricts (CSP avec nonce, frame-ancestors 'none', noindex). Contrôle de l'origine sur toute écriture. Liens acceptés : `https:` et `http:` seulement. Écoute sur 127.0.0.1 par défaut.
