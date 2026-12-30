@@ -26,4 +26,15 @@ describe('rien ne se perd en silence', () => {
     expect(ignores('À garder')).toEqual([{ endroit: 'elements[0]', champ: 'moment', valeur: '"Moment : Au printemps"' }]);
     expect(ignores('Moment : Au printemps')).toEqual([]);
   });
+
+  it('compte les champs ignorés au-delà de ceux qu’il liste', () => {
+    const avertis = (n: number) => {
+      const lus = Array.from({ length: n }, (_, i) => ({ id: `A-${i}`, surprise: 'x' }));
+      const apercu = analyserImport(v4(...lus), base(), OPTIONS);
+      expect(apercu.champsIgnores).toHaveLength(1000);
+      return apercu.avertissements.join(' ');
+    };
+    expect(avertis(1200)).toMatch(/Champs ignorés en plus de la liste : 200/);
+    expect(avertis(1000)).not.toMatch(/Champs ignorés/);
+  });
 });

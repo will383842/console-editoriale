@@ -324,6 +324,9 @@ export function preparerImport(octets: Uint8Array, existant: Existant, options: 
     }));
   apercu.avertissements = avertir(ecrites, tout, options);
   if (perdus) apercu.avertissements.push(`Usages non repris, car leur fiche n’est pas écrite : ${perdus}.`);
+  if (source.ignoresEnPlus) {
+    apercu.avertissements.push(`Champs ignorés en plus de la liste : ${source.ignoresEnPlus}.`);
+  }
   apercu.erreurs = borner(erreurs);
   return { apercu, fiches, types, usages, journal: source.journal, reglages: source.reglages };
 }

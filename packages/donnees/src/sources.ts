@@ -38,6 +38,8 @@ export interface Source {
   entrees: Entree[];
   erreurs: Erreur[];
   champsIgnores: ChampIgnore[];
+  /** Champs ignorés au-delà de la liste, qui est bornée. */
+  ignoresEnPlus: number;
   types: TypeContenu[];
   usages: Usage[];
   journal: EntreeJournal[];
@@ -55,6 +57,7 @@ const source = (format: FormatImport): Source => ({
   entrees: [],
   erreurs: [],
   champsIgnores: [],
+  ignoresEnPlus: 0,
   types: [],
   usages: [],
   journal: [],
@@ -68,7 +71,7 @@ export const ignorer = (s: Source, ou: string, champ: string, valeur: unknown) =
       champ,
       valeur: valeur === undefined ? '' : JSON.stringify(valeur).slice(0, 200),
     });
-  }
+  } else s.ignoresEnPlus++;
 };
 
 const texteActuel = (textePublic: string, valide: boolean, numero: number, ctx: Contexte): Version => ({
