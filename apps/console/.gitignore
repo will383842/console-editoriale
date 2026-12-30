@@ -1,2 +1,4 @@
 next-env.d.ts
-donnees/
+/donnees/
+/captures/
+/test-results/
