@@ -59,4 +59,16 @@ describe('sauvegarde', () => {
     await s.attendre();
     expect(listerSauvegardes(dossier)).toHaveLength(1);
   });
+
+  it('garde la nouvelle copie quand l’horloge a reculé', async () => {
+    vi.useFakeTimers({ toFake: ['Date'] });
+    for (let i = 0; i < SAUVEGARDES_GARDEES; i++) {
+      vi.setSystemTime(Date.parse('2027-06-01T00:00:00Z') + i * 60_000);
+      await sauvegarderMaintenant(m.base.db, dossier);
+    }
+    vi.setSystemTime('2027-05-01T00:00:00Z');
+    const premiere = await sauvegarderMaintenant(m.base.db, dossier);
+    const seconde = await sauvegarderMaintenant(m.base.db, dossier);
+    expect(listerSauvegardes(dossier).slice(-2).map((s) => s.chemin)).toEqual([premiere, seconde]);
+  });
 });
