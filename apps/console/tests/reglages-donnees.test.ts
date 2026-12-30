@@ -8,6 +8,7 @@ import { creerCopie, exporterComplet, exporterPublic, exporterTableau } from '@/
 import { apercuImport, importer, IMPORT_MAX } from '@/app/(prive)/donnees/serveur/import';
 import { annulerRestauration, preparerRestauration, restaurer } from '@/app/(prive)/donnees/serveur/restauration';
 import { chargerToutesLesFiches, creerFiche, enregistrerFiche, lireFiche } from '../src/serveur/fiches';
+import { lireMigrations, ouvrirBase } from '../src/serveur/base';
 import { semer } from '../src/serveur/semences';
 import { lireSession } from '../src/serveur/sessions';
 import { listerSauvegardes } from '../src/serveur/sauvegarde';
@@ -260,6 +261,27 @@ describe('copie chiffrée et restauration', () => {
     annulerRestauration(m.base, proprio(), vu.jeton);
     expect(sansJeton()).toEqual([]);
     await expect(restaurer(m.base, proprio(), { jeton: vu.jeton, mot: 'RESTAURER' })).rejects.toThrow('Recommencez');
+  });
+
+  it('reprend une sauvegarde d’avant la dernière mise à jour de la console', async () => {
+    const dossier = path.join(ailleurs, 'ancienne');
+    const ancienne = await ouvrirBase({ dossier, migrations: lireMigrations().slice(0, 1) });
+    ancienne.db
+      .prepare(
+        "INSERT INTO comptes (id, identifiant, nom, role, mot_de_passe, cree_le) VALUES ('a', 'camille', 'Camille Exemple', 'proprietaire', 'x', '2027-01-01T00:00:00.000Z')",
+      )
+      .run();
+    const chemin = path.join(ailleurs, 'ancienne.sqlite');
+    await ancienne.db.backup(chemin);
+    ancienne.fermer();
+    const { chiffrer } = await import('@console/donnees');
+    const copie = await chiffrer(readFileSync(chemin), PHRASE);
+    const vu = await preparerRestauration(m.base, proprio(), { copie, phrase: PHRASE });
+    await restaurer(m.base, proprio(), { jeton: vu.jeton, mot: 'RESTAURER' });
+    expect(fiches()).toHaveLength(0);
+    expect(m.base.db.prepare('SELECT max(numero) AS n FROM schema_migrations').get()).toEqual({
+      n: lireMigrations().length,
+    });
   });
 
   it('repart d’une sauvegarde de la liste', async () => {

@@ -7,7 +7,8 @@
 .bloc > * {
   margin: 0;
 }
-.bloc > * + * {
+/* « section » : l’emporte sur la marge nulle des listes. */
+section.bloc > * + * {
   margin-top: 0.9rem;
 }
 .bloc h2 {

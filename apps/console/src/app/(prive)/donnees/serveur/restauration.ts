@@ -33,7 +33,7 @@ export interface ApercuRestauration {
   /** Fiches allumées dans la copie qui arriveront éteintes. */
   aEteindre: { numero: string; titre: string }[];
   resteAllumees: number;
-  comptes: { identifiant: string; role: Role; actif: boolean }[];
+  comptes: { identifiant: string; nom: string; role: Role; actif: boolean }[];
 }
 
 const REFUS = 'Ce fichier n’est pas une copie de la console, ou il est abîmé.';
@@ -117,8 +117,9 @@ function aEteindre(actuelles: Fiche[], copiees: Fiche[], maintenant: string): Fi
 function apercevoir(base: Base, preparee: Base, jeton: string): ApercuRestauration {
   const copiees = chargerToutesLesFiches(preparee.db);
   const eteintes = aEteindre(chargerToutesLesFiches(base.db), copiees, new Date().toISOString());
-  const comptes = preparee.db.prepare('SELECT identifiant, role, actif FROM comptes ORDER BY identifiant').all() as {
+  const comptes = preparee.db.prepare('SELECT identifiant, nom, role, actif FROM comptes ORDER BY nom').all() as {
     identifiant: string;
+    nom: string;
     role: Role;
     actif: number;
   }[];
@@ -274,8 +275,9 @@ export async function restaurer(
       preparee.fermer();
     }
     rmSync(dossier, { recursive: true, force: true });
-    base.sauvegardeur.declencher();
   } finally {
+    // Aussi après un échec : la sauvegarde en attente a été arrêtée plus haut.
+    base.sauvegardeur.declencher();
     enCours.delete(base);
   }
 }

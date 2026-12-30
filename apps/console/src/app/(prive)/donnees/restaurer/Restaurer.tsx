@@ -12,6 +12,7 @@ import { Retour } from '../Retour';
 import type { Reponse } from '../serveur/reponse';
 import type { ApercuRestauration } from '../serveur/restauration';
 
+const MAX = 60 * 1024 * 1024;
 const ROLES = { proprietaire: 'propriétaire', assistant: 'assistant', lecteur: 'lecteur' };
 
 function Confirmation({ vu, annuler }: { vu: ApercuRestauration; annuler: () => void }) {
@@ -53,7 +54,7 @@ function Confirmation({ vu, annuler }: { vu: ApercuRestauration; annuler: () => 
       <ul className={s.puces}>
         {vu.comptes.map((c) => (
           <li key={c.identifiant}>
-            {c.identifiant}, {ROLES[c.role]}
+            {c.nom} ({c.identifiant}), {ROLES[c.role]}
             {!c.actif && ', coupé'}
           </li>
         ))}
@@ -98,6 +99,9 @@ export function Restaurer({
   const voir = (evenement: FormEvent<HTMLFormElement>) => {
     evenement.preventDefault();
     const donnees = new FormData(evenement.currentTarget);
+    const fichier = donnees.get('fichier');
+    // Au-delà, l'envoi serait coupé avant d'arriver.
+    if (fichier instanceof File && fichier.size > MAX) return setEtat({ erreur: 'Ce fichier est trop gros : 60 Mo au plus.' });
     lancer(async () => {
       setEtat({});
       const reponse = await voirRestauration(donnees);

@@ -165,7 +165,7 @@ export function Comptes({
   return (
     <>
       <section className={s.bloc}>
-        <h2>Comptes</h2>
+        <h2>Qui a un accès</h2>
         <ul className={s.liste}>
           {comptes.map((c) => (
             // La clé suit le rôle et l'état : le formulaire repart à jour.

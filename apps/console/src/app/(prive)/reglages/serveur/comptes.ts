@@ -67,7 +67,8 @@ export function invitationsEnAttente(db: Sql): InvitationEnAttente[] {
     .all(new Date().toISOString()) as InvitationEnAttente[];
 }
 
-export function annulerInvitation(base: Base, demande: Demande, id: string): void {
+export function annulerInvitation(base: Base, demande: Demande, saisie: string): void {
+  const id = valider(z.string().max(100), saisie);
   executer(base, demande, action('compte.invitation_annulee'), ({ db, maintenant, noter }) => {
     const ligne = db.prepare('SELECT identifiant FROM invitations WHERE id = ? AND close_le IS NULL').get(id) as
       | { identifiant: string }

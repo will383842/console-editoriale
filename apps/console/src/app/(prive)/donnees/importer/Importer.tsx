@@ -20,6 +20,7 @@ const RUBRIQUES: Record<string, string> = {
   partageeAvecAssistant: 'partage avec l’assistant', archiveeLe: 'archivage', allumee: 'allumée → éteinte',
 };
 const MONTRES = 100;
+const MAX = 20 * 1024 * 1024;
 
 interface Choix {
   fichier: File | null;
@@ -84,9 +85,12 @@ export function Importer({ types }: { types: { valeur: string; libelle: string }
           type="file"
           accept=".json,.csv,application/json,text/csv"
           onChange={(e) => {
+            const fichier = e.target.files?.[0] ?? null;
+            // Au-delà, l'envoi serait coupé avant d'arriver.
+            const trop = !!fichier && fichier.size > MAX;
             setApercu(null);
-            setEtat({});
-            setChoix({ ...choix, fichier: e.target.files?.[0] ?? null, remplacer: [] });
+            setEtat(trop ? { erreur: 'Ce fichier est trop gros : 20 Mo au plus.' } : {});
+            setChoix({ ...choix, fichier: trop ? null : fichier, remplacer: [] });
           }}
         />
         <Liste
