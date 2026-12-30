@@ -3,6 +3,7 @@ import { Conflit, Interdit, Introuvable, SaisieInvalide } from '../src/serveur/e
 import {
   chargerToutesLesFiches,
   compterEtiquettes,
+  compterFiches,
   creerFiche,
   dernierAllumage,
   enregistrerFiche,
@@ -154,6 +155,13 @@ describe('visibilité par rôle', () => {
     expect(numeros('assistant', { niveau: 'jamais' })).toEqual(['VID-0004']);
     expect(numeros('lecteur')).toEqual([]);
     expect(compterEtiquettes(m.lecture('assistant'))).toEqual([{ nom: 'commun', nombre: 1 }]);
+    // Les compteurs des pastilles ne trahissent pas ce qui est caché.
+    const compter = (role: 'proprietaire' | 'assistant' | 'lecteur') =>
+      compterFiches(m.lecture(role)).reduce((n, c) => n + c.nombre, 0);
+    expect(compter('assistant')).toBe(numeros('assistant').length);
+    expect(compter('proprietaire')).toBe(numeros('proprietaire').length);
+    expect(compter('proprietaire')).toBeGreaterThan(compter('assistant'));
+    expect(compter('lecteur')).toBe(0);
   });
 
   it('une fiche invisible répond comme une fiche absente', () => {
