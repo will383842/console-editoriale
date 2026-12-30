@@ -1,0 +1,31 @@
+name: Vérifier
+on:
+  pull_request:
+    types: [opened, synchronize, reopened, ready_for_review]
+  push:
+    branches: [main]
+permissions:
+  contents: read
+concurrency:
+  group: verifier-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  verifier:
+    if: github.event_name == 'push' || github.event.pull_request.draft == false
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm verifier
+      - run: pnpm build
+      - run: pnpm --filter "./apps/*" exec playwright install --with-deps chromium
+        if: hashFiles('apps/*/playwright.config.ts') != ''
+      - run: pnpm e2e

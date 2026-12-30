@@ -1,0 +1,120 @@
+{
+ "version": 4,
+ "date": "2026-12-29",
+ "usage": "Exemple fictif",
+ "seul_decideur": "Camille Exemple",
+ "niveaux": {
+  "ouvert": "peut sortir au lancement",
+  "eteint": "attend un signal",
+  "plus_tard": "plusieurs mois",
+  "jamais": "ne sort pas"
+ },
+ "elements": [
+  {
+   "id": "A-01",
+   "niveau": "ouvert",
+   "titre": "Élément fictif A-01",
+   "socle": [],
+   "allume": false,
+   "valide": true,
+   "reponse_validee": false,
+   "date_allumage": null,
+   "texte_public": "Camille Exemple dirige un atelier fictif.",
+   "signal": "Accord sur les mots",
+   "moment": "Lancement",
+   "depend_de": [],
+   "reponses_requises": [],
+   "supports": [
+    "site",
+    "presse"
+   ],
+   "a_mettre_a_jour": null
+  },
+  {
+   "id": "A-06",
+   "niveau": "eteint",
+   "titre": "Élément fictif A-06",
+   "socle": [],
+   "allume": false,
+   "valide": false,
+   "reponse_validee": false,
+   "date_allumage": null,
+   "texte_public": null,
+   "signal": "Accord sur les mots",
+   "moment": "Lancement",
+   "depend_de": [
+    "A-01"
+   ],
+   "reponses_requises": [],
+   "supports": [
+    "site",
+    "presse"
+   ],
+   "a_mettre_a_jour": null
+  },
+  {
+   "id": "B-01",
+   "niveau": "eteint",
+   "titre": "Élément fictif B-01",
+   "socle": [],
+   "allume": false,
+   "valide": false,
+   "reponse_validee": false,
+   "date_allumage": null,
+   "texte_public": null,
+   "signal": "Accord sur les mots",
+   "moment": "Lancement",
+   "depend_de": [
+    "A-01"
+   ],
+   "reponses_requises": [
+    "C-02"
+   ],
+   "supports": [
+    "site",
+    "presse"
+   ],
+   "a_mettre_a_jour": null
+  },
+  {
+   "id": "C-02",
+   "niveau": "plus_tard",
+   "titre": "Élément fictif C-02",
+   "socle": [],
+   "allume": false,
+   "valide": false,
+   "reponse_validee": false,
+   "date_allumage": null,
+   "texte_public": null,
+   "signal": "Accord sur les mots",
+   "moment": "Lancement",
+   "depend_de": [],
+   "reponses_requises": [],
+   "supports": [
+    "site",
+    "presse"
+   ],
+   "a_mettre_a_jour": null
+  },
+  {
+   "id": "D-01",
+   "niveau": "jamais",
+   "titre": "Élément fictif D-01",
+   "socle": [],
+   "allume": false,
+   "valide": false,
+   "reponse_validee": false,
+   "date_allumage": null,
+   "texte_public": null,
+   "signal": "Accord sur les mots",
+   "moment": "Lancement",
+   "depend_de": [],
+   "reponses_requises": [],
+   "supports": [
+    "site",
+    "presse"
+   ],
+   "a_mettre_a_jour": null
+  }
+ ]
+}

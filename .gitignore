@@ -1,0 +1,17 @@
+node_modules/
+.next/
+out/
+dist/
+coverage/
+donnees/
+*.sqlite*
+*.db*
+*.chiffre
+.env*
+!.env.exemple
+test-results/
+playwright-report/
+export-public.json
+!docs/exemples/*.json
+*.tsbuildinfo
+.DS_Store

@@ -1,0 +1,16 @@
+{
+  "name": "console-editoriale",
+  "private": true,
+  "packageManager": "pnpm@10.33.4",
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "types": "pnpm -r --if-present types",
+    "lint": "pnpm -r --if-present lint",
+    "test": "pnpm -r --if-present test",
+    "build": "pnpm -r --if-present build",
+    "e2e": "pnpm -r --if-present --workspace-concurrency=1 e2e",
+    "verifier": "pnpm types && pnpm lint && pnpm test"
+  }
+}
