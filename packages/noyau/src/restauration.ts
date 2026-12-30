@@ -10,7 +10,7 @@ const COMPARES = [
 ] as const satisfies readonly (keyof Fiche)[];
 
 const visage = (f: Fiche): string =>
-  JSON.stringify([versionValidee(f)?.textePublic ?? null, ...COMPARES.map((c) => f[c])]);
+  JSON.stringify([versionValidee(f)?.textePublic ?? null, versionValidee(f)?.image ?? null, ...COMPARES.map((c) => f[c])]);
 
 /**
  * Les fiches de la copie à éteindre avant de remplacer les données. Une fiche ne reste
