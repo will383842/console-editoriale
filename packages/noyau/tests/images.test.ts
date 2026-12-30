@@ -1,7 +1,7 @@
 /** L'image appartient à une version, comme le texte (lot 12). */
 import { describe, expect, it } from 'vitest';
 import {
-  aEteindreALaRestauration, construireExport, modifierTexte, modifierVersion, revenirA, validerVersion,
+  aEteindreALaRestauration, construireExport, construireExportDuSite, modifierTexte, modifierVersion, revenirA, validerVersion,
   versionEnAttente, versionValidee,
 } from '../src/index';
 import { MAINTENANT, allumee, codes, fiche, geler, reussi, version } from './aides';
@@ -74,6 +74,14 @@ describe('l’image et les versions', () => {
     expect(sortie.elements).toHaveLength(1);
     expect(JSON.stringify(sortie)).not.toContain(A);
     expect(JSON.stringify(sortie)).not.toContain('image');
+  });
+
+  it('une image seule, sans texte, ne va pas au site, mais les écrans la montrent encore', () => {
+    const seule = allumee({ numero: 'PHO-01', versions: [version({ image: A, textePublic: ' ' })] });
+    expect(construireExportDuSite([seule, avecImage()], MAINTENANT).elements.map((e) => e.numero)).toEqual(['A-01']);
+    expect(construireExport([seule], MAINTENANT).elements).toHaveLength(1);
+    const vide = allumee({ versions: [version({ textePublic: '' })] });
+    expect(construireExportDuSite([vide], MAINTENANT).elements).toHaveLength(1);
   });
 
   it('restaurer éteint une fiche dont l’image validée diffère', () => {

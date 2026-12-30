@@ -66,3 +66,16 @@ export function construireExport(toutes: Fiche[], maintenant: Instant): ExportPu
     elements: triees.map(element),
   });
 }
+
+/** Une image seule, sans texte : une carte vide pour le site, puisque l'export ne porte pas d'image. */
+const aDuContenu = (f: Fiche) => {
+  const { textePublic, image } = versionValidee(f)!;
+  return !image || textePublic.trim() !== '';
+};
+
+/** Le fichier remis au site. Les écrans, eux, montrent aussi les images seules : ils gardent `construireExport`. */
+export function construireExportDuSite(toutes: Fiche[], maintenant: Instant): ExportPublic {
+  const pleines = new Set(exportables(toutes, maintenant).filter(aDuContenu).map((f) => f.numero));
+  const sortie = construireExport(toutes, maintenant);
+  return { ...sortie, elements: sortie.elements.filter((e) => pleines.has(e.numero)) };
+}

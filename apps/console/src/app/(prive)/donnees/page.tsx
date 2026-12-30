@@ -1,4 +1,4 @@
-import { construireExport } from '@console/noyau';
+import { construireExportDuSite } from '@console/noyau';
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { Icone } from '@/composants/Icone';
@@ -18,7 +18,7 @@ export const metadata: Metadata = { title: 'Données' };
 export default async function Page() {
   const { db } = await exigerSession(PROPRIETAIRE);
   const fiches = chargerToutesLesFiches(db);
-  const publiques = construireExport(fiches, new Date().toISOString()).elements.length;
+  const publiques = construireExportDuSite(fiches, new Date().toISOString()).elements.length;
   const sauvegardes = sauvegardesPourEcran((await base()).dossier);
   const ligne = (v: (typeof sauvegardes)[number]) => (
     <li key={v.nom}>

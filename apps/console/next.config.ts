@@ -5,7 +5,15 @@ const config: NextConfig = {
   output: 'standalone',
   outputFileTracingRoot: path.join(import.meta.dirname, '../../'),
   // Les migrations sont lues sur le disque ; les données ne doivent jamais partir avec la construction.
-  outputFileTracingIncludes: { '/*': ['./migrations/*.sql'] },
+  // Sous Windows, Next oublie les DLL chargées par sharp : sans elles, aucun écran à images ne marche.
+  outputFileTracingIncludes: {
+    // Deux emplacements selon l'installation de pnpm : isolée, ou à plat (scripts/demarrer.ps1).
+    '/*': [
+      './migrations/*.sql',
+      '../../node_modules/.pnpm/@img+sharp-win32-*/node_modules/@img/*/lib/*.dll',
+      '../../node_modules/@img/sharp-win32-*/lib/*.dll',
+    ],
+  },
   outputFileTracingExcludes: { '/*': ['./donnees/**/*', './tests/**/*'] },
   transpilePackages: ['@console/noyau', '@console/donnees'],
   poweredByHeader: false,

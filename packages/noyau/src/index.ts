@@ -7,6 +7,6 @@ export {
   DELAI_CONFIRMATION_JOURS, allumer, blocagesAllumage, confirmerPlusTard, type ContexteAllumage,
 } from './allumage';
 export { allumerGroupe, blocagesGroupe } from './groupe';
-export { construireExport, exportables, schemaExportPublic } from './export';
+export { construireExport, construireExportDuSite, exportables, schemaExportPublic } from './export';
 export { aEteindreALaRestauration } from './restauration';
 export { cleDeNom, ecrituresDeNoms, unirNoms } from './noms';
