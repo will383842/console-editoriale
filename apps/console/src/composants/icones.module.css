@@ -1,0 +1,39 @@
+.type {
+  --angle: 90;
+  --force: 0;
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  background: oklch(var(--teinte-l) calc(var(--teinte-c) * var(--force)) var(--angle));
+  color: oklch(var(--trait-l) calc(var(--trait-c) * var(--force)) var(--angle));
+}
+.s {
+  width: 2rem;
+  height: 2rem;
+  border-radius: var(--rayon-s);
+}
+.m {
+  width: 2.75rem;
+  height: 2.75rem;
+  border-radius: var(--rayon);
+}
+.l {
+  width: 3.75rem;
+  height: 3.75rem;
+  border-radius: 1rem;
+}
+
+/* Un angle par type. Voisins dans la liste, éloignés sur le cercle. */
+.type[data-type='video'] { --angle: 25; --force: 1; }
+.type[data-type='article-de-presse'] { --angle: 250; --force: 0.8; }
+.type[data-type='article-de-blog'] { --angle: 165; --force: 1; }
+.type[data-type='podcast'] { --angle: 300; --force: 1; }
+.type[data-type='interview'] { --angle: 210; --force: 1; }
+.type[data-type='photo'] { --angle: 135; --force: 1.1; }
+.type[data-type='conference'] { --angle: 50; --force: 1; }
+.type[data-type='temoignage'] { --angle: 350; --force: 1; }
+.type[data-type='histoire'] { --angle: 75; --force: 1.1; }
+.type[data-type='conviction'] { --angle: 325; --force: 1; }
+.type[data-type='chiffre'] { --angle: 275; --force: 1; }
+.type[data-type='preuve'] { --angle: 185; --force: 1; }

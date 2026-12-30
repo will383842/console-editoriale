@@ -3,31 +3,62 @@
 import type { Role } from '@console/noyau';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
+import { Icone, type NomIcone } from './Icone';
 import s from './gabarit.module.css';
 
-const ENTREES: { chemin: string; libelle: string; roles: Role[] }[] = [
-  { chemin: '/', libelle: 'Aujourd’hui', roles: ['proprietaire', 'assistant'] },
-  { chemin: '/bibliotheque', libelle: 'Fiches', roles: ['proprietaire', 'assistant'] },
-  { chemin: '/usages', libelle: 'Usages', roles: ['proprietaire', 'assistant'] },
-  { chemin: '/sorties', libelle: 'Sorties', roles: ['proprietaire', 'assistant', 'lecteur'] },
-  { chemin: '/donnees', libelle: 'Données', roles: ['proprietaire'] },
-  { chemin: '/reglages', libelle: 'Réglages', roles: ['proprietaire', 'assistant', 'lecteur'] },
+interface Entree {
+  chemin: string;
+  libelle: string;
+  icone: NomIcone;
+  roles: Role[];
+}
+const ENTREES: Entree[] = [
+  { chemin: '/', libelle: 'Aujourd’hui', icone: 'aujourdhui', roles: ['proprietaire', 'assistant'] },
+  { chemin: '/bibliotheque', libelle: 'Fiches', icone: 'fiches', roles: ['proprietaire', 'assistant'] },
+  { chemin: '/usages', libelle: 'Usages', icone: 'usages', roles: ['proprietaire', 'assistant'] },
+  { chemin: '/sorties', libelle: 'Sorties', icone: 'sorties', roles: ['proprietaire', 'assistant', 'lecteur'] },
+  { chemin: '/donnees', libelle: 'Données', icone: 'donnees', roles: ['proprietaire'] },
+  { chemin: '/reglages', libelle: 'Réglages', icone: 'reglages', roles: ['proprietaire', 'assistant', 'lecteur'] },
 ];
+/** Au téléphone, la barre du bas tient en cinq cases : au-delà, la fin passe sous « Plus ». */
+const CASES = 5;
 
 export function Menu({ role }: { role: Role }) {
   const ici = usePathname();
   const actif = (chemin: string) =>
     chemin === '/' ? ici === '/' : ici.startsWith(chemin) || (chemin === '/bibliotheque' && ici.startsWith('/fiches'));
+  const entrees = ENTREES.filter((e) => e.roles.includes(role));
+  const suite = entrees.length > CASES ? entrees.slice(CASES - 1) : [];
+  const lien = (e: Entree) => (
+    <Link href={e.chemin} aria-current={actif(e.chemin) ? 'page' : undefined}>
+      <Icone nom={e.icone} taille={22} />
+      <span>{e.libelle}</span>
+    </Link>
+  );
   return (
     <nav className={s.menu} aria-label="Menu principal">
       <ul>
-        {ENTREES.filter((e) => e.roles.includes(role)).map((e) => (
-          <li key={e.chemin}>
-            <Link href={e.chemin} aria-current={actif(e.chemin) ? 'page' : undefined}>
-              {e.libelle}
-            </Link>
+        {entrees.map((e) => (
+          <li key={e.chemin} className={suite.includes(e) ? s.large : undefined}>
+            {lien(e)}
           </li>
         ))}
+        {suite.length > 0 && (
+          <li className={s.plus}>
+            {/* La clé suit l'adresse : le volet se referme quand on change d'écran. */}
+            <details key={ici}>
+              <summary data-actif={suite.some((e) => actif(e.chemin)) || undefined}>
+                <Icone nom="plus_menu" taille={22} />
+                <span>Plus</span>
+              </summary>
+              <ul>
+                {suite.map((e) => (
+                  <li key={e.chemin}>{lien(e)}</li>
+                ))}
+              </ul>
+            </details>
+          </li>
+        )}
       </ul>
     </nav>
   );

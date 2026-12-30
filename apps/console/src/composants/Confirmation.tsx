@@ -3,6 +3,7 @@
 import { useId, useRef, type ReactNode } from 'react';
 import { Bouton, type Variante } from './Bouton';
 import { BoutonEnvoi } from './BoutonEnvoi';
+import type { NomIcone } from './Icone';
 import s from './composants.module.css';
 
 /**
@@ -14,6 +15,8 @@ export function Confirmation({
   titre,
   confirmer = 'Confirmer',
   variante = 'secondaire',
+  icone,
+  grand,
   action,
   champs = {},
   children,
@@ -22,6 +25,8 @@ export function Confirmation({
   titre: string;
   confirmer?: string;
   variante?: Variante;
+  icone?: NomIcone;
+  grand?: boolean;
   action?: (donnees: FormData) => void | Promise<void>;
   champs?: Record<string, string>;
   children: ReactNode;
@@ -30,7 +35,7 @@ export function Confirmation({
   const id = useId();
   return (
     <>
-      <Bouton variante={variante} onClick={() => boite.current?.showModal()} aria-haspopup="dialog">
+      <Bouton variante={variante} icone={icone} grand={grand} onClick={() => boite.current?.showModal()} aria-haspopup="dialog">
         {libelle}
       </Bouton>
       <dialog ref={boite} className={s.dialogue} aria-labelledby={id}>

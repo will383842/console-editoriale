@@ -1,0 +1,49 @@
+.dessin {
+  display: block;
+  width: min(12.5rem, 70%);
+  height: auto;
+}
+.trait,
+.fin,
+.epais {
+  fill: none;
+  stroke: var(--texte);
+  stroke-width: 3;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.fin {
+  stroke: var(--bord-fort);
+  stroke-width: 2;
+}
+.epais {
+  stroke-width: 7;
+}
+.encre,
+.plein {
+  fill: var(--texte);
+}
+.accent {
+  fill: var(--accent);
+}
+.lueur {
+  fill: var(--allumee);
+  opacity: 0.55;
+}
+.feuille {
+  fill: var(--surface);
+  stroke: var(--texte);
+  stroke-width: 2.5;
+  stroke-linejoin: round;
+}
+.verre {
+  fill: var(--allumee);
+  fill-opacity: 0.55;
+  stroke: var(--texte);
+  stroke-width: 4;
+}
+@media (prefers-color-scheme: dark) {
+  .lueur {
+    opacity: 0.3;
+  }
+}
