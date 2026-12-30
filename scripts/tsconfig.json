@@ -1,5 +1,5 @@
 {
   "extends": "../tsconfig.base.json",
   "compilerOptions": { "lib": ["ES2023", "DOM"], "types": ["node"], "allowImportingTsExtensions": true },
-  "include": ["*.ts", "outils/**/*.ts", "tests/**/*.ts"]
+  "include": ["*.ts", "outils/**/*.ts", "essai/**/*.ts", "tests/**/*.ts"]
 }
