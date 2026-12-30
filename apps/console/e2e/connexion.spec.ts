@@ -36,10 +36,15 @@ test('se connecter, se tromper, se déconnecter', async ({ page }) => {
   await expect(page).toHaveURL(/connexion/);
 });
 
-test('chaque rôle ne voit que ses entrées de menu', async ({ page, entrerComme }) => {
+test('chaque rôle ne voit que ses entrées de menu', async ({ page, entrerComme, isMobile }) => {
   const menu = page.getByRole('navigation', { name: 'Menu principal' }).getByRole('link');
   await entrerComme('proprietaire');
   await page.goto('/reglages');
+  if (isMobile) {
+    // Cinq cases au plus dans la barre du bas : la fin du menu est sous « Plus ».
+    await expect(menu).toHaveText(['Aujourd’hui', 'Fiches', 'Usages', 'Sorties']);
+    await page.getByText('Plus', { exact: true }).click();
+  }
   await expect(menu).toHaveText(['Aujourd’hui', 'Fiches', 'Usages', 'Sorties', 'Données', 'Réglages']);
   await entrerComme('assistant');
   await page.goto('/reglages');

@@ -1,6 +1,6 @@
 /** Recettes B, scénario 10 : clavier seul, zoom à 200 %, textes très longs, accents et emoji. */
 import type { Locator, Page } from '@playwright/test';
-import { expect, MOT_DE_PASSE, regarder, test } from './commun';
+import { choisirType, expect, ouvrirPrecisions, MOT_DE_PASSE, regarder, test } from './commun';
 
 /** Avance à la touche Tab jusqu'à la cible, en vérifiant à chaque pas que le focus se voit. */
 async function atteindre(page: Page, cible: Locator, pas = 80) {
@@ -40,9 +40,9 @@ test.describe('clavier seul', () => {
     await appuyer(page, page.getByRole('button', { name: 'Se connecter' }));
     await appuyer(page, page.getByRole('link', { name: 'Fiches', exact: true }));
     await appuyer(page, page.getByRole('link', { name: 'Ajouter une fiche' }));
-    await atteindre(page, page.getByLabel('Type'));
-    await page.keyboard.type('Vid');
-    await expect(page.getByLabel('Type')).toHaveValue('video');
+    const video = page.getByRole('radio', { name: 'Vidéo' });
+    await appuyer(page, video, 'Space');
+    await expect(video).toBeChecked();
     await saisir(page, page.getByLabel('Titre de travail'), 'Clavier fictif');
     await saisir(page, page.getByLabel('Texte public'), 'Camille Exemple écrit au clavier.');
     await appuyer(page, page.getByRole('button', { name: 'Ajouter la fiche' }));
@@ -120,8 +120,9 @@ test('textes très longs, accents et emoji : rien n’est coupé, tout se retrou
   test.setTimeout(120_000);
   await entrerComme('proprietaire');
   await page.goto('/bibliotheque/ajouter');
-  await page.getByLabel('Type').selectOption('video');
+  await choisirType(page, 'video');
   await page.getByLabel('Titre de travail').fill(TITRE);
+  await ouvrirPrecisions(page);
   await page.getByLabel('Titre public').fill(TITRE);
   await page.getByLabel('Texte public').fill(TEXTE);
   await page.getByLabel('Auteur').fill(COLLE);
@@ -164,8 +165,9 @@ test.describe('long et allumé', () => {
     test.setTimeout(120_000);
     await entrerComme('proprietaire');
     await page.goto('/bibliotheque/ajouter');
-    await page.getByLabel('Type').selectOption('video');
+    await choisirType(page, 'video');
     await page.getByLabel('Titre de travail').fill(TITRE);
+    await ouvrirPrecisions(page);
     await page.getByLabel('Titre public').fill(TITRE);
     await page.getByLabel('Texte public').fill(TEXTE);
     await page.getByText('Suivi', { exact: true }).click();

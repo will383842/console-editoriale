@@ -1,7 +1,7 @@
 /** Recettes A, scénario 1 : premier démarrage, connexion, limites, double facteur, sessions. */
 import type { Page } from '@playwright/test';
 import { codeTotp, depuisBase32 } from '../src/serveur/totp';
-import { MOT_DE_PASSE, appeler, expect, lireBase, photo, regarder, seConnecter, test } from './recettes-a-outils';
+import { MOT_DE_PASSE, appeler, choisirType, expect, lireBase, photo, regarder, seConnecter, test } from './recettes-a-outils';
 
 const MINUTE = 60_000;
 const alerte = (page: Page, texte: RegExp) => page.getByRole('alert').filter({ hasText: texte });
@@ -173,7 +173,7 @@ test.describe('comptes prêts', () => {
     await seConnecter(page);
     await accueil(page);
     await page.goto('/bibliotheque/ajouter');
-    await page.getByLabel('Type').selectOption('preuve');
+    await choisirType(page, 'preuve');
     await page.getByLabel('Titre de travail').fill('Saisie à ne pas perdre');
     horloge.avancer(3 * 60 * MINUTE);
     const fiches = () => lireBase(serveur.dossier, (db) => db.prepare('SELECT count(*) FROM fiches').pluck().get());
