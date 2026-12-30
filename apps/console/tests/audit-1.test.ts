@@ -45,3 +45,18 @@ it('une page démesurée rend une liste vide, pas une erreur de base', () => {
   expect(listerUsages(l, { page: 1e300 }).elements).toEqual([]);
   expect(lireJournal(l, { page: 1e300 }).elements).toEqual([]);
 });
+
+describe('sauvegarde', () => {
+  it('recommence après un échec, sans attendre un autre changement', async () => {
+    vi.useFakeTimers({ toFake: ['Date', 'setTimeout', 'clearTimeout'] });
+    vi.spyOn(console, 'error').mockImplementation(() => {});
+    vi.spyOn(m.base.db, 'backup').mockRejectedValueOnce(new Error('disque plein'));
+    const s = new Sauvegardeur(m.base.db, dossier);
+    s.declencher();
+    await s.attendre();
+    expect(listerSauvegardes(dossier)).toHaveLength(0);
+    vi.advanceTimersByTime(60_000);
+    await s.attendre();
+    expect(listerSauvegardes(dossier)).toHaveLength(1);
+  });
+});

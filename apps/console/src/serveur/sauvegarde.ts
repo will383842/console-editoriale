@@ -91,7 +91,10 @@ export class Sauvegardeur {
     this.enCours = sauvegarderMaintenant(this.db, this.dossier)
       .then(
         () => undefined,
-        (erreur: unknown) => console.error('La sauvegarde a échoué.', erreur),
+        (erreur: unknown) => {
+          console.error('La sauvegarde a échoué.', erreur);
+          this.aRefaire = true;
+        },
       )
       .finally(() => {
         this.enCours = null;
