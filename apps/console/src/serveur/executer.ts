@@ -1,7 +1,7 @@
 import type { Role } from '@console/noyau';
 import type { Base } from './base';
 import type { Ecriture } from './contexte';
-import { Interdit, NonConnecte, OrigineRefusee } from './erreurs';
+import { Interdit, NonConnecte, OrigineRefusee, RestaurationEnCours } from './erreurs';
 import { ecrireJournal } from './journal';
 import { origineAutorisee, type Provenance } from './origine';
 import { lireSession } from './sessions';
@@ -21,6 +21,7 @@ export interface Action {
  */
 export function executer<T>(base: Base, demande: Demande, action: Action, fn: (e: Ecriture) => T): T {
   if (!origineAutorisee(demande)) throw new OrigineRefusee();
+  if (base.enRestauration) throw new RestaurationEnCours();
   const resultat = base.db
     .transaction(() => {
       const maintenant = new Date();
