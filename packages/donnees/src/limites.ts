@@ -4,6 +4,12 @@ export const LIMITES = {
   octets: 64 * 1024 * 1024,
   /** Taille d'un contenu à chiffrer : une base entière peut y tenir. */
   copie: 256 * 1024 * 1024,
+  /** Toutes les images et leurs vignettes : au-delà, une copie chiffrée ne se restaurerait plus par l'écran. */
+  images: 40 * 1024 * 1024,
+  /** Une image reçue, avant réencodage. */
+  image: 12 * 1024 * 1024,
+  /** Points d'une image reçue : au-delà, la décoder saturerait la mémoire. */
+  pixels: 50_000_000,
   fiches: 50_000,
   /** Partie chiffrée d'un numéro `TYPE-0001` importé : au-delà, toute la suite serait décalée. */
   rang: 999_999,

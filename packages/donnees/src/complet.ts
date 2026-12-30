@@ -18,6 +18,13 @@ export interface DonneesCompletes {
   types: TypeContenu[];
   /** Réglages non secrets seulement. */
   reglages: Record<string, unknown>;
+  /** Les images citées par les versions. Facultatif : un fichier sans image reste lu. */
+  images?: ImageFichier[];
+}
+
+export interface ImageFichier {
+  empreinte: string;
+  octets: Uint8Array;
 }
 
 const contenu = z.strictObject({
@@ -29,6 +36,10 @@ const contenu = z.strictObject({
   journal: z.array(schemas.entreeJournal).max(LIMITES.journal, 'Journal trop long.'),
   types: z.array(schemas.typeContenu).max(LIMITES.types, 'Trop de types.'),
   reglages: schemas.reglages,
+  images: z
+    .array(z.strictObject({ empreinte: schemas.empreinte, octets: z.base64('Image illisible : base64 attendu.') }))
+    .max(LIMITES.fiches, 'Trop d’images.')
+    .optional(),
 });
 
 /** Liens entre les listes : doublons et références absentes. */
@@ -45,6 +56,16 @@ function incoherences(d: z.output<typeof contenu>): Erreur[] {
   unique('usages', d.usages.map((u) => u.id));
   unique('journal', d.journal.map((j) => j.id));
   unique('types', d.types.map((t) => t.code));
+  unique('images', (d.images ?? []).map((i) => i.empreinte));
+
+  const images = new Set((d.images ?? []).map((i) => i.empreinte));
+  d.fiches.forEach((f, i) => {
+    f.versions.forEach((v, j) => {
+      if (v.image && !images.has(v.image)) {
+        erreurs.push({ endroit: `fiches[${i}].versions[${j}].image`, message: 'Image absente du fichier.' });
+      }
+    });
+  });
 
   const types = new Set(d.types.map((t) => t.code));
   d.fiches.forEach((f, i) => {
@@ -87,7 +108,11 @@ export function lireExportComplet(octets: Uint8Array): Lecture<DonneesCompletes>
   const lu = controler(json.valeur);
   if (!lu.ok) return lu;
   const { exporteLe, fiches, usages, journal, types, reglages } = lu.valeur;
-  return { ok: true, valeur: { exporteLe, fiches, usages, journal, types, reglages } };
+  const images = (lu.valeur.images ?? []).map((i) => ({
+    empreinte: i.empreinte,
+    octets: new Uint8Array(Buffer.from(i.octets, 'base64')),
+  }));
+  return { ok: true, valeur: { exporteLe, fiches, usages, journal, types, reglages, ...(images.length ? { images } : {}) } };
 }
 
 const comparer = <T extends string | number>(a: T, b: T): number => (a < b ? -1 : a > b ? 1 : 0);
@@ -105,7 +130,9 @@ function ranger(valeur: unknown): unknown {
 
 /** Lève une `ErreurDonnees` plutôt que d'écrire un fichier illisible ou indiscret. */
 export function ecrireExportComplet(donnees: DonneesCompletes): Uint8Array {
-  const entier = { ...donnees, format: 'export-complet', version: 1 };
+  const { images, ...reste } = donnees;
+  const ecrites = (images ?? []).map((i) => ({ empreinte: i.empreinte, octets: Buffer.from(i.octets).toString('base64') }));
+  const entier = { ...reste, ...(ecrites.length ? { images: ecrites } : {}), format: 'export-complet', version: 1 };
   const defaut = defautDeStructure(entier);
   if (defaut) throw new ErreurDonnees([defaut]);
   const lu = controler(entier);
@@ -125,6 +152,7 @@ export function ecrireExportComplet(donnees: DonneesCompletes): Uint8Array {
       .map((j) => ({ ...j, details: ranger(j.details) })),
     types: [...d.types].sort((a, b) => comparer(a.ordre, b.ordre) || comparer(a.code, b.code)),
     reglages: ranger(d.reglages),
+    images: d.images && [...d.images].sort((a, b) => comparer(a.empreinte, b.empreinte)),
   };
   const octets = new TextEncoder().encode(`${JSON.stringify(trie, null, 1)}\n`);
   if (octets.byteLength > LIMITES.octets) throw new ErreurDonnees([{ endroit: '', message: 'Export trop gros.' }]);

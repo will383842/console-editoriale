@@ -1,7 +1,7 @@
 /** Chaque format d'import est ramené à la même forme : une liste de fiches à comparer. */
 import type { Fiche, Usage, Version } from '@console/noyau';
 import { z } from 'zod';
-import { lireExportComplet } from './complet';
+import { lireExportComplet, type ImageFichier } from './complet';
 import { COLONNES, decouperCsv, liberer, separer, type Colonne } from './csv';
 import { echec, endroit, type Erreur, type Lecture } from './erreurs';
 import { LIMITES } from './limites';
@@ -44,6 +44,8 @@ export interface Source {
   usages: Usage[];
   journal: EntreeJournal[];
   reglages: Record<string, unknown>;
+  /** Export complet seulement. */
+  images: ImageFichier[];
 }
 
 interface Contexte {
@@ -62,6 +64,7 @@ const source = (format: FormatImport): Source => ({
   usages: [],
   journal: [],
   reglages: {},
+  images: [],
 });
 
 export const ignorer = (s: Source, ou: string, champ: string, valeur: unknown) => {
@@ -88,16 +91,18 @@ const texteActuel = (textePublic: string, valide: boolean, numero: number, ctx: 
 function depuisComplet(octets: Uint8Array): Lecture<Source> {
   const lu = lireExportComplet(octets);
   if (!lu.ok) return lu;
-  const { fiches, types, usages, journal, reglages } = lu.valeur;
+  const { fiches, types, usages, journal, reglages, images } = lu.valeur;
   const entrees = fiches.map((f, i): Entree => {
     const { numero, versions, allumee, ...reste } = f;
     // Les dates d'allumage ne sont jamais reprises.
     const champs = Object.fromEntries(
       Object.entries(reste).filter(([c]) => !['allumeeLe', 'eteinteLe', 'premiereConfirmationLe'].includes(c)),
     ) as Champs;
-    return { endroit: `fiches[${i}]`, numero, champs, defauts: {}, versions, allumee };
+    // `image: null` et l'absence disent la même chose : on n'en garde qu'une écriture.
+    const lues = versions.map(({ image, ...v }) => (image ? { ...v, image } : v));
+    return { endroit: `fiches[${i}]`, numero, champs, defauts: {}, versions: lues, allumee };
   });
-  return { ok: true, valeur: { ...source('export-complet'), entrees, types, usages, journal, reglages } };
+  return { ok: true, valeur: { ...source('export-complet'), entrees, types, usages, journal, reglages, images: images ?? [] } };
 }
 
 // --- Activation v4 ---------------------------------------------------------
