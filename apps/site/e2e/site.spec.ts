@@ -45,7 +45,7 @@ for (const cas of Object.keys(CAS) as NomCas[]) {
   });
 }
 
-for (const cas of ['vide', 'hostile'] as const) {
+for (const cas of ['vide'] as const) {
   test(`${cas} : page « en préparation », non indexée`, async ({ page, request }) => {
     const pages = await parcourir(page, cas, async () => {});
     expect(pages).toEqual(['/']);

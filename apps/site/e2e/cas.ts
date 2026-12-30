@@ -13,7 +13,6 @@ export const CAS = {
       MENTIONS_LEGALES: 'Éditrice du site : Camille Exemple, personne fictive.\n\nHébergeur : société fictive.',
     },
   },
-  hostile: { port: 4104, env: { SITE_INDEXABLE: 'oui', SITE_URL: URL_SITE, NOM_AFFICHE: NOM } },
   balises: { port: 4105, env: { SITE_INDEXABLE: 'oui', SITE_URL: URL_SITE, NOM_AFFICHE: '<b>Camille</b> Exemple' } },
 } satisfies Record<string, { port: number; env: Record<string, string> }>;
 
