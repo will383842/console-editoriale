@@ -31,7 +31,7 @@ function Confirmation({ vu, annuler }: { vu: ApercuRestauration; annuler: () => 
         </p>
       </Message>
       <p>
-        Rien ne se rallume tout seul.{' '}
+        Rien ne se rallume tout seul. Une fiche reste allumée seulement si elle l’est aujourd’hui, à l’identique.{' '}
         {vu.aEteindre.length === 0
           ? 'Aucune fiche n’est à éteindre.'
           : `${pluriel(vu.aEteindre.length, 'fiche allumée dans la copie arrivera éteinte', 'fiches allumées dans la copie arriveront éteintes')}.`}

@@ -3,15 +3,19 @@
 import { useActionState } from 'react';
 import { BoutonEnvoi } from '@/composants/BoutonEnvoi';
 import { Case, Champ } from '@/composants/Champ';
+import { garderLaSaisie } from '@/composants/coupure';
 import { Message } from '@/composants/Message';
 import { ajouter, ajouterLien } from './actions';
 import { resume } from './etat';
 import s from './suivi.module.css';
 
+const noter = garderLaSaisie(ajouter);
+const noterLien = garderLaSaisie(ajouterLien);
+
 export function AjouterSortie({
   fiches, supports, jour, vue,
 }: { fiches: { numero: string; titre: string }[]; supports: string[]; jour: string; vue: string }) {
-  const [etat, envoyer, enCours] = useActionState(ajouter, {});
+  const [etat, envoyer, enCours] = useActionState(noter, {});
   const v = etat.valeurs ?? {};
   return (
     <details className={s.plier} open={etat.message ? true : undefined}>
@@ -54,7 +58,7 @@ export function AjouterSortie({
 }
 
 export function AjouterLienManquant({ id, vue, sujet }: { id: string; vue: string; sujet: string }) {
-  const [etat, envoyer, enCours] = useActionState(ajouterLien, {});
+  const [etat, envoyer, enCours] = useActionState(noterLien, {});
   return (
     <details className={`${s.plier} ${s.sansCadre}`} open={etat.message ? true : undefined}>
       <summary>Ajouter le lien manquant</summary>

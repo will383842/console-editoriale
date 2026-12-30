@@ -3,7 +3,7 @@ import { randomUUID } from 'node:crypto';
 import type { Role } from '@console/noyau';
 import type { Base, Sql } from '@/serveur/base';
 import type { Entree } from '@/serveur/comptes';
-import { OrigineRefusee } from '@/serveur/erreurs';
+import { EN_RESTAURATION, OrigineRefusee } from '@/serveur/erreurs';
 import { empreinte } from '@/serveur/jetons';
 import { ecrireJournal } from '@/serveur/journal';
 import { hacher } from '@/serveur/mots-de-passe';
@@ -43,6 +43,7 @@ export async function accepterInvitation(
   if (!lireInvitation(db, saisie.jeton)) return { ok: false, message: FINIE };
   const { nouveau } = valider(nouveauMotDePasse, { nouveau: saisie.nouveau, confirmation: saisie.confirmation });
   const secret = await hacher(nouveau);
+  if (base.enRestauration) return { ok: false, message: EN_RESTAURATION };
   const jeton = db
     .transaction(() => {
       const invitation = lireInvitation(db, saisie.jeton);

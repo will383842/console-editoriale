@@ -27,6 +27,10 @@ export const RAPPEL_INTIME = 'Rien d’intime ici : ni famille, ni santé, ni ar
 export const PHRASE_REMPLACEMENT =
   'Cette fiche est allumée. Ces nouveaux mots remplaceront tout de suite les anciens dans l’export.';
 
+/** Éteindre, ou des droits qui expirent, retirent de l'export. Le site construit avant, lui, ne le sait pas. */
+export const RAPPEL_SITE =
+  'Un site déjà en ligne ne change pas tout seul : il faut un nouvel export public, puis reconstruire le site.';
+
 /** Ce qui est écrit dans l'historique, en clair. */
 const GESTES: Record<string, string> = {
   'fiche.creer': 'Fiche ajoutée',
@@ -39,6 +43,7 @@ const GESTES: Record<string, string> = {
   'fiche.rappel': 'Rappel changé',
   'fiche.revenir': 'Ancien texte repris',
   'fiche.archiver': 'Fiche archivée',
+  'fiche.desarchiver': 'Fiche désarchivée',
   'fiche.partager': 'Partage avec l’assistant changé',
   'fiche.lancer': 'Allumée avec un groupe',
 };

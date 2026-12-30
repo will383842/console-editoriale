@@ -6,12 +6,12 @@ import { randomBytes } from 'node:crypto';
 import { mkdirSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { dechiffrer } from '@console/donnees';
-import type { Role } from '@console/noyau';
+import { aEteindreALaRestauration, type Role } from '@console/noyau';
 import { ouvrirBase, type Base } from '@/serveur/base';
 import { ErreurConsole, SaisieInvalide } from '@/serveur/erreurs';
 import { executer, type Demande } from '@/serveur/executer';
 import { chargerToutesLesFiches } from '@/serveur/fiches';
-import { adapter, aEteindre, controler, lireEtat } from '@/serveur/restauration';
+import { adapter, controler, lireEtat } from '@/serveur/restauration';
 import { PROPRIETAIRE } from '@/serveur/roles';
 import { listerSauvegardes, sauvegarderMaintenant } from '@/serveur/sauvegarde';
 import { exiger } from './acces';
@@ -50,7 +50,7 @@ function nettoyer(base: Base): void {
 
 function apercevoir(base: Base, preparee: Base, jeton: string): ApercuRestauration {
   const copiees = chargerToutesLesFiches(preparee.db);
-  const eteintes = aEteindre(chargerToutesLesFiches(base.db), copiees, new Date().toISOString());
+  const eteintes = aEteindreALaRestauration(chargerToutesLesFiches(base.db), copiees, new Date().toISOString());
   const comptes = preparee.db.prepare('SELECT identifiant, nom, role, actif FROM comptes ORDER BY nom').all() as {
     identifiant: string;
     nom: string;
@@ -120,42 +120,45 @@ export function annulerRestauration(base: Base, demande: Demande, jeton: string)
   rmSync(dossierPrepare(base, jeton, session.compte.id), { recursive: true, force: true });
 }
 
-const enCours = new WeakSet<Base>();
-
-/** Après cela, toutes les sessions sont fermées, la vôtre comprise. */
+/**
+ * Après cela, toutes les sessions sont fermées, la vôtre comprise. Rend le nombre de fiches éteintes.
+ * De la sauvegarde de l'état actuel jusqu'à la fin, tout autre geste est refusé avec un message.
+ */
 export async function restaurer(
   base: Base,
   demande: Demande,
   saisie: { jeton: string; mot: string },
-): Promise<void> {
+): Promise<{ eteintes: number }> {
   const session = exiger(base, demande);
   if (saisie.mot.trim() !== MOT_A_TAPER) {
     throw new SaisieInvalide(`Tapez le mot ${MOT_A_TAPER} pour confirmer.`, { mot: `Tapez ${MOT_A_TAPER}.` });
   }
   const dossier = dossierPrepare(base, saisie.jeton, session.compte.id);
-  if (enCours.has(base)) throw new ErreurConsole('Une restauration est déjà en cours.');
-  enCours.add(base);
+  // Refuse aussi une seconde restauration pendant la première.
+  executer(base, demande, { nom: 'donnees.restauration_demandee', roles: PROPRIETAIRE }, () => {});
+  base.enRestauration = true;
   try {
-    executer(base, demande, { nom: 'donnees.restauration_demandee', roles: PROPRIETAIRE }, () => {});
     await base.sauvegardeur.attendre();
     base.sauvegardeur.arreter();
     const preparee = await ouvrirBase({ dossier });
+    let eteintes: number;
     try {
       await sauvegarderMaintenant(base.db, base.dossier);
-      adapter(lireEtat(base.db), preparee, {
+      eteintes = adapter(lireEtat(base.db), preparee, {
         auteur: session.compte,
         action: 'donnees.restauration',
         details: { geste: 'restauration' },
-      });
+      }).length;
       // Toutes les pages en un seul pas : personne n'écrit au milieu.
       await preparee.db.backup(base.db.name, { progress: () => 0x7fffffff });
     } finally {
       preparee.fermer();
     }
     rmSync(dossier, { recursive: true, force: true });
+    return { eteintes };
   } finally {
     // Aussi après un échec : la sauvegarde en attente a été arrêtée plus haut.
+    base.enRestauration = false;
     base.sauvegardeur.declencher();
-    enCours.delete(base);
   }
 }

@@ -16,15 +16,15 @@ import { listerTypes } from '@/serveur/reglages';
 import { EQUIPE } from '@/serveur/roles';
 import { listerUsages } from '@/serveur/usages';
 import {
-  allumerFiche, archiverFiche, changerLeNiveau, confirmerUnePremiereFois, eteindreFiche, partagerFiche,
+  allumerFiche, archiverFiche, changerLeNiveau, confirmerUnePremiereFois, desarchiverFiche, eteindreFiche, partagerFiche,
   programmerRappel, reprendreVersion, validerMots,
 } from '../actions';
 import { Apercu, CeQuEteindreNeRetirePas, Defilant } from '../Apercu';
 import s from '../fiches.module.css';
 import { Geste } from '../Geste';
-import { apercuPublic, contexte, estRetenue, raisons } from '../regles';
+import { apercuPublic, contexte, estRetenue, raisons, reviendraientSiDesarchivee } from '../regles';
 import {
-  NIVEAUX_ECRITS, PHRASE_REMPLACEMENT, PUBLICS_ECRITS, gesteEcrit, jourEcrit, momentEcrit,
+  NIVEAUX_ECRITS, PHRASE_REMPLACEMENT, PUBLICS_ECRITS, RAPPEL_SITE, gesteEcrit, jourEcrit, momentEcrit,
 } from '../textes';
 
 export const metadata: Metadata = { title: 'Fiche' };
@@ -35,11 +35,12 @@ const FAITS: Record<string, string> = {
   validee: 'Mots validés.',
   allumee: 'Fiche allumée.',
   confirmee: 'Première confirmation faite. Revenez un autre jour, dans les 7 jours, pour allumer.',
-  eteinte: 'Fiche éteinte.',
+  eteinte: `Fiche éteinte. ${RAPPEL_SITE}`,
   niveau: 'Niveau changé.',
   rappel: 'Rappel enregistré.',
   reprise: 'Ancien texte repris. Il attend votre validation.',
   archivee: 'Fiche archivée.',
+  desarchivee: 'Fiche désarchivée. Elle est éteinte.',
   partage: 'Partage mis à jour.',
 };
 
@@ -91,12 +92,15 @@ export default async function Page({
   const dependants = dependantsAllumes(f.numero, ctx.fiches).filter((n) => lireFiche(lecture, n));
   const aNettoyer = listerUsages(lecture, { fiche: f.numero, parPage: 100 }).elements.filter((u) => !u.retireLe);
   const journal = lireJournal(lecture, { cible: f.numero, page: Number(histoire) || 1, parPage: 10 });
+  const reviendraient = archivee && proprietaire ? reviendraientSiDesarchivee(f, ctx) : [];
   const base: [string, string][] = [['numero', f.numero], ['revision', String(lue.revision)]];
   const cle = (nom: string) => `${nom}-${lue.revision}`;
 
   const peutValider = proprietaire && !archivee && attente !== null;
   const peutAllumer = proprietaire && !f.allumee && f.niveau !== 'jamais' && bloque.length === 0;
-  const aConfirmer = proprietaire && !f.allumee && bloque.some((b) => b.code === 'premiere_confirmation');
+  const premiere = proprietaire && !f.allumee && bloque.some((b) => b.code === 'premiere_confirmation');
+  // Confirmer ne sert à rien tant que la fiche est retenue par autre chose : le délai de 7 jours courrait pour rien.
+  const aConfirmer = premiere && bloque.length === 1;
   const gestePrincipal = peutValider ? 'valider' : peutAllumer ? 'allumer' : aConfirmer ? 'confirmer' : 'modifier';
 
   const rubriques: [string, string | null][] = [
@@ -153,6 +157,29 @@ export default async function Page({
           {!f.allumee && !archivee && <EtiquetteStatut statut={statut(f)} />}
         </div>
         {archivee && <p>Archivée le {momentEcrit(f.archiveeLe!)}. Elle n’apparaît plus dans les listes.</p>}
+        {archivee && proprietaire && (
+          <Geste
+            key={cle('desarchiver')}
+            action={desarchiverFiche}
+            champs={base}
+            libelle="Désarchiver"
+            confirmation={{
+              titre: 'Désarchiver cette fiche ?',
+              confirmer: 'Oui, désarchiver',
+              contenu: (
+                <>
+                  <p>Elle revient dans les listes, éteinte. Elle ne se rallume pas.</p>
+                  {reviendraient.length > 0 && (
+                    <p>
+                      <strong>Attention :</strong> des fiches allumées, retenues à cause d’elle, sortiraient de nouveau dans
+                      l’export : {reviendraient.join(', ')}. Éteignez-les d’abord si vous ne le voulez pas.
+                    </p>
+                  )}
+                </>
+              ),
+            }}
+          />
+        )}
         {!archivee && f.allumee && !retenue && (
           <p>
             Ses mots validés sortent dans l’export{f.allumeeLe ? ` depuis le ${momentEcrit(f.allumeeLe)}` : ''}.
@@ -160,7 +187,7 @@ export default async function Page({
         )}
         {!archivee && f.allumee && retenue && (
           <>
-            <p>Elle ne sort pas dans l’export pour le moment.</p>
+            <p>Elle ne sort pas dans l’export pour le moment. {RAPPEL_SITE}</p>
             {bloque.length > 0 ? <Raisons liste={bloque} /> : <p>La raison n’est visible que par le propriétaire.</p>}
           </>
         )}
@@ -168,6 +195,7 @@ export default async function Page({
           <>
             <p>Ce qui bloque :</p>
             <Raisons liste={bloque} />
+            {premiere && !aConfirmer && <p>Réglez d’abord les autres raisons. La première confirmation viendra ensuite.</p>}
           </>
         )}
         {!archivee && !f.allumee && bloque.length === 0 && <p>Rien ne bloque. Rien ne sort tant que vous n’allumez pas.</p>}

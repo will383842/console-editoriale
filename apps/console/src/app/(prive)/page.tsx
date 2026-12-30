@@ -7,6 +7,7 @@ import { Etiquette } from '@/composants/Etiquette';
 import { base, exigerSession, sessionCourante } from '@/serveur/next';
 import { EQUIPE } from '@/serveur/roles';
 import { listerSauvegardes } from '@/serveur/sauvegarde';
+import { RAPPEL_SITE } from './fiches/textes';
 import { dateFr, momentFr, pluriel } from './usages/format';
 import { LienFiche } from './usages/Lignes';
 import { LIGNES_PAR_BLOC, lireAujourdhui, type LigneDatee, type LigneFiche } from './usages/lecture';
@@ -15,12 +16,13 @@ import s from './usages/suivi.module.css';
 export const metadata: Metadata = { title: 'Aujourd’hui' };
 
 function Bloc<T extends LigneFiche>({
-  id, titre, lignes, detail,
-}: { id: string; titre: string; lignes: T[]; detail?: (l: T) => ReactNode }) {
+  id, titre, lignes, detail, note,
+}: { id: string; titre: string; lignes: T[]; note?: string; detail?: (l: T) => ReactNode }) {
   if (lignes.length === 0) return null;
   return (
     <section className={s.bloc} id={id}>
       <h2>{titre}</h2>
+      {note && <p className={s.doux}>{note}</p>}
       <ul className={s.liste}>
         {lignes.slice(0, LIGNES_PAR_BLOC).map((l) => (
           <li key={l.numero}>
@@ -114,6 +116,7 @@ export default async function Page() {
         id="retenues"
         titre="Allumées, mais retenues"
         lignes={a.retenues}
+        note={`Elles ne sortent plus dans l’export. ${RAPPEL_SITE}`}
         detail={(l) => <span className={s.raison}>{l.raisons.join(' ')}</span>}
       />
       <Bloc id="a-valider" titre={attente} lignes={a.aValider} />

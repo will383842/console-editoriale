@@ -37,6 +37,13 @@ export class OrigineRefusee extends ErreurConsole {
     super('Demande refusée : elle ne vient pas de la console.');
   }
 }
+export const EN_RESTAURATION =
+  'Une restauration est en cours : votre geste n’a pas été enregistré. Attendez un instant, puis reconnectez-vous.';
+export class RestaurationEnCours extends ErreurConsole {
+  constructor() {
+    super(EN_RESTAURATION);
+  }
+}
 /** Une règle du noyau a dit non. La transaction est annulée. */
 export class Refus extends ErreurConsole {
   constructor(readonly blocages: Blocage[]) {

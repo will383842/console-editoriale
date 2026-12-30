@@ -13,6 +13,8 @@ export interface Base {
   dossier: string;
   statutDe: CalculStatut | null;
   sauvegardeur: Sauvegardeur;
+  /** Vrai pendant que les données sont remplacées : ce qui serait écrit alors serait perdu. */
+  enRestauration: boolean;
   fermer(): void;
 }
 
@@ -92,6 +94,7 @@ export async function ouvrirBase(options: OptionsBase = {}): Promise<Base> {
       dossier,
       statutDe: calcul,
       sauvegardeur,
+      enRestauration: false,
       fermer() {
         sauvegardeur.arreter();
         db.close();

@@ -3,7 +3,7 @@ import { ROLES, type Role } from '@console/noyau';
 import { z } from 'zod';
 import type { Base, Sql } from './base';
 import type { Ecriture } from './contexte';
-import { Interdit, Introuvable, OrigineRefusee, SaisieInvalide } from './erreurs';
+import { EN_RESTAURATION, Interdit, Introuvable, OrigineRefusee, RestaurationEnCours, SaisieInvalide } from './erreurs';
 import { oublierEssais, reserverEssai } from './essais';
 import { codeLisible, empreinte, normaliserCode } from './jetons';
 import { ecrireJournal } from './journal';
@@ -69,6 +69,7 @@ export async function creerProprietaire(
     return { ok: false, message: 'Ce code n’est pas le bon. Regardez le terminal du serveur.' };
   }
   const secret = await hacher(qui.motDePasse);
+  if (base.enRestauration) throw new RestaurationEnCours();
   const jeton = db
     .transaction(() => {
       if (nombreDeComptes(db) > 0) throw new Interdit('Le compte propriétaire existe déjà.');
@@ -118,6 +119,8 @@ export async function seConnecter(
   // Même temps de réponse que le compte existe ou non.
   empreinteFactice ??= hacher('un mot de passe qui ne sert jamais');
   const motBon = await verifierMotDePasse(saisie.motDePasse, avant?.mot_de_passe ?? (await empreinteFactice));
+  // Après le calcul lent : la restauration a pu commencer pendant ce temps.
+  if (base.enRestauration) return { ok: false, message: EN_RESTAURATION };
 
   const jeton = db
     .transaction(() => {
@@ -164,6 +167,7 @@ function accepterSecondFacteur(db: Sql, compte: LigneCompte, saisie: string, mai
   );
 }
 
+/** Passe aussi pendant une restauration : elle ferme toutes les sessions, celle-ci comprise. */
 export function seDeconnecter(base: Base, provenance: Provenance, jeton: string): void {
   if (!origineAutorisee(provenance)) throw new OrigineRefusee();
   const { db } = base;

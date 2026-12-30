@@ -1,4 +1,4 @@
-import { existsSync, mkdtempSync, readdirSync, readFileSync, rmSync } from 'node:fs';
+import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { lireExportComplet } from '@console/donnees';
@@ -12,7 +12,10 @@ import { lireMigrations, ouvrirBase } from '../src/serveur/base';
 import { semer } from '../src/serveur/semences';
 import { lireSession } from '../src/serveur/sessions';
 import { listerSauvegardes } from '../src/serveur/sauvegarde';
-import { monde, type Monde } from './outils';
+import { accepterInvitation } from '@/app/(prive)/reglages/serveur/invitations';
+import { seConnecter, seDeconnecter } from '../src/serveur/comptes';
+import { EN_RESTAURATION } from '../src/serveur/erreurs';
+import { monde, PROVENANCE, type Monde } from './outils';
 
 const PHRASE = 'une phrase inventée bien longue';
 const EXEMPLE = readFileSync(new URL('../../../docs/exemples/activation-v4.json', import.meta.url));
@@ -261,6 +264,68 @@ describe('copie chiffrée et restauration', () => {
     annulerRestauration(m.base, proprio(), vu.jeton);
     expect(sansJeton()).toEqual([]);
     await expect(restaurer(m.base, proprio(), { jeton: vu.jeton, mot: 'RESTAURER' })).rejects.toThrow('Recommencez');
+  });
+
+  it('éteint une fiche allumée des deux côtés si une date de fin de droits a été ajoutée depuis', async () => {
+    const numero = allumee().numero;
+    const copie = await copier();
+    m.faire('proprietaire', (e) => {
+      const lue = lireFiche(e, numero)!;
+      enregistrerFiche(e, { ...lue.fiche, droits: { ...lue.fiche.droits, finLe: '2099-12-31' } }, lue.revision);
+    });
+    const vu = await preparerRestauration(m.base, proprio(), { copie: copie.contenu, phrase: PHRASE });
+    expect(vu.aEteindre.map((f) => f.numero)).toEqual([numero]);
+    expect(await restaurer(m.base, proprio(), { jeton: vu.jeton, mot: 'RESTAURER' })).toEqual({ eteintes: 1 });
+    expect(fiches().some((f) => f.allumee)).toBe(false);
+  });
+
+  it('refuse avec un message tout geste fait pendant le remplacement : rien n’est perdu en silence', async () => {
+    const copie = await copier();
+    const vu = await preparerRestauration(m.base, proprio(), { copie: copie.contenu, phrase: PHRASE });
+    let fini = false;
+    const travail = restaurer(m.base, proprio(), { jeton: vu.jeton, mot: 'RESTAURER' }).finally(() => (fini = true));
+    const messages = new Set<string>();
+    const acceptes: string[] = [];
+    let essais = 0;
+    while (!fini) {
+      essais += 1;
+      try {
+        acceptes.push(m.faire('proprietaire', (e) => creerFiche(e, { type: 'video', titre: 'Pendant' })).fiche.numero);
+      } catch (erreur) {
+        messages.add((erreur as Error).message);
+      }
+      await new Promise((r) => setImmediate(r));
+    }
+    await travail;
+    expect(essais).toBeGreaterThan(1);
+    expect(acceptes).toEqual([]);
+    expect([...messages].filter((t) => !t.includes('session est terminée'))).toEqual([EN_RESTAURATION]);
+    // Ensuite la console sert de nouveau : la session est fermée, pas la console.
+    expect(m.base.enRestauration).toBe(false);
+  });
+
+  it('pendant le remplacement : ni connexion ni invitation perdue, et la déconnexion passe', async () => {
+    m.base.enRestauration = true;
+    const entree = await seConnecter(m.base, PROVENANCE, { identifiant: 'camille', motDePasse: 'peu importe ici' });
+    expect(entree).toEqual({ ok: false, message: EN_RESTAURATION });
+    const { empreinte } = await import('../src/serveur/jetons');
+    m.base.db
+      .prepare("INSERT INTO invitations (id, empreinte, identifiant, nom, role, creee_le, expire_le) VALUES ('i', ?, 'neuve', 'Neuve Exemple', 'lecteur', '2027-01-01T00:00:00.000Z', '2999-01-01T00:00:00.000Z')")
+      .run(empreinte('jeton-essai'));
+    const secret = 'une phrase inventée bien longue';
+    expect(await accepterInvitation(m.base, PROVENANCE, { jeton: 'jeton-essai', nouveau: secret, confirmation: secret })).toEqual({
+      ok: false, message: EN_RESTAURATION,
+    });
+    seDeconnecter(m.base, PROVENANCE, proprio().jeton!);
+    expect(lireSession(m.base.db, proprio().jeton)).toBeNull();
+  });
+
+  it('après un échec, la console accepte de nouveau les gestes', async () => {
+    const vu = await preparerRestauration(m.base, proprio(), { copie: (await copier()).contenu, phrase: PHRASE });
+    rmSync(path.join(m.base.dossier, 'restauration', vu.jeton, 'console.sqlite'));
+    mkdirSync(path.join(m.base.dossier, 'restauration', vu.jeton, 'console.sqlite'));
+    await expect(restaurer(m.base, proprio(), { jeton: vu.jeton, mot: 'RESTAURER' })).rejects.toThrow();
+    expect(m.faire('proprietaire', (e) => creerFiche(e, { type: 'video', titre: 'Après' })).fiche.titre).toBe('Après');
   });
 
   it('reprend une sauvegarde d’avant la dernière mise à jour de la console', async () => {

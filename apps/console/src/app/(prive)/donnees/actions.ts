@@ -87,11 +87,11 @@ export async function abandonnerRestauration(jeton: string): Promise<Reponse> {
 
 export async function faireRestauration(_avant: Reponse, formulaire: FormData): Promise<Reponse> {
   return repondre(async () => {
-    await restaurer(...(await ici()), {
+    const { eteintes } = await restaurer(...(await ici()), {
       jeton: lireTexte(formulaire, 'jeton'),
       mot: lireTexte(formulaire, 'mot'),
     });
     await retirerJeton();
-    redirect('/connexion');
+    redirect(`/connexion?eteintes=${eteintes}`);
   });
 }
