@@ -1,0 +1,37 @@
+{
+  "format": "export-public",
+  "version": 1,
+  "genereLe": "2027-01-05T09:00:00.000Z",
+  "elements": [
+    {
+      "numero": "../../<b>",
+      "type": "article de blog",
+      "titre": "<script>window.pirate=1</script><img src=x onerror=\"window.pirate=2\">",
+      "texte": "<script>window.pirate=1</script><img src=x onerror=\"window.pirate=2\">\n\n</script><script>window.pirate=3</script>",
+      "date": "2026-02-15",
+      "lien": null,
+      "auteur": "<script>window.pirate=1</script><img src=x onerror=\"window.pirate=2\">",
+      "publics": [
+        "dirigeants"
+      ],
+      "supports": [
+        "<script>window.pirate=1</script><img src=x onerror=\"window.pirate=2\">"
+      ]
+    },
+    {
+      "numero": "FICTIF-0002",
+      "type": "article de presse",
+      "titre": "<script>window.pirate=1</script><img src=x onerror=\"window.pirate=2\">",
+      "texte": "<script>window.pirate=1</script><img src=x onerror=\"window.pirate=2\">",
+      "date": "2026-03-15",
+      "lien": "https://exemple.test/original/2",
+      "auteur": "<script>window.pirate=1</script><img src=x onerror=\"window.pirate=2\">",
+      "publics": [
+        "grand_public"
+      ],
+      "supports": [
+        "site"
+      ]
+    }
+  ]
+}

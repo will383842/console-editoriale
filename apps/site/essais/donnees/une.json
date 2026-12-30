@@ -1,0 +1,20 @@
+{
+  "format": "export-public",
+  "version": 1,
+  "genereLe": "2027-01-05T09:00:00.000Z",
+  "elements": [
+    {
+      "numero": "A-01",
+      "type": "conviction",
+      "titre": null,
+      "texte": "Camille Exemple dirige un atelier fictif.",
+      "date": null,
+      "lien": null,
+      "auteur": null,
+      "publics": [],
+      "supports": [
+        "site"
+      ]
+    }
+  ]
+}
