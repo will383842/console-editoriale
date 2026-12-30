@@ -34,7 +34,7 @@ export function Lecture({
         </h2>
         <p>{detail}</p>
       </header>
-      {fiche.titrePublic ? <p className={s.titrePublic}>{fiche.titrePublic}</p> : <p className={s.sansTitre}>Sans titre public</p>}
+      {fiche.titrePublic ? <p className={s.titrePublic} data-long={fiche.titrePublic.length > 120 || undefined}>{fiche.titrePublic}</p> : <p className={s.sansTitre}>Sans titre public</p>}
       <p className={s.mots}>{texte}</p>
       {(signature || fiche.lien) && (
         <footer>

@@ -452,6 +452,10 @@ li:hover > .corps > .titre {
     padding: 0 0.65rem;
     font-size: var(--t-petit);
   }
+  /* La place manque : le mot et le nombre suffisent. */
+  .pastilles > nav a > svg {
+    display: none;
+  }
   .lignes > li {
     display: grid;
     grid-template-columns: auto minmax(0, 1fr);
