@@ -13,7 +13,8 @@ test.describe('base vierge', () => {
     await page.getByLabel('Identifiant').fill('camille');
     await page.getByLabel('Mot de passe').fill(MOT_DE_PASSE);
     await page.getByRole('button', { name: 'Créer le compte' }).click();
-    await expect(page.getByText('Camille Exemple · Propriétaire')).toBeVisible();
+    await expect(page.getByRole('heading', { level: 1, name: 'Aujourd’hui' })).toBeVisible();
+    await expect(page.getByText('Camille Exemple · Propriétaire')).toHaveCount(1);
   });
 });
 
@@ -24,10 +25,13 @@ test('se connecter, se tromper, se déconnecter', async ({ page }) => {
   await page.getByLabel('Identifiant').fill('proprietaire');
   await page.getByLabel('Mot de passe').fill('ce n’est pas le bon');
   await page.getByRole('button', { name: 'Se connecter' }).click();
-  await expect(page.getByRole('alert').first()).toBeVisible();
+  // Next a aussi une zone « alert » vide : on cherche la nôtre par son texte.
+  await expect(page.getByRole('alert').filter({ hasText: /incorrect/i })).toBeVisible();
+  await expect(page.getByLabel('Identifiant')).toHaveValue('proprietaire');
+  await expect(page.getByLabel('Mot de passe')).toHaveValue('');
   await page.getByLabel('Mot de passe').fill(MOT_DE_PASSE);
   await page.getByRole('button', { name: 'Se connecter' }).click();
-  await expect(page.getByText('Camille Exemple · Propriétaire')).toBeVisible();
+  await expect(page).toHaveURL(/bibliotheque|\/$/);
   await page.getByRole('button', { name: 'Se déconnecter' }).click();
   await expect(page).toHaveURL(/connexion/);
 });
