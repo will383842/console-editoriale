@@ -31,6 +31,8 @@ Sans session : 100 Ko. Assistant et lecteur : 2 Mo. Propriétaire : 61 Mo, comme
 Noyau (`vuesPour`), `instrumentation.ts`, `app/error.tsx`, `composants/*.module.css`, `serveur/fiches.ts` (recherche).
 `types.ts` ne change pas. Aucune migration.
 
+Réunion d’essai avec `lot/recettes-a` (17cf190), non poussée : aucun conflit, vérifications et essais par l’écran verts (198, 2 ignorés, plus le site).
+
 ## Restent à décider
 
 - Restauration : une fiche qui sort déjà reste allumée avec les droits et dépendances **de la copie**. Une date de fin de droits ajoutée depuis serait perdue. Faut-il l'éteindre aussi ?
