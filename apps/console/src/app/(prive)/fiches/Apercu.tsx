@@ -1,4 +1,5 @@
 import type { ElementPublic } from '@console/noyau';
+import type { ReactNode } from 'react';
 import s from './fiches.module.css';
 import { PUBLICS_ECRITS, jourEcrit } from './textes';
 
@@ -17,15 +18,29 @@ export function Apercu({ element, type }: { element: ElementPublic; type: string
   return (
     <div className={s.apercu}>
       <dl className={s.details}>
-        {lignes.map(([nom, valeur]) => (
-          <div key={nom} className={s.contents}>
-            <dt>{nom}</dt>
-            <dd>{valeur || 'Rien'}</dd>
-          </div>
-        ))}
+        {lignes
+          .filter(([, valeur]) => valeur)
+          .map(([nom, valeur]) => (
+            <div key={nom} className={s.contents}>
+              <dt>{nom}</dt>
+              <dd>{valeur}</dd>
+            </div>
+          ))}
         <dt>Texte</dt>
         <dd>{element.texte}</dd>
       </dl>
+      {lignes.some(([, valeur]) => !valeur) && (
+        <p className={s.doux}>Ne sortent pas, car vides : {lignes.filter(([, v]) => !v).map(([n]) => n.toLowerCase()).join(', ')}.</p>
+      )}
+    </div>
+  );
+}
+
+/** Le contenu d'une boîte « oui », qui défile au clavier. */
+export function Defilant({ children }: { children: ReactNode }) {
+  return (
+    <div className={s.defile} tabIndex={0} role="region" aria-label="À relire avant de confirmer">
+      {children}
     </div>
   );
 }

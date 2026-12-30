@@ -147,6 +147,10 @@ export default async function Page({ searchParams }: { searchParams: Promise<Par
               <ul className={s.fiches}>
                 {page.elements.map(({ fiche }) => (
                   <li key={fiche.numero}>
+                    {proprietaire && (fiche.allumee || fiche.archiveeLe || fiche.niveau === 'jamais') && (
+                      // Garde les titres alignés quand il n'y a pas de case.
+                      <span className={s.choix} />
+                    )}
                     {proprietaire && !fiche.allumee && !fiche.archiveeLe && fiche.niveau !== 'jamais' && (
                       <label className={s.choix}>
                         <input

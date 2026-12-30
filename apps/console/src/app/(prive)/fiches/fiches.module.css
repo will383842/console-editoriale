@@ -9,6 +9,9 @@
   border-radius: var(--rayon);
   background: var(--surface);
 }
+.carte :where(h2, h3, p) {
+  margin: 0;
+}
 .carte > * + * {
   margin-top: 0.9rem;
 }
@@ -21,7 +24,6 @@
   margin: 0;
   font-size: 1rem;
 }
-.carte p,
 .doux {
   margin: 0;
 }
@@ -127,6 +129,11 @@
   align-items: flex-end;
   gap: 0.75rem;
 }
+/* La boîte reste entière à l'écran : seul son contenu défile, depuis le début. */
+.defile {
+  max-height: 55dvh;
+  overflow-y: auto;
+}
 .apercu {
   padding: 0.75rem;
   border: 1px solid var(--bord);
@@ -145,4 +152,10 @@
 }
 .contents {
   display: contents;
+}
+.liste > li:first-child {
+  border-top: 0;
+}
+.carte > .groupe {
+  margin-top: 0.9rem;
 }

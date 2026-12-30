@@ -148,3 +148,16 @@ test('l’assistant et le lecteur n’atteignent pas ce qu’ils ne doivent pas'
     expect((await page.goto(chemin))!.status(), chemin).toBe(404);
   }
 });
+
+test('éteindre montre quoi nettoyer ; « jamais » n’a aucun bouton Allumer', async ({ page, entrerComme }) => {
+  await entrerComme('proprietaire');
+  // La première fiche fictive est allumée et a déjà servi sur un support.
+  await page.goto('/fiches/VID-0001');
+  await page.getByRole('button', { name: 'Éteindre' }).click();
+  await expect(page.getByRole('heading', { name: 'À nettoyer' })).toBeVisible();
+  await expect(page.getByRole('link', { name: 'https://exemple.test/page' })).toBeVisible();
+  await regarder(page, 'fiches-a-nettoyer');
+  await page.goto('/fiches/CONF-0001');
+  await expect(page.getByText('Cette fiche est au niveau « jamais ».')).toBeVisible();
+  await expect(page.getByRole('button', { name: /Allumer|Confirmer/ })).toHaveCount(0);
+});

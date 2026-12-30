@@ -9,7 +9,7 @@ import { exigerSession } from '@/serveur/next';
 import { listerTypes } from '@/serveur/reglages';
 import { PROPRIETAIRE } from '@/serveur/roles';
 import { lancerGroupe } from '../../fiches/actions';
-import { Apercu, CeQuEteindreNeRetirePas } from '../../fiches/Apercu';
+import { Apercu, CeQuEteindreNeRetirePas, Defilant } from '../../fiches/Apercu';
 import s from '../../fiches/fiches.module.css';
 import { Geste } from '../../fiches/Geste';
 import { apercuPublic, contexte } from '../../fiches/regles';
@@ -110,14 +110,14 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ n
                   titre: 'Allumer toutes ces fiches ?',
                   confirmer: 'Oui, tout allumer',
                   contenu: (
-                    <>
+                    <Defilant>
                       <p>Voici exactement ce qui sortira :</p>
                       {lues.map(({ fiche }) => {
                         const element = apercuPublic(fiche, maintenant);
                         return element && <Apercu key={fiche.numero} element={element} type={types.get(fiche.type) ?? fiche.type} />;
                       })}
                       <CeQuEteindreNeRetirePas />
-                    </>
+                    </Defilant>
                   ),
                 }}
               />

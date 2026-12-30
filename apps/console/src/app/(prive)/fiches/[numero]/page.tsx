@@ -19,7 +19,7 @@ import {
   allumerFiche, archiverFiche, changerLeNiveau, confirmerUnePremiereFois, eteindreFiche, partagerFiche,
   programmerRappel, reprendreVersion, validerMots,
 } from '../actions';
-import { Apercu, CeQuEteindreNeRetirePas } from '../Apercu';
+import { Apercu, CeQuEteindreNeRetirePas, Defilant } from '../Apercu';
 import s from '../fiches.module.css';
 import { Geste } from '../Geste';
 import { apercuPublic, contexte, estRetenue, raisons } from '../regles';
@@ -149,7 +149,7 @@ export default async function Page({
                   ? 'Pas allumée'
                   : 'Prête à allumer'}
           </h2>
-          <EtiquetteStatut statut={statut(f)} />
+          {!f.allumee && !archivee && <EtiquetteStatut statut={statut(f)} />}
         </div>
         {archivee && <p>Archivée le {momentEcrit(f.archiveeLe!)}. Elle n’apparaît plus dans les listes.</p>}
         {!archivee && f.allumee && !retenue && (
@@ -190,11 +190,11 @@ export default async function Page({
                   titre: f.niveau === 'plus_tard' ? 'Seconde confirmation : allumer ?' : 'Allumer cette fiche ?',
                   confirmer: 'Oui, allumer',
                   contenu: (
-                    <>
+                    <Defilant>
                       <p>Voici exactement ce qui sortira :</p>
                       <Apercu element={apercu} type={type} />
                       <CeQuEteindreNeRetirePas />
-                    </>
+                    </Defilant>
                   ),
                 }}
               />
@@ -413,6 +413,7 @@ export default async function Page({
       <details className={s.repli} open={histoire !== undefined || undefined}>
         <summary>Historique</summary>
         <div className={s.dedans}>
+          {journal.total === 0 && <p>Rien à montrer pour le moment.</p>}
           <ul className={s.liste}>
             {journal.elements.map((l) => (
               <li key={l.id}>
