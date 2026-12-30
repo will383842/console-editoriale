@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { allumer, blocagesAllumage, confirmerPlusTard } from '../src/index';
+import { allumer, blocagesAllumage, confirmerPlusTard, exportables, statut } from '../src/index';
 import type { Fiche } from '../src/index';
 import { MAINTENANT, allumee, codes, contexte, enAttente, fiche, geler, reussi } from './aides';
 
@@ -123,7 +123,9 @@ describe('allumer', () => {
   });
 
   it('un rappel échu n’allume rien', () => {
-    expect(fiche({ rappelLe: '2027-01-01' }).allumee).toBe(false);
+    const f = fiche({ rappelLe: '2027-01-01' });
+    expect(exportables([f], MAINTENANT)).toEqual([]);
+    expect(statut(f)).toBe('pret');
   });
 });
 
