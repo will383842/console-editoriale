@@ -1,0 +1,32 @@
+import path from 'node:path';
+import type { NextConfig } from 'next';
+
+const config: NextConfig = {
+  output: 'standalone',
+  outputFileTracingRoot: path.join(import.meta.dirname, '../../'),
+  // Les migrations sont lues sur le disque ; les données ne doivent jamais partir avec la construction.
+  outputFileTracingIncludes: { '/*': ['./migrations/*.sql'] },
+  outputFileTracingExcludes: { '/*': ['./donnees/**/*', './tests/**/*'] },
+  transpilePackages: ['@console/noyau'],
+  poweredByHeader: false,
+  // Next ne doit ni créer ni modifier de consignes pour agents (AGENTS.md).
+  agentRules: false,
+  experimental: { agentUpgrade: false },
+  async headers() {
+    return [
+      {
+        source: '/:chemin*',
+        headers: [
+          { key: 'X-Content-Type-Options', value: 'nosniff' },
+          { key: 'Referrer-Policy', value: 'no-referrer' },
+          { key: 'X-Robots-Tag', value: 'noindex, nofollow' },
+          { key: 'X-Frame-Options', value: 'DENY' },
+          { key: 'Cross-Origin-Opener-Policy', value: 'same-origin' },
+          { key: 'Permissions-Policy', value: 'camera=(), microphone=(), geolocation=()' },
+        ],
+      },
+    ];
+  },
+};
+
+export default config;

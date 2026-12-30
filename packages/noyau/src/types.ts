@@ -77,7 +77,8 @@ export interface Usage {
 export type CodeBlocage =
   | 'role_insuffisant' | 'niveau_jamais' | 'mots_non_valides' | 'dependance_eteinte'
   | 'reponse_manquante' | 'droits_manquants' | 'droits_expires' | 'accord_manquant'
-  | 'premiere_confirmation' | 'seconde_confirmation_trop_tot' | 'cadence' | 'archivee' | 'deja_allumee';
+  | 'premiere_confirmation' | 'seconde_confirmation_trop_tot' | 'cadence' | 'archivee' | 'deja_allumee'
+  | 'niveau_non_voisin';
 export interface Blocage {
   code: CodeBlocage;
   /** Phrase simple, prête à afficher. */
