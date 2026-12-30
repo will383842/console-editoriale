@@ -5,6 +5,7 @@ import {
 } from '@console/noyau';
 import type { Lecture } from '@/serveur/contexte';
 import { chargerToutesLesFiches, conditionVisibilite, dernierAllumage } from '@/serveur/fiches';
+import { listerSupports } from '@/serveur/reglages';
 
 /** Les droits sont annoncés à partir de ce nombre de jours avant leur fin. */
 export const JOURS_AVANT_FIN_DES_DROITS = 60;
@@ -152,15 +153,13 @@ export function fichesAvecTexte(lecture: Lecture): LigneFiche[] {
   return charger(lecture).vues.filter((f) => f.versions.length > 0).map(ligne);
 }
 
-/** Les supports connus : ceux des réglages et ceux déjà notés sur des fiches visibles. */
-export function supportsConnus({ db, session }: Lecture): string[] {
-  return (
-    db
-      .prepare(
-        `SELECT nom FROM supports
-         UNION SELECT u.support FROM usages u JOIN fiches f ON f.id = u.fiche_id WHERE ${conditionVisibilite(session.compte.role)}
-         ORDER BY 1 COLLATE NOCASE`,
-      )
-      .all() as { nom: string }[]
-  ).map((s) => s.nom);
+/** Les supports connus : ceux que ce rôle peut voir sur des fiches, et ceux déjà notés sur les sorties. */
+export function supportsConnus(lecture: Lecture): string[] {
+  const { db, session } = lecture;
+  const sortis = db
+    .prepare(`SELECT u.support AS nom FROM usages u JOIN fiches f ON f.id = u.fiche_id WHERE ${conditionVisibilite(session.compte.role)}`)
+    .all() as { nom: string }[];
+  // Un même support écrit avec d'autres majuscules n'est proposé qu'une fois.
+  const uniques = new Map([...sortis.map((s) => s.nom), ...listerSupports(lecture)].map((n) => [n.toLowerCase(), n]));
+  return [...uniques.values()].sort((a, b) => a.localeCompare(b, 'fr'));
 }
