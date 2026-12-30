@@ -38,3 +38,13 @@ describe('rien ne se perd en silence', () => {
     expect(avertis(1000)).not.toMatch(/Champs ignorés/);
   });
 });
+
+it('une validation gardée s’applique à la version déjà présente, sans la doubler', () => {
+  const validee = version({ valideeLe: MAINTENANT, valideePar: 'camille' });
+  const fichier = ecrireExportComplet(donnees({ fiches: [fiche({ versions: [validee] })] }));
+  const existant = base({ fiches: [fiche({ versions: [version()] })] });
+  const versions = (garderValidations: boolean) =>
+    preparerImport(fichier, existant, { ...OPTIONS, garderValidations, remplacer: ['A-01'] }).fiches[0]?.fiche.versions;
+  expect(versions(true)).toEqual([validee]);
+  expect(versions(false)).toBeUndefined();
+});
