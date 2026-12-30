@@ -2,7 +2,7 @@
  * Le formulaire d'une fiche, en texte. On ne reporte sur la fiche que les rubriques
  * que la personne a vraiment changées : le reste, même changé par un autre, est gardé.
  */
-import { PUBLICS, modifierTexte, type Fiche, type Instant, type Public } from '@console/noyau';
+import { PUBLICS, modifierTexte, unirNoms, type Fiche, type Instant, type Public } from '@console/noyau';
 
 export const RUBRIQUES = {
   type: 'Type',
@@ -124,7 +124,7 @@ export function appliquer(fiche: Fiche, saisie: Saisie, avant: Saisie, par: stri
       case 'publics': f.publics = liste(v, NOMS) as Public[]; break;
       case 'etiquettes':
       case 'supports':
-        f[c] = liste(v, NOMS); break;
+        f[c] = unirNoms(liste(v, NOMS)); break;
       case 'dependances':
       case 'reponsesRequises':
         f[c] = liste(v, NUMEROS); break;
