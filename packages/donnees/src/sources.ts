@@ -149,10 +149,10 @@ function depuisActivation(racine: Record<string, unknown>, ctx: Contexte): Lectu
         niveau: e.niveau,
         // Titre de travail : il ne sort jamais. Le titre public reste vide.
         titre: e.titre,
-        dependances: e.depend_de ?? [],
-        reponsesRequises: e.reponses_requises ?? [],
-        supports: e.supports ?? [],
-        signal: e.signal || null,
+        dependances: e.depend_de ?? undefined,
+        reponsesRequises: e.reponses_requises ?? undefined,
+        supports: e.supports ?? undefined,
+        signal: e.signal || undefined,
       },
       // La fiche n'a pas de rubrique « moment » : il est noté dans le résumé.
       defauts: { type: ctx.typeParDefaut, resume: e.moment ? `Moment : ${e.moment}` : '' },

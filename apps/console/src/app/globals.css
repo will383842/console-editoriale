@@ -1,0 +1,64 @@
+:root {
+  --accent: #475569;
+  --fond: #f5f6f7;
+  --surface: #fff;
+  --texte: #1b2027;
+  --texte-doux: #4b5563;
+  --bord: #d9dde2;
+  --bord-fort: #727b87;
+  --danger: #a4161a;
+  --succes: #1b6b3a;
+  --attention: #8a4b00;
+  --rayon: 0.5rem;
+  color-scheme: light;
+}
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+body {
+  margin: 0;
+  background: var(--fond);
+  color: var(--texte);
+  font-family: var(--police), system-ui, sans-serif;
+  line-height: 1.5;
+  overflow-wrap: break-word;
+}
+h1 {
+  margin: 0;
+  font-size: 1.6rem;
+  line-height: 1.25;
+}
+a {
+  color: var(--accent);
+}
+:focus-visible {
+  outline: 3px solid #1d4ed8;
+  outline-offset: 2px;
+}
+.evitement {
+  position: absolute;
+  left: -999rem;
+}
+.evitement:focus {
+  left: 0.5rem;
+  top: 0.5rem;
+  z-index: 20;
+  padding: 0.75rem 1rem;
+  background: var(--surface);
+}
+.seul {
+  max-width: 26rem;
+  margin: 0 auto;
+  padding: 3rem 1rem;
+}
+.pile > * + * {
+  margin-top: 1rem;
+}
+.rangee {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem;
+}

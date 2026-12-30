@@ -1,0 +1,191 @@
+.bouton {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  min-height: 2.75rem;
+  padding: 0.5rem 1.1rem;
+  border: 1px solid var(--accent);
+  border-radius: var(--rayon);
+  background: var(--accent);
+  color: #fff;
+  font: inherit;
+  font-weight: 700;
+  text-decoration: none;
+  cursor: pointer;
+}
+.secondaire {
+  background: var(--surface);
+  color: var(--accent);
+}
+.discret {
+  border-color: transparent;
+  background: transparent;
+  color: var(--accent);
+}
+.danger {
+  border-color: var(--danger);
+  background: var(--danger);
+}
+.bouton:hover {
+  filter: brightness(0.95);
+}
+.bouton:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+
+.champ {
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+}
+.champ label {
+  font-weight: 700;
+}
+.aide {
+  margin: 0;
+  color: var(--texte-doux);
+  font-size: 0.9rem;
+}
+.erreur {
+  margin: 0;
+  color: var(--danger);
+  font-size: 0.9rem;
+  font-weight: 700;
+}
+.saisie {
+  width: 100%;
+  min-height: 2.75rem;
+  padding: 0.5rem 0.75rem;
+  border: 1px solid var(--bord-fort);
+  border-radius: var(--rayon);
+  background: var(--surface);
+  color: inherit;
+  font: inherit;
+}
+.saisie[aria-invalid='true'] {
+  border-color: var(--danger);
+  border-width: 2px;
+}
+.case {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  min-height: 2.75rem;
+}
+.case input {
+  width: 1.25rem;
+  height: 1.25rem;
+  accent-color: var(--accent);
+}
+
+.etiquette {
+  display: inline-block;
+  padding: 0.15rem 0.6rem;
+  border: 1px solid currentcolor;
+  border-radius: 99px;
+  font-size: 0.85rem;
+  font-weight: 700;
+  white-space: nowrap;
+}
+.neutre {
+  color: var(--texte-doux);
+}
+.info {
+  color: var(--accent);
+}
+.succes {
+  color: var(--succes);
+}
+.attention {
+  color: var(--attention);
+}
+.probleme {
+  color: var(--danger);
+}
+
+.message {
+  padding: 0.75rem 1rem;
+  border: 1px solid currentcolor;
+  border-left-width: 6px;
+  border-radius: var(--rayon);
+  background: var(--surface);
+}
+.message > * {
+  color: var(--texte);
+}
+.message p {
+  margin: 0;
+}
+
+dialog.dialogue {
+  margin: auto;
+  width: min(30rem, calc(100vw - 2rem));
+  padding: 1.5rem;
+  border: 1px solid var(--bord);
+  border-radius: var(--rayon);
+  background: var(--surface);
+  color: inherit;
+}
+.dialogue::backdrop {
+  background: rgb(15 20 25 / 55%);
+}
+.dialogue h2 {
+  margin-top: 0;
+}
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 0.75rem;
+  margin-top: 1.25rem;
+}
+
+.defilement {
+  overflow-x: auto;
+  border: 1px solid var(--bord);
+  border-radius: var(--rayon);
+  background: var(--surface);
+}
+.tableau {
+  width: 100%;
+  border-collapse: collapse;
+}
+.tableau caption {
+  padding: 0.75rem 1rem;
+  font-weight: 700;
+  text-align: left;
+}
+.tableau th,
+.tableau td {
+  padding: 0.65rem 1rem;
+  border-top: 1px solid var(--bord);
+  text-align: left;
+  vertical-align: top;
+}
+
+.pagination {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+
+.vide {
+  padding: 2rem 1.25rem;
+  border: 1px dashed var(--bord-fort);
+  border-radius: var(--rayon);
+  background: var(--surface);
+  text-align: center;
+}
+.vide h2 {
+  margin: 0 0 0.5rem;
+  font-size: 1.1rem;
+}
+.vide p {
+  max-width: 34rem;
+  margin: 0 auto 1rem;
+  color: var(--texte-doux);
+}

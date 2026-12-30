@@ -240,6 +240,17 @@ describe('activation v4', () => {
     expect(r.apercu.erreurs.length).toBeGreaterThan(0);
   });
 
+  it('un champ absent du fichier n’efface rien sur la fiche remplacée', () => {
+    const existante = fiche({ dependances: ['B-01'], reponsesRequises: ['B-01'], supports: ['site'], signal: 'Un signal' });
+    const r = preparerImport(v4({ id: 'A-01', titre: 'Nouveau' }), base([existante, fiche({ numero: 'B-01' })]), {
+      ...OPTIONS,
+      remplacer: ['A-01'],
+    });
+    expect(r.fiches[0]!.fiche).toMatchObject({
+      titre: 'Nouveau', dependances: ['B-01'], reponsesRequises: ['B-01'], supports: ['site'], signal: 'Un signal',
+    });
+  });
+
   it('au remplacement, ne touche qu’aux champs du fichier', () => {
     const existante = fiche({ resume: 'À garder', risque: 'À garder', etiquettes: ['presse'] });
     const r = preparerImport(v4({ id: 'A-01', titre: 'Nouveau', moment: 'Plus tard' }), base([existante]), {

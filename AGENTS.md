@@ -10,4 +10,5 @@
 8. Test d'abord : chaque règle a un test qui échoue si on casse la règle. Ne jamais affaiblir un test pour le faire passer.
 9. Avant de pousser : `pnpm verifier` (types, lint, tests unitaires).
 10. Une branche par lot. Ne touchez pas aux dossiers d'un autre lot. Pas de fusion vers `main` par une routine.
-11. Accessibilité : clavier, focus visible, libellés, contraste 4,5:1 au moins, cibles de 44 px au téléphone.
+11. Captures : chaque application enregistre ses écrans clés dans `apps/<nom>/captures` pendant `pnpm e2e` (données fictives). La CI les garde 7 jours. Regardez-les.
+12. Accessibilité : clavier, focus visible, libellés, contraste 4,5:1 au moins, cibles de 44 px au téléphone.
