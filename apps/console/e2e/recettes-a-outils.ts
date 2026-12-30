@@ -7,9 +7,15 @@ import type { Role } from '@console/noyau';
 import type { Page } from '@playwright/test';
 import Database from 'better-sqlite3';
 import { APPLICATION } from './chemins';
-import { MOT_DE_PASSE, expect, test as commun } from './commun';
+import { MOT_DE_PASSE, expect, regarder as controler, test as commun } from './commun';
 
-export { MOT_DE_PASSE, expect, regarder } from './commun';
+export { MOT_DE_PASSE, expect } from './commun';
+
+/** Après une action, le titre de l'onglet est vide un instant : on l'attend avant de regarder. */
+export async function regarder(page: Page, nom: string) {
+  await expect(page).toHaveTitle(/Console/);
+  await controler(page, nom);
+}
 
 const JOUR = 86_400_000;
 
