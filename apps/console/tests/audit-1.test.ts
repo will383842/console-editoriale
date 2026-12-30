@@ -39,3 +39,9 @@ describe('recherche', () => {
     expect([total('nouveau'), total('ancien')]).toEqual([1, 0]);
   });
 });
+
+it('une page démesurée rend une liste vide, pas une erreur de base', () => {
+  const l = m.lecture('proprietaire');
+  expect(listerUsages(l, { page: 1e300 }).elements).toEqual([]);
+  expect(lireJournal(l, { page: 1e300 }).elements).toEqual([]);
+});

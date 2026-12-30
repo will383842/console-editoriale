@@ -42,7 +42,7 @@ export function lireJournal(
   options: { cible?: string; page?: number; parPage?: number } = {},
 ): Page<LigneJournal> {
   const { role } = session.compte;
-  const page = Math.max(1, Math.trunc(options.page ?? 1) || 1);
+  const page = Math.min(1_000_000, Math.max(1, Math.trunc(options.page ?? 1) || 1));
   const parPage = Math.min(100, Math.max(1, Math.trunc(options.parPage ?? 50) || 50));
   let ou = '1';
   const params: unknown[] = [];

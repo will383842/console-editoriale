@@ -44,7 +44,7 @@ export function listerUsages(
   { db, session }: Lecture,
   options: { fiche?: string; support?: string; page?: number; parPage?: number } = {},
 ): Page<Usage> {
-  const page = Math.max(1, Math.trunc(options.page ?? 1) || 1);
+  const page = Math.min(1_000_000, Math.max(1, Math.trunc(options.page ?? 1) || 1));
   const parPage = Math.min(100, Math.max(1, Math.trunc(options.parPage ?? 25) || 25));
   const conditions = [conditionVisibilite(session.compte.role)];
   const params: string[] = [];
