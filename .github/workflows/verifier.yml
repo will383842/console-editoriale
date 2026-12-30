@@ -26,7 +26,7 @@ jobs:
       - run: pnpm install --frozen-lockfile
       - run: pnpm verifier
       - run: pnpm build
-      - run: pnpm --filter "./apps/*" exec playwright install --with-deps chromium
+      - run: pnpm --filter site exec playwright install --with-deps chromium
         if: hashFiles('apps/*/playwright.config.ts') != ''
       - run: pnpm e2e
       - uses: actions/upload-artifact@v4
