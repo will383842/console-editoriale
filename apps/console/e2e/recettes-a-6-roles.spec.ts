@@ -93,8 +93,10 @@ test('chaque écran et chaque adresse devinée', async ({ page, context, serveur
 
   await context.clearCookies();
   for (const chemin of [...PRIVEES, ...fiches(c)]) {
-    await page.goto(chemin);
-    expect.soft(page.url(), chemin).toMatch(/\/connexion$/);
+    const reponse = await page.goto(chemin);
+    // La vitrine des composants n'existe pas en production, pour personne.
+    if (chemin === '/composants') expect.soft(reponse!.status(), chemin).toBe(404);
+    else expect.soft(page.url(), chemin).toMatch(/\/connexion$/);
   }
   await page.goto('/invitation/jeton-devine');
   await expect(page.getByRole('heading', { name: 'Ce lien ne sert plus' })).toBeVisible();
