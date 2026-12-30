@@ -216,7 +216,8 @@ export interface Page<T> {
 
 /** Transforme une saisie libre en requête FTS5 sans opérateur. */
 export function requeteRecherche(saisie: string): string | null {
-  const mots = saisie.match(/[\p{L}\p{N}]+/gu);
+  // Un texte collé peut avoir ses accents à part : ils font partie du mot.
+  const mots = saisie.normalize('NFC').match(/[\p{L}\p{N}][\p{L}\p{N}\p{M}]*/gu);
   return mots ? mots.map((m) => `"${m}"*`).join(' ') : null;
 }
 
