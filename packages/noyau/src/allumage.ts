@@ -62,10 +62,18 @@ export function blocageCadence(ctx: ContexteAllumage): Blocage[] {
   return [blocage('cadence', `Il faut ${CADENCE_JOURS} jours entre deux allumages.`, { jusquAu: possible })];
 }
 
-/** Retire des raisons les numéros que ce rôle ne doit pas connaître. */
-function filtrer(raisons: Blocage[], ctx: ContexteAllumage): Blocage[] {
-  const cachees = new Set(ctx.fiches.filter((x) => !visiblePour(x, ctx.role)).map((x) => x.numero));
-  return raisons.map((r) => (r.fiches ? { ...r, fiches: r.fiches.filter((n) => !cachees.has(n)) } : r));
+/**
+ * Ne garde des raisons que ce que ce rôle voit de la fiche, comme `vuePour` : ni fiche
+ * cachée ou absente, ni réponses requises d'une fiche non partagée. Une raison vidée disparaît.
+ */
+function filtrer(f: Fiche, raisons: Blocage[], ctx: ContexteAllumage): Blocage[] {
+  const visibles = new Set(ctx.fiches.filter((x) => visiblePour(x, ctx.role)).map((x) => x.numero));
+  return raisons.flatMap((r) => {
+    if (r.code === 'reponse_manquante' && !f.partageeAvecAssistant) return [];
+    if (!r.fiches) return [r];
+    const fiches = r.fiches.filter((n) => visibles.has(n));
+    return fiches.length > 0 ? [{ ...r, fiches }] : [];
+  });
 }
 
 /** TOUTES les raisons qui empêchent d'allumer. */
@@ -74,7 +82,7 @@ export function blocagesAllumage(f: Fiche, ctx: ContexteAllumage): Blocage[] {
   // Une fiche invisible ne dit rien d'elle.
   if (!visiblePour(f, ctx.role)) return role;
   const raisons = [...role, ...raisonsDeFiche(f, ctx, new Set([f.numero])), ...blocageCadence(ctx)];
-  return ctx.role === 'proprietaire' ? raisons : filtrer(raisons, ctx);
+  return ctx.role === 'proprietaire' ? raisons : filtrer(f, raisons, ctx);
 }
 
 export const allumerSansControle = (f: Fiche, maintenant: Instant): Fiche =>
