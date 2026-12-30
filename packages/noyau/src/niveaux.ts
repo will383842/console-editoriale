@@ -8,9 +8,10 @@ export function peutChangerNiveau(f: Fiche, vers: Niveau, role: Role): Resultat<
   if (Math.abs(NIVEAUX.indexOf(vers) - NIVEAUX.indexOf(f.niveau)) > 1) {
     return refus(blocage('niveau_non_voisin', 'Le niveau change d’un cran à la fois.'));
   }
-  // Sinon la fiche, restée allumée, reviendrait seule au public en redescendant d'un cran.
-  if (vers === 'jamais' && f.allumee) {
-    return refus(blocage('deja_allumee', 'Éteignez la fiche avant de la passer à « jamais ».'));
+  // « Plus tard » et « jamais » veulent dire « pas en public » : une fiche allumée s'éteint d'abord.
+  if (vers !== f.niveau && (vers === 'plus_tard' || vers === 'jamais') && f.allumee) {
+    const nom = vers === 'jamais' ? 'jamais' : 'plus tard';
+    return refus(blocage('deja_allumee', `Éteignez la fiche avant de la passer à « ${nom} ».`));
   }
   return succes(vers);
 }

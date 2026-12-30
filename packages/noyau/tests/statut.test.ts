@@ -35,6 +35,14 @@ describe('niveaux', () => {
     expect(codes(peutChangerNiveau(fiche(), 'eteint', role))).toEqual(['role_insuffisant']);
   });
 
+  it('une fiche allumée ne passe pas à « plus tard » sans être éteinte', () => {
+    expect(codes(peutChangerNiveau(allumee({ niveau: 'eteint' }), 'plus_tard', 'proprietaire'))).toEqual(['deja_allumee']);
+    expect(peutChangerNiveau(fiche({ niveau: 'eteint' }), 'plus_tard', 'proprietaire').ok).toBe(true);
+    // Allumée après double confirmation : garder son niveau, ou redescendre, reste permis.
+    expect(peutChangerNiveau(allumee({ niveau: 'plus_tard' }), 'plus_tard', 'proprietaire').ok).toBe(true);
+    expect(peutChangerNiveau(allumee({ niveau: 'plus_tard' }), 'eteint', 'proprietaire').ok).toBe(true);
+  });
+
   it('une fiche allumée ne passe pas à « jamais » sans être éteinte', () => {
     const f = allumee({ niveau: 'plus_tard' });
     expect(codes(peutChangerNiveau(f, 'jamais', 'proprietaire'))).toEqual(['deja_allumee']);

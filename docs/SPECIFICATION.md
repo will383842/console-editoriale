@@ -18,7 +18,7 @@ Rubriques : numéro, type, titre, résumé, source et auteur, date de l'événem
 **Numéro** : `TYPE-0001`, donné une fois, jamais changé, jamais réutilisé, même après archivage. Un numéro importé (par exemple `A-01`) est gardé tel quel. Le numéro ne dit jamais le niveau.
 
 ## 4. Verrous et niveaux
-Niveaux : `ouvert`, `eteint`, `plus_tard`, `jamais`. On change d'un cran à la fois, dans cet ordre.
+Niveaux : `ouvert`, `eteint`, `plus_tard`, `jamais`. On change d'un cran à la fois, dans cet ordre. Une fiche allumée s'éteint avant de passer à `plus_tard` ou `jamais`.
 
 - **Ajouter** : la fiche entre en réserve, non validée, éteinte.
 - **Modifier le texte public** : crée une version « en attente ». La dernière version validée reste la version publique si la fiche est allumée.
