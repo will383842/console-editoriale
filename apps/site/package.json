@@ -5,12 +5,12 @@
   "type": "module",
   "scripts": {
     "dev": "next dev",
-    "build": "next build",
-    "start": "serve-statique",
+    "build": "next build && node scripts/apres-build.ts",
+    "start": "node scripts/servir.ts",
     "types": "next typegen && tsc -p tsconfig.json",
     "lint": "eslint .",
     "test": "vitest run",
-    "e2e": "playwright test --trace off"
+    "e2e": "node e2e/construire.ts && playwright test --trace off"
   },
   "dependencies": {
     "next": "16.5.3",

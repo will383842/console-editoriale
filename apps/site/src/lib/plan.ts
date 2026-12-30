@@ -73,7 +73,7 @@ const RUBRIQUES: { chemin: string; titre: string; blocs: Modele[] }[] = [
   },
   {
     chemin: '/articles/', titre: 'Articles',
-    blocs: [{ cle: 'article-de-blog', titre: 'Tous les articles', forme: 'titres', types: ['article-de-blog'] }],
+    blocs: [{ cle: 'article-de-blog', titre: 'À lire', forme: 'titres', types: ['article-de-blog'] }],
   },
 ];
 

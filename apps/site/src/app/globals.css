@@ -1,0 +1,80 @@
+:root {
+  --accent: #46546a;
+  --fond: #faf8f5;
+  --carte: #ffffff;
+  --texte: #1f1d1a;
+  --doux: #57514a;
+  --trait: #e6e0d6;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html { -webkit-text-size-adjust: 100%; }
+body {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  background: var(--fond);
+  color: var(--texte);
+  font-size: 1.0625rem;
+  line-height: 1.65;
+  overflow-wrap: anywhere;
+}
+a { color: var(--accent); text-underline-offset: 0.2em; }
+a:hover { text-decoration-thickness: 2px; }
+:focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; border-radius: 4px; }
+main:focus { outline: none; }
+ul { list-style: none; }
+h1, h2, h3 { line-height: 1.25; letter-spacing: -0.015em; text-wrap: balance; }
+h1 { font-size: clamp(2rem, 6vw, 3rem); font-weight: 750; margin-bottom: 1.5rem; }
+h2 { font-size: clamp(1.35rem, 3.5vw, 1.65rem); font-weight: 700; }
+h3 { font-size: 1.15rem; font-weight: 700; }
+p + p { margin-top: 0.75rem; }
+
+.colonne { width: 100%; max-width: 62rem; margin-inline: auto; padding-inline: 1.25rem; }
+main { flex: 1; padding-block: 2.5rem 4rem; }
+.cache { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.evitement { position: absolute; left: -999rem; background: var(--carte); padding: 0.75rem 1rem; }
+.evitement:focus { left: 0.5rem; top: 0.5rem; z-index: 1; }
+
+/* Liens isolés : au moins 44 px de haut. */
+.entete a, .entrees a, .suite, .original, .retour, .pied a, .carte h3 a { display: inline-block; min-height: 44px; padding-block: 0.6rem; line-height: 1.4; }
+
+.entete { border-bottom: 1px solid var(--trait); background: var(--carte); }
+.entete .colonne { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; column-gap: 2rem; padding-block: 0.5rem; }
+.entete .nom { font-weight: 800; font-size: 1.15rem; color: var(--texte); text-decoration: none; }
+.entete ul { display: flex; flex-wrap: wrap; column-gap: 1.5rem; }
+.entete nav a { color: var(--doux); text-decoration: none; min-width: 44px; }
+.entete nav a:hover { color: var(--texte); text-decoration: underline; }
+.entete nav a[aria-current] { color: var(--texte); font-weight: 700; box-shadow: inset 0 -3px var(--accent); }
+
+.entrees { display: flex; flex-wrap: wrap; align-items: center; column-gap: 0.75rem; row-gap: 0.5rem; margin-bottom: 1.5rem; font-size: 0.95rem; color: var(--doux); }
+.entrees ul { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+.entrees a { border: 1px solid var(--trait); border-radius: 999px; padding-inline: 1rem; text-decoration: none; background: var(--carte); }
+.entrees a:hover { border-color: var(--accent); }
+.entrees a[aria-current] { background: var(--accent); border-color: var(--accent); color: #fff; }
+
+.titre-accueil { padding-bottom: 1.5rem; border-bottom: 4px solid var(--accent); }
+.bloc { margin-top: 3rem; }
+h1 + .bloc { margin-top: 1.5rem; }
+.tete-bloc { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.5rem 1rem; margin-bottom: 1rem; min-height: 44px; }
+.bloc ul { display: grid; gap: 1rem; grid-template-columns: repeat(auto-fill, minmax(min(100%, 18rem), 1fr)); align-items: start; }
+.liste ul { grid-template-columns: 1fr; }
+.chiffres ul { grid-template-columns: repeat(auto-fill, minmax(min(100%, 13rem), 1fr)); }
+.carte { min-width: 0; background: var(--carte); border: 1px solid var(--trait); border-radius: 14px; padding: 1.5rem; }
+.liste .carte > p:not(.meta), .article p { max-width: 68ch; }
+.carte h3 { margin-bottom: 0.5rem; }
+.carte h3 a { color: var(--texte); padding-block: 0.5rem; }
+.citation { border-left: 4px solid var(--accent); }
+.chiffre .grand { font-size: 1.75rem; font-weight: 800; line-height: 1.2; color: var(--accent); margin-bottom: 0.5rem; }
+.meta { display: flex; flex-wrap: wrap; column-gap: 0.75rem; font-size: 0.9rem; color: var(--doux); margin-bottom: 0.5rem; }
+.meta span + time::before { content: "·"; margin-right: 0.75rem; }
+.original, .retour { font-weight: 700; }
+.carte p + p:has(.original) { margin-top: 0.25rem; }
+
+.article { max-width: 68ch; }
+.article h1 { margin-bottom: 0.75rem; }
+.article .meta { margin-bottom: 2rem; }
+
+.attente { display: flex; flex-direction: column; justify-content: center; align-items: center; text-align: center; min-height: 60vh; color: var(--doux); }
+.attente h1 { color: var(--texte); margin-bottom: 0.75rem; }
+
+.pied { border-top: 1px solid var(--trait); padding-block: 0.75rem; font-size: 0.9rem; }
