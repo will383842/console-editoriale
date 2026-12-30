@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import { redirect } from 'next/navigation';
 import { Message } from '@/composants/Message';
+import { Seuil } from '@/composants/Seuil';
 import { nombreDeComptes } from '@/serveur/comptes';
 import { base, sessionCourante } from '@/serveur/next';
 import { RAPPEL_SITE } from '../(prive)/fiches/textes';
@@ -22,8 +23,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<Rec
   const { session, eteintes } = await searchParams;
   const restauration = bilan(typeof eteintes === 'string' ? eteintes : undefined);
   return (
-    <main className="seul pile">
-      <h1>Connexion</h1>
+    <Seuil dessin="lampe" titre="Connexion">
       {session === 'finie' && (
         <Message ton="attention">
           Votre session est terminée. Votre dernier geste n’a pas été fait. Reconnectez-vous, puis recommencez.
@@ -31,6 +31,6 @@ export default async function Page({ searchParams }: { searchParams: Promise<Rec
       )}
       {restauration && <Message ton="succes">{restauration}</Message>}
       <Formulaire />
-    </main>
+    </Seuil>
   );
 }

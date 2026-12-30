@@ -8,9 +8,9 @@ import type { Role } from '@console/noyau';
 import type { Page } from '@playwright/test';
 import Database from 'better-sqlite3';
 import { APPLICATION } from './chemins';
-import { MOT_DE_PASSE, expect, regarder as controler, test as commun } from './commun';
+import { MOT_DE_PASSE, choisirType, expect, ouvrirPrecisions, regarder as controler, test as commun } from './commun';
 
-export { MOT_DE_PASSE, expect } from './commun';
+export { MOT_DE_PASSE, choisirType, expect, ouvrirPrecisions } from './commun';
 
 /** Après une action, le titre de l'onglet est vide un instant : on l'attend avant de regarder. */
 export async function regarder(page: Page, nom: string) {
@@ -54,7 +54,10 @@ export async function seConnecter(page: Page, identifiant = 'proprietaire', motD
   await page.goto('/connexion');
   await page.getByLabel('Identifiant').fill(identifiant);
   await page.getByLabel('Mot de passe').fill(motDePasse);
-  if (code) await page.getByLabel('Code de vérification').fill(code);
+  if (code) {
+    await page.getByText('J’ai un code sur mon téléphone').click();
+    await page.getByLabel('Code de vérification').fill(code);
+  }
   await page.getByRole('button', { name: 'Se connecter' }).click();
 }
 
@@ -76,8 +79,9 @@ export const adresse = (numero: string) => `/fiches/${encodeURIComponent(numero)
 /** Ajoute une fiche par l'écran, la valide si demandé, et rend son numéro. */
 export async function ajouter(page: Page, s: Saisie): Promise<string> {
   await page.goto('/bibliotheque/ajouter');
-  await page.getByLabel('Type').selectOption(s.type ?? 'preuve');
+  await choisirType(page, s.type ?? 'preuve');
   await page.getByLabel('Titre de travail').fill(s.titre);
+  if (s.titrePublic || s.finDesDroits || s.personneSansAccord || s.dependances || s.reponses) await ouvrirPrecisions(page);
   if (s.titrePublic) await page.getByLabel('Titre public').fill(s.titrePublic);
   if (s.texte !== '') await page.getByLabel('Texte public').fill(s.texte ?? `Texte inventé : ${s.titre}.`);
   if (s.finDesDroits || s.personneSansAccord) await page.getByText('Droits et personnes citées').click();

@@ -2,6 +2,8 @@
 
 import { useActionState } from 'react';
 import { BoutonEnvoi } from '@/composants/BoutonEnvoi';
+import { Icone } from '@/composants/Icone';
+import { TitreBloc } from '@/composants/TitreBloc';
 import { Etiquette } from '@/composants/Etiquette';
 import { quand } from '../../donnees/dates';
 import s from '../../donnees/ecran.module.css';
@@ -14,14 +16,17 @@ export function Sessions({ sessions }: { sessions: SessionOuverte[] }) {
   const [tout, fermerTout, envoiTout] = useActionState(fermerSessions, {});
   const autres = sessions.filter((v) => !v.ici).length;
   return (
-    <section className={s.bloc}>
-      <h2>Qui est connecté</h2>
+    <section className={`${s.bloc} ${s.etroit}`}>
+      <TitreBloc icone="appareil">Qui est connecté</TitreBloc>
       <p>Une session inconnue ? Fermez-la, puis changez le mot de passe du compte.</p>
       <Retour etat={etat} />
       <Retour etat={tout} />
       <ul className={s.liste}>
         {sessions.map((v) => (
           <li key={v.id}>
+            <span className={s.pastille}>
+              <Icone nom="appareil" />
+            </span>
             <p>
               <strong>{v.nom}</strong> <span className={s.doux}>· {v.identifiant}</span>
               <br />

@@ -4,6 +4,7 @@ import { useActionState } from 'react';
 import { BoutonEnvoi } from '@/composants/BoutonEnvoi';
 import { Case, Champ } from '@/composants/Champ';
 import { garderLaSaisie } from '@/composants/coupure';
+import { Icone } from '@/composants/Icone';
 import { Message } from '@/composants/Message';
 import { ajouter, ajouterLien } from './actions';
 import { resume } from './etat';
@@ -19,7 +20,7 @@ export function AjouterSortie({
   const v = etat.valeurs ?? {};
   return (
     <details className={s.plier} open={etat.message ? true : undefined}>
-      <summary>Ajouter un lien</summary>
+      <summary><Icone nom="ajouter" /><span>Ajouter un lien</span></summary>
       <div>
         <form action={envoyer} className={s.formulaire}>
           {etat.message && <Message ton="probleme">{resume(etat)}</Message>}
@@ -61,7 +62,7 @@ export function AjouterLienManquant({ id, vue, sujet }: { id: string; vue: strin
   const [etat, envoyer, enCours] = useActionState(noterLien, {});
   return (
     <details className={`${s.plier} ${s.sansCadre}`} open={etat.message ? true : undefined}>
-      <summary>Ajouter le lien manquant</summary>
+      <summary><Icone nom="ajouter" /><span>Ajouter le lien manquant</span></summary>
       <div>
         <form action={envoyer} className={s.formulaire}>
           {etat.message && <Message ton="probleme">{resume(etat)}</Message>}

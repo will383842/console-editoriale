@@ -3,6 +3,8 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { LienBouton } from '@/composants/Bouton';
 import { EtatVide } from '@/composants/EtatVide';
+import { Icone } from '@/composants/Icone';
+import { IconeType } from '@/composants/IconeType';
 import { Message } from '@/composants/Message';
 import { lireFiche, type FicheLue } from '@/serveur/fiches';
 import { exigerSession } from '@/serveur/next';
@@ -33,7 +35,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ n
   const bloquees = numeros.filter((n) => deLaFiche(n).length > 0).length;
   const types = new Map(listerTypes(lecture.db).map((t) => [t.code, t.nom]));
   const ajouter = (
-    <LienBouton variante="secondaire" href={liste('/bibliotheque', numeros)}>
+    <LienBouton variante="secondaire" grand icone="ajouter" href={liste('/bibliotheque', numeros)}>
       {numeros.length ? 'Ajouter d’autres fiches' : 'Choisir des fiches'}
     </LienBouton>
   );
@@ -42,7 +44,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ n
     <>
       <h1>Allumer ensemble</h1>
       {lues.length === 0 ? (
-        <EtatVide titre="Aucune fiche choisie" action={ajouter}>
+        <EtatVide titre="Aucune fiche choisie" dessin="recherche" action={ajouter}>
           Cochez des fiches dans la liste, puis revenez ici.
         </EtatVide>
       ) : (
@@ -69,12 +71,15 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ n
             <ul className={s.liste}>
               {lues.map(({ fiche }) => (
                 <li key={fiche.numero}>
-                  <div className={s.grandit}>
-                    <Link className={s.liens} href={`/fiches/${encodeURIComponent(fiche.numero)}`}>
-                      {fiche.numero} · {fiche.titre}
-                    </Link>
+                  <IconeType type={fiche.type} />
+                  <div className={s.membre}>
+                    <Link href={`/fiches/${encodeURIComponent(fiche.numero)}`}>{fiche.titre}</Link>{' '}
+                    <span className={s.doux}>{fiche.numero}</span>
                     {deLaFiche(fiche.numero).length === 0 ? (
-                      <p>Rien ne bloque.</p>
+                      <p className={s.pret}>
+                        <Icone nom="pret" taille={18} />
+                        Rien ne bloque.
+                      </p>
                     ) : (
                       <ul className={s.raisons}>
                         {deLaFiche(fiche.numero).map((r, i) => (
@@ -91,9 +96,9 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ n
                       </ul>
                     )}
                   </div>
-                  <Link className={s.liens} href={liste('/bibliotheque/lancer', numeros.filter((n) => n !== fiche.numero))}>
-                    Retirer {fiche.numero}
-                  </Link>
+                  <LienBouton variante="discret" icone="fermer" href={liste('/bibliotheque/lancer', numeros.filter((n) => n !== fiche.numero))}>
+                    Retirer<span className="invisible"> {fiche.numero}</span>
+                  </LienBouton>
                 </li>
               ))}
             </ul>
@@ -106,6 +111,8 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ n
                 champs={lues.map((l) => ['fiche', `${l.fiche.numero}:${l.revision}`])}
                 libelle={`Allumer ces ${lues.length} fiches`}
                 variante="principal"
+                icone="allume"
+                grand
                 confirmation={{
                   titre: 'Allumer toutes ces fiches ?',
                   confirmer: 'Oui, tout allumer',

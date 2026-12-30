@@ -10,12 +10,16 @@ import { listerSupports } from '@/serveur/reglages';
 /** Les droits sont annoncés à partir de ce nombre de jours avant leur fin. */
 export const JOURS_AVANT_FIN_DES_DROITS = 60;
 export const SORTIES_PAR_PAGE = 25;
-/** Lignes montrées par bloc sur « Aujourd'hui ». */
-export const LIGNES_PAR_BLOC = 20;
+/** « Aujourd'hui » : lignes montrées par bloc, puis par page derrière « Tout voir ». */
+export const LIGNES_PAR_BLOC = 3;
+export const LIGNES_PAR_PAGE = 20;
+/** Les fiches prêtes regardées pour en proposer une à allumer : chaque question relit toutes les fiches. */
+const PRETES_REGARDEES = 10;
 
 export interface LigneFiche {
   numero: string;
   titre: string;
+  type: string;
 }
 export interface LigneRetenue extends LigneFiche {
   raisons: string[];
@@ -25,7 +29,7 @@ export interface LigneDatee extends LigneFiche {
   passe: boolean;
 }
 
-const ligne = (f: Fiche): LigneFiche => ({ numero: f.numero, titre: f.titre });
+const ligne = (f: Fiche): LigneFiche => ({ numero: f.numero, titre: f.titre, type: f.type });
 
 /** Toutes les fiches pour les règles, et celles que ce rôle peut lire. */
 function charger({ db, session }: Lecture) {
@@ -60,7 +64,22 @@ function numerosEnLigne({ db, session }: Lecture): Set<string> {
   return new Set(lignes.map((l) => l.numero));
 }
 
-export function lireAujourdhui(lecture: Lecture, maintenant: Instant) {
+/**
+ * La fiche dont le texte est à écrire en premier : celle qu'une fiche prête attend, sinon une fiche « ouverte »,
+ * sinon la première en réserve. Une fiche « jamais » n'est pas proposée.
+ */
+function prochaineAEcrire(actives: Fiche[]): (LigneFiche & { attenduePar: string | null }) | null {
+  const sansTexte = actives.filter((f) => f.niveau !== 'jamais' && statut(f) === 'reserve');
+  for (const prete of actives.filter((f) => statut(f) === 'pret')) {
+    const manque = sansTexte.find((f) => prete.dependances.includes(f.numero));
+    if (manque) return { ...ligne(manque), attenduePar: prete.titre };
+  }
+  const premiere = sansTexte.find((f) => f.niveau === 'ouvert') ?? sansTexte[0];
+  return premiere ? { ...ligne(premiere), attenduePar: null } : null;
+}
+
+/** `page` : la page des fiches retenues dont on veut les raisons. */
+export function lireAujourdhui(lecture: Lecture, maintenant: Instant, page = 1) {
   const { toutes, vues } = charger(lecture);
   const completes = new Map(toutes.map((f) => [f.numero, f]));
   const jour = jourParis(maintenant);
@@ -70,16 +89,30 @@ export function lireAujourdhui(lecture: Lecture, maintenant: Instant) {
   const allumees = actives.filter((f) => f.allumee);
   const parDate = (a: LigneDatee, b: LigneDatee) => a.le.localeCompare(b.le) || a.numero.localeCompare(b.numero);
   const limiteDroits = ajouterJours(jour, JOURS_AVANT_FIN_DES_DROITS);
+  const dernier = dernierAllumage(lecture.db);
+  const parStatut = { reserve: 0, a_valider: 0, pret: 0, allume: 0, archive: 0 };
+  for (const f of actives) parStatut[statut(f)]++;
+  const ctx = { role: lecture.session.compte.role, maintenant, fiches: toutes, dernierAllumage: dernier };
+  const aAllumer = actives
+    .filter((f) => statut(f) === 'pret')
+    .slice(0, PRETES_REGARDEES)
+    .find((f) => blocagesAllumage(completes.get(f.numero)!, ctx).length === 0);
+  const retenues = allumees.filter((f) => !dehors.has(f.numero));
+  // Chaque raison relit toutes les fiches : on ne la cherche que pour la page montrée.
+  const debut = (Math.min(page, Math.max(1, Math.ceil(retenues.length / LIGNES_PAR_PAGE))) - 1) * LIGNES_PAR_PAGE;
 
   return {
+    /** Combien de fiches à chaque étape, parmi celles que ce rôle voit. */
+    parStatut,
+    /** Une fiche prête que rien ne bloque, si ce rôle peut l'allumer. */
+    aAllumer: aAllumer ? ligne(aAllumer) : null,
+    aEcrire: prochaineAEcrire(actives),
     allumees: allumees.filter((f) => dehors.has(f.numero)).map(ligne),
-    retenues: allumees
-      .filter((f) => !dehors.has(f.numero))
-      .map((f, i): LigneRetenue => ({
-        ...ligne(f),
-        // Chaque raison relit toutes les fiches : on ne la cherche que pour les lignes montrées.
-        raisons: i < LIGNES_PAR_BLOC ? raisonsRetenue(completes.get(f.numero)!, lecture, toutes, maintenant) : [],
-      })),
+    retenues: retenues.map((f, i): LigneRetenue => ({
+      ...ligne(f),
+      raisons:
+        i >= debut && i < debut + LIGNES_PAR_PAGE ? raisonsRetenue(completes.get(f.numero)!, lecture, toutes, maintenant) : [],
+    })),
     // Une fiche archivée encore en ligne reste signalée. Les « retenues » ont déjà leur ligne.
     eteintesEnLigne: vues.filter((f) => !f.allumee && enLigne.has(f.numero)).map(ligne),
     aValider: actives
@@ -94,7 +127,7 @@ export function lireAujourdhui(lecture: Lecture, maintenant: Instant) {
         return fin !== null && f.niveau !== 'jamais' && fin <= limiteDroits ? [{ ...ligne(f), le: fin, passe: fin < jour }] : [];
       })
       .sort(parDate),
-    prochainAllumage: prochainAllumagePossible(dernierAllumage(lecture.db), maintenant),
+    prochainAllumage: prochainAllumagePossible(dernier, maintenant),
     jour,
   };
 }
@@ -104,6 +137,7 @@ export interface LigneSortie {
   id: string;
   numero: string;
   titre: string;
+  type: string;
   support: string;
   lien: string | null;
   texteExact: string;
@@ -126,9 +160,9 @@ export function lireSorties(lecture: Lecture, maintenant: Instant, { vue, page =
   const courante = Math.min(pages, Math.max(1, Math.trunc(page) || 1));
   const ordre = vue === 'fiche' ? 'f.numero, u.sorti_le DESC' : 'u.support COLLATE NOCASE, u.sorti_le DESC';
   const lignes = db
-    .prepare(`SELECT u.*, f.numero, f.titre ${de} ORDER BY ${ordre}, u.rowid DESC LIMIT ? OFFSET ?`)
+    .prepare(`SELECT u.*, f.numero, f.titre, f.type ${de} ORDER BY ${ordre}, u.rowid DESC LIMIT ? OFFSET ?`)
     .all(SORTIES_PAR_PAGE, (courante - 1) * SORTIES_PAR_PAGE) as {
-    id: string; numero: string; titre: string; support: string; lien: string | null; texte_exact: string;
+    id: string; numero: string; titre: string; type: string; support: string; lien: string | null; texte_exact: string;
     sorti_le: string; retire_le: string | null; tiers_non_maitrise: number;
   }[];
   const enLigne = numerosEnLigne(lecture);
@@ -140,6 +174,7 @@ export function lireSorties(lecture: Lecture, maintenant: Instant, { vue, page =
       id: l.id,
       numero: l.numero,
       titre: l.titre,
+      type: l.type,
       support: l.support,
       lien: l.lien,
       texteExact: l.texte_exact,

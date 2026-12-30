@@ -1,6 +1,6 @@
 /** Lot 5 : le parcours réel, à l'ordinateur et au téléphone, avec des données fictives. */
 import type { Page } from '@playwright/test';
-import { expect, regarder as controler, test } from './commun';
+import { choisirType, expect, ouvrirPrecisions, regarder as controler, test } from './commun';
 
 /** Après une action, le titre de l'onglet est vide un instant : on l'attend avant de regarder. */
 async function regarder(page: Page, nom: string) {
@@ -15,14 +15,20 @@ test('ajouter, valider, allumer, éteindre', async ({ page, entrerComme }) => {
   await page.getByRole('link', { name: 'Ajouter une fiche' }).click();
   await expect(page.getByRole('heading', { level: 1, name: 'Ajouter une fiche' })).toBeVisible();
   await regarder(page, 'fiches-ajouter');
-  await page.getByLabel('Type').selectOption('video');
   await page.getByLabel('Titre de travail').fill('Atelier fictif à filmer');
+  // Sans type : l'écran revient au choix à faire, loin du bouton.
+  await page.getByRole('button', { name: 'Ajouter la fiche' }).click();
+  await expect(page.getByText('Ce champ est obligatoire.')).toBeInViewport();
+  await expect(page.getByRole('radio').first()).toBeFocused();
+  await choisirType(page, 'video');
+  await ouvrirPrecisions(page);
   await page.getByLabel('Titre public').fill('Un atelier inventé');
   await page.getByLabel('Texte public').fill('Camille Exemple montre un atelier inventé.\nDeuxième ligne.');
   await page.getByText('Droits et personnes citées').click();
   await page.getByLabel('Ce contenu appartient à quelqu’un d’autre').check();
   await page.getByRole('button', { name: 'Ajouter la fiche' }).click();
   await expect(page.getByText('Obligatoire pour un contenu de tiers.').first()).toBeVisible();
+  await expect(page.getByLabel('Titulaire des droits')).toBeFocused();
   await expect(page.getByLabel('Titre de travail')).toHaveValue('Atelier fictif à filmer');
   await regarder(page, 'fiches-ajouter-refus');
   await page.getByLabel('Titulaire des droits').fill('Studio Exemple');
@@ -49,7 +55,7 @@ test.describe('sans allumage récent', () => {
     await expect(page.getByText('Aucune fiche pour l’instant')).toBeVisible();
     await regarder(page, 'fiches-vide');
     await page.getByRole('link', { name: 'Ajouter une fiche' }).click();
-    await page.getByLabel('Type').selectOption('preuve');
+    await choisirType(page, 'preuve');
     await page.getByLabel('Titre de travail').fill('Preuve fictive');
     await page.getByLabel('Texte public').fill('Camille Exemple a tenu un atelier inventé.');
     await page.getByRole('button', { name: 'Ajouter la fiche' }).click();

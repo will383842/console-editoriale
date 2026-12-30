@@ -1,10 +1,13 @@
 import { useId, type ComponentProps, type ReactNode } from 'react';
+import { Icone } from './Icone';
 import s from './composants.module.css';
 
 interface Habillage {
   libelle: string;
   aide?: string;
   erreur?: string;
+  /** Le libellé reste lu à voix haute, mais ne s'affiche pas : la place parle d'elle-même. */
+  libelleCache?: boolean;
 }
 
 function Enveloppe({
@@ -12,12 +15,13 @@ function Enveloppe({
   libelle,
   aide,
   erreur,
+  libelleCache,
   children,
 }: Habillage & { id: string; children: (decrit: string | undefined) => ReactNode }) {
   const decrit = [aide && `${id}-aide`, erreur && `${id}-erreur`].filter(Boolean).join(' ') || undefined;
   return (
     <div className={s.champ}>
-      <label htmlFor={id}>{libelle}</label>
+      <label htmlFor={id} className={libelleCache ? 'invisible' : undefined}>{libelle}</label>
       {aide && (
         <p className={s.aide} id={`${id}-aide`}>
           {aide}
@@ -26,6 +30,7 @@ function Enveloppe({
       {children(decrit)}
       {erreur && (
         <p className={s.erreur} id={`${id}-erreur`}>
+          <Icone nom="alerte" taille={16} />
           {erreur}
         </p>
       )}
@@ -33,10 +38,10 @@ function Enveloppe({
   );
 }
 
-export function Champ({ libelle, aide, erreur, ...props }: Habillage & ComponentProps<'input'>) {
+export function Champ({ libelle, aide, erreur, libelleCache, ...props }: Habillage & ComponentProps<'input'>) {
   const id = useId();
   return (
-    <Enveloppe id={id} libelle={libelle} aide={aide} erreur={erreur}>
+    <Enveloppe id={id} libelle={libelle} aide={aide} erreur={erreur} libelleCache={libelleCache}>
       {(decrit) => (
         <input {...props} id={id} className={s.saisie} aria-describedby={decrit} aria-invalid={!!erreur || undefined} />
       )}

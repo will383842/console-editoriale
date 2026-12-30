@@ -3,72 +3,468 @@
   flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: 0.75rem;
+  gap: var(--e3);
 }
-.filtres > * + * {
-  margin-top: 0.75rem;
-}
-.recherche {
+
+/* ——— Chercher et filtrer */
+.filtres {
   display: flex;
   flex-wrap: wrap;
   align-items: flex-end;
-  gap: 0.75rem;
+  gap: var(--e3);
+}
+.recherche {
+  display: flex;
+  flex: 1 1 20rem;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: var(--e2);
+  min-width: 0;
 }
 .recherche > :first-child {
   flex: 1 1 14rem;
 }
+.recherche > button {
+  min-height: 3rem;
+}
+.rares[open] {
+  flex-basis: 100%;
+}
+.rares > summary,
+.types > summary {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--e2);
+  min-height: 3rem;
+  padding: 0 var(--e3);
+  border-radius: var(--rayon);
+  color: var(--accent);
+  font-weight: 700;
+  list-style: none;
+  cursor: pointer;
+}
+.rares > summary::-webkit-details-marker,
+.types > summary::-webkit-details-marker {
+  display: none;
+}
+.rares > summary:hover,
+.types > summary:hover {
+  background: var(--accent-doux);
+}
+.types > summary > svg:last-child {
+  transition: transform 140ms ease;
+}
+.types[open] > summary > svg:last-child {
+  transform: rotate(180deg);
+}
 .grille {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(min(11rem, 100%), 1fr));
-  gap: 0.75rem;
-}
-.fiches {
-  margin: 0;
-  padding: 0 1rem;
-  border: 1px solid var(--bord);
-  border-radius: var(--rayon);
+  align-items: end;
+  gap: var(--e3);
+  margin-top: var(--e2);
+  padding: var(--e4);
+  border-radius: var(--rayon-l);
   background: var(--surface);
+}
+.grille > button {
+  min-height: 3rem;
+}
+
+/* ——— Pastilles : le statut, puis le type */
+.pastilles {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--e2);
+}
+.pastilles ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--e2);
+  margin: 0;
+  padding: 0;
   list-style: none;
 }
-.fiches li {
-  display: flex;
-  align-items: flex-start;
-  gap: 0.5rem;
-  padding: 0.6rem 0;
+.pastilles li {
+  max-width: 100%;
 }
-.fiches li + li {
-  border-top: 1px solid var(--bord);
-}
-.choix {
+.pastilles a {
   display: flex;
-  flex: none;
   align-items: center;
-  justify-content: center;
-  width: 2.75rem;
-  height: 2.75rem;
+  gap: 0.45rem;
+  min-height: 2.75rem;
+  padding: 0 0.9rem;
+  border-radius: 99px;
+  background: var(--surface);
+  color: var(--texte);
+  font-weight: 600;
+  text-decoration: none;
+  transition: background-color 120ms ease;
 }
-.choix input {
-  width: 1.25rem;
-  height: 1.25rem;
-  accent-color: var(--accent);
+.pastilles a > svg {
+  flex: none;
+  color: var(--texte-doux);
+}
+.pastilles a > span {
+  min-width: 0;
+}
+.pastilles small {
+  color: var(--texte-doux);
+  font-size: var(--t-petit);
+  font-variant-numeric: tabular-nums;
+}
+.pastilles a:hover {
+  background: var(--accent-doux);
+}
+.pastilles a[aria-current],
+.pastilles a[aria-current] > svg,
+.pastilles a[aria-current] small {
+  background: var(--texte);
+  color: var(--fond);
+}
+.pastilles .types a {
+  background: transparent;
+  box-shadow: inset 0 0 0 1.5px var(--bord);
+  font-size: var(--t-petit);
+}
+.pastilles .types a:hover {
+  background: var(--accent-doux);
+}
+.pastilles .types a[aria-current] {
+  background: var(--texte);
+  box-shadow: none;
+}
+.types nav {
+  padding-top: var(--e1);
+}
+/* À l'ordinateur, la place ne manque pas : les types sont toujours là. */
+@media (min-width: 64rem) {
+  @supports selector(::details-content) {
+    .types > summary {
+      display: none;
+    }
+    .types::details-content {
+      display: block;
+      content-visibility: visible;
+    }
+  }
+}
+
+.barre {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--e2) var(--e4);
+}
+.barre p {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0 var(--e4);
+  margin: 0;
+}
+.barre p > span {
+  font-weight: 700;
+}
+.vues {
+  display: flex;
+  flex-wrap: wrap;
+  padding: 0.1875rem;
+  border-radius: var(--rayon);
+  background: var(--creux);
+}
+.vues a {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  min-height: 2.75rem;
+  padding: 0 0.85rem;
+  border-radius: 0.6rem;
+  color: var(--texte-doux);
+  font-size: var(--t-petit);
+  font-weight: 700;
+  text-decoration: none;
+}
+.vues a:hover {
+  color: var(--texte);
+}
+.vues a[aria-current] {
+  background: var(--surface);
+  color: var(--texte);
+}
+
+/* ——— Les fiches */
+.resultats > * + * {
+  margin-top: var(--e5);
+}
+.cartes,
+.lignes {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.cartes {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(17rem, 100%), 1fr));
+  gap: var(--e4);
+}
+.cartes > li {
+  position: relative;
+  display: grid;
+  grid-template-rows: auto 1fr auto;
+  gap: var(--e3);
+  min-width: 0;
+  min-height: 13.5rem;
+  padding: 1.125rem;
+  border: 2px solid transparent;
+  border-radius: var(--rayon-l);
+  background: var(--surface);
+  transition: border-color 120ms ease;
+}
+.cartes > li:hover {
+  border-color: var(--bord-fort);
+}
+/* Une fiche allumée se voit de loin. */
+.cartes > li[data-statut='allume'] {
+  border-color: var(--allumee);
+}
+.cartes > li:has(input:checked),
+.lignes > li:has(input:checked) {
+  border-color: var(--accent);
+  background: var(--accent-doux);
 }
 .corps {
-  flex: 1;
   min-width: 0;
 }
 .titre {
-  display: flex;
-  align-items: center;
-  min-height: 2.75rem;
+  display: -webkit-box;
+  overflow: hidden;
+  color: var(--texte);
+  font-family: var(--titres);
+  font-size: var(--t-grand);
   font-weight: 700;
+  letter-spacing: -0.01em;
+  line-height: 1.25;
   overflow-wrap: anywhere;
+  text-decoration: none;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+}
+/* Toute la carte mène à la fiche. */
+.titre::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: var(--rayon-l);
+}
+.titre:focus-visible {
+  outline: none;
+}
+.titre:focus-visible::after {
+  outline: 3px solid var(--accent);
+  outline-offset: 2px;
+}
+li:hover > .corps > .titre {
+  color: var(--accent);
 }
 .sous {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 0.25rem 0.75rem;
-  margin: 0;
+  gap: 0 0.9rem;
+  margin: 0.4rem 0 0;
   color: var(--texte-doux);
-  font-size: 0.9rem;
+  font-size: var(--t-petit);
+}
+.sous > span {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+}
+.sous svg {
+  flex: none;
+}
+.etat {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--e2);
+  margin: 0;
+}
+.numero {
+  color: var(--texte-doux);
+  font-size: 0.8125rem;
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+.choix {
+  position: absolute;
+  z-index: 1;
+  top: 0.55rem;
+  right: 0.55rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  border-radius: var(--rayon);
+  cursor: pointer;
+}
+.choix:hover {
+  background: var(--creux);
+}
+.choix input {
+  width: 1.25rem;
+  height: 1.25rem;
+  margin: 0;
+  border: 1.5px solid var(--bord-fort);
+  border-radius: 0.4rem;
+  background: transparent;
+  appearance: none;
+  cursor: pointer;
+}
+.choix input:checked {
+  border: 0;
+  background: transparent;
+  accent-color: var(--accent);
+  appearance: auto;
+}
+
+.lignes {
+  overflow: hidden;
+  border-radius: var(--rayon-l);
+  background: var(--surface);
+}
+.lignes > li {
+  position: relative;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--e2) var(--e4);
+  padding: 0.7rem 3.75rem 0.7rem var(--e4);
+}
+.lignes > li + li {
+  border-top: 1px solid var(--bord);
+}
+.lignes > li:hover {
+  background: var(--accent-doux);
+}
+.lignes .corps {
+  flex: 1 1 14rem;
+}
+.lignes .titre {
+  font-family: inherit;
+  font-size: 1rem;
+  letter-spacing: 0;
+  -webkit-line-clamp: 2;
+}
+.lignes .titre::after {
+  border-radius: 0;
+  outline-offset: -3px;
+}
+.lignes .titre:focus-visible::after {
+  outline-offset: -3px;
+}
+.lignes .sous {
+  margin-top: 0.1rem;
+}
+.lignes .etat {
+  flex: 0 1 auto;
+  gap: var(--e3);
+}
+.lignes .numero {
+  min-width: 6rem;
+}
+.lignes .choix {
+  top: calc(50% - 1.375rem);
+}
+
+/* Dès qu'une fiche est cochée, le bouton d'ensemble reste sous les yeux. */
+.ensemble {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--e2) var(--e4);
+  color: var(--texte-doux);
+  font-size: var(--t-petit);
+}
+@media (min-height: 36rem) {
+  .resultats:has(input:checked) .ensemble {
+    position: sticky;
+    z-index: 5;
+    bottom: var(--e4);
+    padding: var(--e3) var(--e4);
+    border-radius: var(--rayon-l);
+    background: var(--texte);
+    color: var(--fond);
+  }
+  @media (max-width: 52rem) {
+    .resultats:has(input:checked) .ensemble {
+      bottom: calc(4.75rem + env(safe-area-inset-bottom));
+    }
+  }
+}
+
+@media (max-width: 40rem) {
+  .filtres {
+    gap: var(--e1);
+  }
+  .recherche > button {
+    width: 3rem;
+    padding: 0;
+  }
+  .recherche > button > svg {
+    margin: 0;
+  }
+  .recherche > button > span {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+  .recherche > :first-child {
+    flex-basis: 10rem;
+  }
+  .cartes {
+    gap: var(--e3);
+  }
+  /* Au téléphone, la carte se couche : l'icône à gauche, plus de fiches à l'écran. */
+  .cartes > li {
+    grid-template-columns: auto minmax(0, 1fr);
+    grid-template-rows: auto auto;
+    min-height: 0;
+    padding: var(--e4);
+  }
+  .cartes .corps {
+    padding-right: 2.25rem;
+  }
+  .cartes .etat {
+    grid-column: 1 / -1;
+  }
+  .pastilles ul {
+    gap: 0.4rem;
+  }
+  .pastilles a {
+    gap: 0.35rem;
+    padding: 0 0.65rem;
+    font-size: var(--t-petit);
+  }
+  /* La place manque : le mot et le nombre suffisent. */
+  .pastilles > nav a > svg {
+    display: none;
+  }
+  .lignes > li {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    align-items: start;
+    gap: var(--e1) var(--e3);
+    padding: var(--e3) 3.25rem var(--e3) var(--e3);
+  }
+  .lignes .etat {
+    grid-column: 2;
+    justify-content: flex-start;
+  }
 }

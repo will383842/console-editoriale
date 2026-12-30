@@ -1,6 +1,6 @@
 /** Recettes B, scénario 8 : deux onglets, double clic, retour arrière, coupure pendant l'envoi. */
 import type { Page } from '@playwright/test';
-import { expect, regarder, test } from './commun';
+import { choisirType, expect, regarder, test } from './commun';
 
 /** Chaque envoi attend un peu : le second clic arrive avant la réponse, comme sur un réseau lent. */
 async function reseauLent(page: Page) {
@@ -17,11 +17,11 @@ const probleme = (page: Page) => page.getByRole('main').getByRole('alert');
 
 async function nouvelleFiche(page: Page, titre: string) {
   await page.goto('/bibliotheque/ajouter');
-  await page.getByLabel('Type').selectOption('video');
+  await choisirType(page, 'video');
   await page.getByLabel('Titre de travail').fill(titre);
 }
 const compterTitre = async (page: Page, titre: string) => {
-  await page.goto(`/bibliotheque?recherche=${encodeURIComponent(titre)}`);
+  await page.goto(`/bibliotheque?q=${encodeURIComponent(titre)}`);
   return page.getByRole('link', { name: new RegExp(titre) }).count();
 };
 
@@ -181,7 +181,7 @@ test.describe('retour arrière', () => {
     await entrerComme('proprietaire');
     await page.goto('/bibliotheque');
     await page.getByRole('link', { name: 'Ajouter une fiche' }).click();
-    await page.getByLabel('Type').selectOption('video');
+    await choisirType(page, 'video');
     await page.getByLabel('Titre de travail').fill('Retour fictif');
     await page.getByRole('button', { name: 'Ajouter la fiche' }).click();
     await expect(page.getByRole('heading', { level: 1, name: 'Retour fictif' })).toBeVisible();

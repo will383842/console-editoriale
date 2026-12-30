@@ -5,7 +5,7 @@
 import type { Page } from '@playwright/test';
 import {
   adresse, ajouter, allumer, appeler, archiver, eteindre, expect, ficheEnBase, jour, niveau, numeros, photo,
-  preparer, regarder, seConnecter, test, type Jetons,
+  choisirType, ouvrirPrecisions, preparer, regarder, seConnecter, test, type Jetons,
 } from './recettes-a-outils';
 
 test.use({ fiches: 0 });
@@ -69,8 +69,9 @@ test('réponse requise non validée', async ({ page, serveur, entrerComme }) => 
 test('droits manquants : le formulaire les exige, et un contenu importé sans droits reste bloqué', async ({ page, serveur, entrerComme }) => {
   await entrerComme('proprietaire');
   await page.goto('/bibliotheque/ajouter');
-  await page.getByLabel('Type').selectOption('preuve');
+  await choisirType(page, 'preuve');
   await page.getByLabel('Titre de travail').fill('Tiers');
+  await ouvrirPrecisions(page);
   await page.getByText('Droits et personnes citées').click();
   await page.getByLabel('Ce contenu appartient à quelqu’un d’autre').check();
   await page.getByRole('button', { name: 'Ajouter la fiche' }).click();

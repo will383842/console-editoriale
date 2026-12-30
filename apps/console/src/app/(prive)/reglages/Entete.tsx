@@ -1,11 +1,12 @@
+import type { NomIcone } from '@/composants/Icone';
 import { Onglets } from '@/composants/Onglets';
 
-const ONGLETS = [
-  { chemin: '/reglages', libelle: 'Mon compte' },
-  { chemin: '/reglages/comptes', libelle: 'Comptes' },
-  { chemin: '/reglages/sessions', libelle: 'Sessions' },
-  { chemin: '/reglages/types', libelle: 'Types' },
-  { chemin: '/reglages/etiquettes', libelle: 'Étiquettes' },
+const ONGLETS: { chemin: string; libelle: string; icone: NomIcone }[] = [
+  { chemin: '/reglages', libelle: 'Mon compte', icone: 'personne' },
+  { chemin: '/reglages/comptes', libelle: 'Comptes', icone: 'equipe' },
+  { chemin: '/reglages/sessions', libelle: 'Sessions', icone: 'appareil' },
+  { chemin: '/reglages/types', libelle: 'Types', icone: 'types' },
+  { chemin: '/reglages/etiquettes', libelle: 'Étiquettes', icone: 'etiquette' },
 ];
 
 export function Entete({ titre, proprietaire }: { titre: string; proprietaire: boolean }) {

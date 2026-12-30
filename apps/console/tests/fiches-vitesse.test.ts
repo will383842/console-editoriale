@@ -1,7 +1,7 @@
 /** Lot 5 : la bibliothèque reste rapide avec 5 000 fiches fictives, et cherche sans accents. */
 import { afterAll, beforeAll, expect, it } from 'vitest';
 import { contexte } from '../src/app/(prive)/fiches/regles';
-import { compterEtiquettes, listerFiches, type Filtres } from '../src/serveur/fiches';
+import { compterEtiquettes, compterFiches, listerFiches, type Filtres } from '../src/serveur/fiches';
 import { semer } from '../src/serveur/semences';
 import { monde, type Monde } from './outils';
 
@@ -32,6 +32,8 @@ it('liste, filtre, trie et pagine en moins d’une demi-seconde', () => {
   const [, ms] = mesurer(() => compterEtiquettes(m.lecture('proprietaire')));
   console.log(`étiquettes : ${ms.toFixed(0)} ms`);
   expect(ms).toBeLessThan(500);
+  const [, duree] = mesurer(() => compterFiches(m.lecture('proprietaire'), { recherche: 'atelier' }));
+  expect(duree).toBeLessThan(500);
 });
 
 it('trouve « été à l’atelier » sans les accents', () => {

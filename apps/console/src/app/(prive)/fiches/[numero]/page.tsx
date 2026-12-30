@@ -7,6 +7,8 @@ import { notFound } from 'next/navigation';
 import { LienBouton } from '@/composants/Bouton';
 import { Champ } from '@/composants/Champ';
 import { EtiquetteStatut } from '@/composants/Etiquette';
+import { Icone, type NomIcone } from '@/composants/Icone';
+import { IconeType } from '@/composants/IconeType';
 import { Message } from '@/composants/Message';
 import { Pagination } from '@/composants/Pagination';
 import { lireFiche } from '@/serveur/fiches';
@@ -22,9 +24,10 @@ import {
 import { Apercu, CeQuEteindreNeRetirePas, Defilant } from '../Apercu';
 import s from '../fiches.module.css';
 import { Geste } from '../Geste';
+import { Chemin, Lecture, Repli, type Etape } from '../Lecture';
 import { apercuPublic, contexte, estRetenue, raisons, reviendraientSiDesarchivee } from '../regles';
 import {
-  NIVEAUX_ECRITS, PHRASE_REMPLACEMENT, PUBLICS_ECRITS, RAPPEL_SITE, gesteEcrit, jourEcrit, momentEcrit,
+  NIVEAUX_CLAIRS, NIVEAUX_ECRITS, PHRASE_REMPLACEMENT, PUBLICS_ECRITS, RAPPEL_SITE, gesteEcrit, jourEcrit, momentEcrit,
 } from '../textes';
 
 export const metadata: Metadata = { title: 'Fiche' };
@@ -103,16 +106,18 @@ export default async function Page({
   const aConfirmer = premiere && bloque.length === 1;
   const gestePrincipal = peutValider ? 'valider' : peutAllumer ? 'allumer' : aConfirmer ? 'confirmer' : 'modifier';
 
+  // Le titre public et le texte sont montrés à part : ici, le reste, et seulement s'il est rempli.
+  // Quand il ne manque que du temps, rien n'est à corriger : « Modifier » ne se met pas en avant.
+  const attendre = bloque.length > 0 && bloque.every((b) => b.jusquAu !== undefined);
+  const enAvant = gestePrincipal === 'modifier' && !f.allumee && !attendre;
   const rubriques: [string, string | null][] = [
+    ['Résumé pour vous', f.resume],
     ['Titre public', f.titrePublic],
-    ['Résumé', f.resume],
-    ['Source', f.source],
-    ['Auteur', f.auteur],
-    ['Date de l’événement', f.dateEvenement && jourEcrit(f.dateEvenement)],
-    ['Lien', f.lien],
-    ['Publics', f.publics.map((p) => PUBLICS_ECRITS[p]).join(', ')],
-    ['Étiquettes', f.etiquettes.join(', ')],
+    ['Pour qui', f.publics.map((p) => PUBLICS_ECRITS[p]).join(', ')],
     ['Supports', f.supports.join(', ')],
+    ['Étiquettes', f.etiquettes.join(', ')],
+    ['Source', f.source],
+    ['Rappel', f.rappelLe && jourEcrit(f.rappelLe)],
     ['Contenu de tiers', f.droits.contenuDeTiers ? 'Oui' : null],
     ['Titulaire des droits', f.droits.titulaire],
     ['Usage permis', f.droits.usagePermis],
@@ -123,97 +128,177 @@ export default async function Page({
     ['Réponses requises', f.reponsesRequises.join(', ')],
     ['Signal', f.signal],
     ['Risque', f.risque],
+    // Sans texte, l'aperçu ne les montre pas : elles gardent leur place ici.
+    ...(f.versions.length === 0
+      ? ([
+          ['Auteur', f.auteur],
+          ['Date de l’événement', f.dateEvenement && jourEcrit(f.dateEvenement)],
+          ['Lien', f.lien],
+        ] as [string, string | null][])
+      : []),
   ];
   const remplies = rubriques.filter(([, valeur]) => valeur);
 
+  const etat: { titre: string; icone: NomIcone; ton: string } = archivee
+    ? { titre: 'Archivée', icone: 'archive', ton: 'archive' }
+    : f.allumee
+      ? retenue
+        ? { titre: 'Allumée, mais retenue', icone: 'retenue', ton: 'retenue' }
+        : { titre: 'Allumée', icone: 'allume', ton: 'allumee' }
+      : bloque.length > 0
+        ? { titre: 'Pas allumée', icone: 'eteint', ton: 'eteinte' }
+        : { titre: 'Prête à allumer', icone: 'pret', ton: 'prete' };
+  const sansTexte = f.versions.length === 0;
+  const etapes: { nom: string; icone: NomIcone; etat: Etape }[] = [
+    { nom: 'Écrite', icone: 'modifier', etat: sansTexte ? 'en_cours' : 'faite' },
+    { nom: 'Validée', icone: 'a_valider', etat: attente ? 'en_cours' : validee ? 'faite' : 'a_venir' },
+    {
+      nom: 'Allumée',
+      icone: f.niveau === 'jamais' ? 'jamais' : 'allume',
+      etat: f.allumee ? (retenue ? 'arretee' : 'faite') : f.niveau === 'jamais' ? 'arretee' : validee && !attente ? 'en_cours' : 'a_venir',
+    },
+  ];
+
   return (
     <>
-      <p>
-        <Link className={s.liens} href="/bibliotheque">
-          Retour aux fiches
-        </Link>
-      </p>
-      <div>
-        <h1>{f.titre}</h1>
-        <p className={s.doux}>
-          {f.numero} · {type} · Niveau : {NIVEAUX_ECRITS[f.niveau].toLowerCase()}
-        </p>
-      </div>
+      <LienBouton variante="discret" icone="retour" href="/bibliotheque" className={s.retour}>
+        Retour aux fiches
+      </LienBouton>
+      <header className={s.entete}>
+        <IconeType type={f.type} taille="l" />
+        <div>
+          <h1 data-long={f.titre.length > 120 || undefined}>{f.titre}</h1>
+          <p>
+            <span>{type}</span>
+            <span>
+              <Icone nom={f.niveau} taille={16} />
+              {NIVEAUX_CLAIRS[f.niveau].mots}
+            </span>
+            <span>{f.numero}</span>
+          </p>
+        </div>
+      </header>
       {fait && FAITS[fait] && <Message ton="succes">{FAITS[fait]}</Message>}
 
-      <section className={s.carte} aria-labelledby="etat">
-        <div className="rangee">
-          <h2 id="etat">
-            {archivee
-              ? 'Archivée'
-              : f.allumee
-                ? retenue
-                  ? 'Allumée, mais retenue'
-                  : 'Allumée'
-                : bloque.length > 0
-                  ? 'Pas allumée'
-                  : 'Prête à allumer'}
-          </h2>
-          {!f.allumee && !archivee && <EtiquetteStatut statut={statut(f)} />}
-        </div>
-        {archivee && <p>Archivée le {momentEcrit(f.archiveeLe!)}. Elle n’apparaît plus dans les listes.</p>}
-        {archivee && proprietaire && (
-          <Geste
-            key={cle('desarchiver')}
-            action={desarchiverFiche}
-            champs={base}
-            libelle="Désarchiver"
-            confirmation={{
-              titre: 'Désarchiver cette fiche ?',
-              confirmer: 'Oui, désarchiver',
-              contenu: (
+      <div className={s.vue}>
+        <div className={s.cote}>
+          <section className={s.etat} aria-labelledby="etat" data-ton={etat.ton}>
+            <div className={s.bandeau}>
+              <Icone nom={etat.icone} taille={26} />
+              <h2 id="etat">{etat.titre}</h2>
+              {!f.allumee && !archivee && <EtiquetteStatut statut={statut(f)} />}
+            </div>
+            {!archivee && <Chemin etapes={etapes} />}
+            {archivee && <p>Depuis le {momentEcrit(f.archiveeLe!)}. Elle n’apparaît plus dans les listes.</p>}
+            {!archivee && f.allumee && !retenue && (
+              <p>Ses mots validés sont publics{f.allumeeLe ? ` depuis le ${momentEcrit(f.allumeeLe)}` : ''}.</p>
+            )}
+            {!archivee && f.allumee && retenue && (
+              <>
+                <p>Elle ne sort plus pour le moment. {RAPPEL_SITE}</p>
+                {bloque.length > 0 ? <Raisons liste={bloque} /> : <p>La raison n’est visible que par le propriétaire.</p>}
+              </>
+            )}
+            {!archivee && !f.allumee && bloque.length > 0 && (
+              <>
+                <h3>Ce qui bloque</h3>
+                <Raisons liste={bloque} />
+                {premiere && !aConfirmer && <p>Réglez d’abord les autres raisons. La première confirmation viendra ensuite.</p>}
+              </>
+            )}
+            {!archivee && !f.allumee && bloque.length === 0 && <p>Rien ne bloque. Rien ne sort sans votre geste.</p>}
+            {f.allumee && dependants.length > 0 && (
+              <p className={s.doux}>Des fiches allumées dépendent d’elle : {dependants.join(', ')}.</p>
+            )}
+          </section>
+
+          {!f.allumee && f.eteinteLe && (aNettoyer.length > 0 || dependants.length > 0) && (
+            <section className={s.nettoyer} aria-labelledby="nettoyer">
+              <h2 id="nettoyer">
+                <Icone nom="alerte" />À nettoyer
+              </h2>
+              {aNettoyer.length > 0 && (
                 <>
-                  <p>Elle revient dans les listes, éteinte. Elle ne se rallume pas.</p>
-                  {reviendraient.length > 0 && (
-                    <p>
-                      <strong>Attention :</strong> des fiches allumées, retenues à cause d’elle, sortiraient de nouveau dans
-                      l’export : {reviendraient.join(', ')}. Éteignez-les d’abord si vous ne le voulez pas.
-                    </p>
-                  )}
+                  <p>Ces mots sont encore ici. Retirez-les à la main.</p>
+                  <ul className={s.raisons}>
+                    {aNettoyer.map((u) => (
+                      <li key={u.id}>
+                        <strong>{u.support}</strong>, le {jourEcrit(u.sortiLe)}
+                        {u.tiersNonMaitrise && ' (chez un tiers, non maîtrisé)'}
+                        {u.lien && (
+                          <a href={u.lien} rel="noreferrer noopener" target="_blank">
+                            {u.lien}
+                          </a>
+                        )}
+                      </li>
+                    ))}
+                  </ul>
                 </>
-              ),
-            }}
-          />
-        )}
-        {!archivee && f.allumee && !retenue && (
-          <p>
-            Ses mots validés sortent dans l’export{f.allumeeLe ? ` depuis le ${momentEcrit(f.allumeeLe)}` : ''}.
-          </p>
-        )}
-        {!archivee && f.allumee && retenue && (
-          <>
-            <p>Elle ne sort pas dans l’export pour le moment. {RAPPEL_SITE}</p>
-            {bloque.length > 0 ? <Raisons liste={bloque} /> : <p>La raison n’est visible que par le propriétaire.</p>}
-          </>
-        )}
-        {!archivee && !f.allumee && bloque.length > 0 && (
-          <>
-            <p>Ce qui bloque :</p>
-            <Raisons liste={bloque} />
-            {premiere && !aConfirmer && <p>Réglez d’abord les autres raisons. La première confirmation viendra ensuite.</p>}
-          </>
-        )}
-        {!archivee && !f.allumee && bloque.length === 0 && <p>Rien ne bloque. Rien ne sort tant que vous n’allumez pas.</p>}
-        {peutValider && (
-          <p>
-            <a className={s.liens} href="#attente">
-              Étape suivante : relire le texte en attente, puis valider les mots.
-            </a>
-          </p>
-        )}
-        {!archivee && (
-          <div className="rangee">
-            {peutAllumer && apercu && (
+              )}
+              {dependants.length > 0 && (
+                <>
+                  <p>Ces fiches allumées dépendent d’elle. Elles ne sortent plus.</p>
+                  <ul className={s.raisons}>
+                    {dependants.map((n) => (
+                      <li key={n}>
+                        <Link href={adresse(n)}>{n}</Link>
+                      </li>
+                    ))}
+                  </ul>
+                </>
+              )}
+            </section>
+          )}
+
+          <div className={s.gestes}>
+            {archivee && proprietaire && (
+              <Geste
+                key={cle('desarchiver')}
+                action={desarchiverFiche}
+                champs={base}
+                libelle="Désarchiver"
+                icone="restaurer"
+                confirmation={{
+                  titre: 'Désarchiver cette fiche ?',
+                  confirmer: 'Oui, désarchiver',
+                  contenu: (
+                    <>
+                      <p>Elle revient dans les listes, éteinte. Elle ne se rallume pas.</p>
+                      {reviendraient.length > 0 && (
+                        <p>
+                          <strong>Attention :</strong> des fiches allumées, retenues à cause d’elle, sortiraient de nouveau
+                          dans l’export : {reviendraient.join(', ')}. Éteignez-les d’abord si vous ne le voulez pas.
+                        </p>
+                      )}
+                    </>
+                  ),
+                }}
+              />
+            )}
+            {peutValider && (
+              <Geste
+                key={cle('valider')}
+                action={validerMots}
+                champs={[...base, ['version', String(attente.numero)], ...(f.allumee ? [['confirme', 'oui'] as [string, string]] : [])]}
+                libelle="Valider les mots"
+                variante="principal"
+                icone="coche"
+                grand
+                confirmation={
+                  f.allumee
+                    ? { titre: 'Remplacer les mots publics ?', confirmer: 'Oui, valider', contenu: <p>{PHRASE_REMPLACEMENT}</p> }
+                    : undefined
+                }
+              />
+            )}
+            {!archivee && peutAllumer && apercu && (
               <Geste
                 key={cle('allumer')}
                 action={allumerFiche}
                 champs={base}
                 libelle="Allumer"
+                icone="allume"
+                grand={gestePrincipal === 'allumer'}
                 variante={gestePrincipal === 'allumer' ? 'principal' : 'secondaire'}
                 confirmation={{
                   titre: f.niveau === 'plus_tard' ? 'Seconde confirmation : allumer ?' : 'Allumer cette fiche ?',
@@ -228,235 +313,214 @@ export default async function Page({
                 }}
               />
             )}
-            {aConfirmer && (
+            {!archivee && aConfirmer && (
               <Geste
                 key={cle('confirmer')}
                 action={confirmerUnePremiereFois}
                 champs={base}
                 libelle="Confirmer une première fois"
+                icone="plus_tard"
+                grand={gestePrincipal === 'confirmer'}
                 variante={gestePrincipal === 'confirmer' ? 'principal' : 'secondaire'}
               />
             )}
             {proprietaire && f.allumee && (
-              <Geste key={cle('eteindre')} action={eteindreFiche} champs={[['numero', f.numero]]} libelle="Éteindre" variante="danger" />
-            )}
-            <LienBouton variante={gestePrincipal === 'modifier' ? 'principal' : 'secondaire'} href={`${adresse(f.numero)}/modifier`}>
-              Modifier la fiche
-            </LienBouton>
-          </div>
-        )}
-        {f.allumee && dependants.length > 0 && (
-          <p className={s.doux}>Des fiches allumées dépendent d’elle : {dependants.join(', ')}.</p>
-        )}
-      </section>
-
-      {!f.allumee && f.eteinteLe && (aNettoyer.length > 0 || dependants.length > 0) && (
-        <section className={s.carte} aria-labelledby="nettoyer">
-          <h2 id="nettoyer">À nettoyer</h2>
-          {aNettoyer.length > 0 && (
-            <>
-              <p>Ces mots sont sortis ici. Retirez-les à la main.</p>
-              <ul className={s.raisons}>
-                {aNettoyer.map((u) => (
-                  <li key={u.id}>
-                    {u.support}, le {jourEcrit(u.sortiLe)}
-                    {u.lien && (
-                      <>
-                        {' : '}
-                        <a href={u.lien} rel="noreferrer noopener" target="_blank">
-                          {u.lien}
-                        </a>
-                      </>
-                    )}
-                    {u.tiersNonMaitrise && ' (chez un tiers, non maîtrisé)'}
-                  </li>
-                ))}
-              </ul>
-            </>
-          )}
-          {dependants.length > 0 && (
-            <>
-              <p>Ces fiches allumées dépendent d’elle. Elles ne sortent plus tant qu’elle est éteinte.</p>
-              <ul className={s.raisons}>
-                {dependants.map((n) => (
-                  <li key={n}>
-                    <Link href={adresse(n)}>{n}</Link>
-                  </li>
-                ))}
-              </ul>
-            </>
-          )}
-        </section>
-      )}
-
-      <div className={s.cote}>
-        <section className={s.carte} aria-labelledby="valide">
-          <h2 id="valide">Texte public validé</h2>
-          {validee ? (
-            <>
-              <p className={s.doux}>
-                Version {validee.numero}, validée le {momentEcrit(validee.valideeLe!)}
-              </p>
-              <p className={s.mots}>{validee.textePublic}</p>
-            </>
-          ) : (
-            <p>Aucun texte validé.</p>
-          )}
-        </section>
-        {attente && (
-          <section className={s.carte} id="attente" aria-labelledby="titre-attente">
-            <h2 id="titre-attente">Texte en attente</h2>
-            <p className={s.doux}>
-              Version {attente.numero}, écrite le {momentEcrit(attente.creeeLe)}
-            </p>
-            <p className={s.mots}>{attente.textePublic}</p>
-            {peutValider && (
               <Geste
-                key={cle('valider')}
-                action={validerMots}
-                champs={[...base, ['version', String(attente.numero)], ...(f.allumee ? [['confirme', 'oui'] as [string, string]] : [])]}
-                libelle="Valider les mots"
-                variante="principal"
-                confirmation={
-                  f.allumee
-                    ? { titre: 'Remplacer les mots publics ?', confirmer: 'Oui, valider', contenu: <p>{PHRASE_REMPLACEMENT}</p> }
-                    : undefined
-                }
+                key={cle('eteindre')}
+                action={eteindreFiche}
+                champs={[['numero', f.numero]]}
+                libelle="Éteindre"
+                icone="eteindre"
+                grand={gestePrincipal !== 'valider'}
+                variante="danger"
               />
             )}
-          </section>
-        )}
-      </div>
-
-      {remplies.length > 0 && (
-        <section className={s.carte} aria-labelledby="rubriques">
-          <h2 id="rubriques">La fiche</h2>
-          <dl className={s.details}>
-            {remplies
-              .map(([nom, valeur]) => (
-                <div key={nom} className={s.contents}>
-                  <dt>{nom}</dt>
-                  <dd>{valeur}</dd>
-                </div>
-              ))}
-          </dl>
-        </section>
-      )}
-
-      {!archivee && (
-        <details className={s.repli}>
-          <summary>{proprietaire ? 'Niveau, rappel, partage, archive' : 'Rappel'}</summary>
-          <div className={s.dedans}>
-            {proprietaire && (
-              <>
-                <h3 className={s.titre}>Niveau : {NIVEAUX_ECRITS[f.niveau].toLowerCase()}</h3>
-                <div className="rangee">
-                  {NIVEAUX.filter((n) => n !== f.niveau).map((n) => {
-                    const permis = peutChangerNiveau(f, n, role);
-                    if (permis.ok) {
-                      return (
-                        <Geste
-                          key={cle(n)}
-                          action={changerLeNiveau}
-                          champs={[...base, ['niveau', n]]}
-                          libelle={`Passer à « ${NIVEAUX_ECRITS[n].toLowerCase()} »`}
-                        />
-                      );
-                    }
-                    // Le voisin refusé explique pourquoi ; les autres niveaux sont à plus d'un cran.
-                    return permis.blocages[0]?.code === 'niveau_non_voisin' ? null : (
-                      <p key={n} className={s.doux}>
-                        {permis.blocages[0]?.message}
-                      </p>
-                    );
-                  })}
-                </div>
-              </>
-            )}
-            <Geste key={cle('rappel')} action={programmerRappel} champs={base} libelle="Enregistrer le rappel">
-              <Champ
-                libelle="Me le rappeler le"
-                aide="Un simple rappel. Rien ne s’allumera tout seul."
-                type="date"
-                name="rappelLe"
-                defaultValue={f.rappelLe ?? ''}
-              />
-            </Geste>
-            {proprietaire && (
-              <>
-                <p>{f.partageeAvecAssistant ? 'Partagée avec l’assistant.' : 'Pas partagée exprès avec l’assistant.'}</p>
-                <Geste
-                  key={cle('partage')}
-                  action={partagerFiche}
-                  champs={[...base, ['partager', f.partageeAvecAssistant ? 'non' : 'oui']]}
-                  libelle={f.partageeAvecAssistant ? 'Ne plus partager' : 'Partager avec l’assistant'}
-                />
-                {f.allumee ? (
-                  <p className={s.doux}>Éteignez la fiche avant de l’archiver.</p>
-                ) : (
-                  <Geste
-                    key={cle('archiver')}
-                    action={archiverFiche}
-                    champs={base}
-                    libelle="Archiver"
-                    confirmation={{
-                      titre: 'Archiver cette fiche ?',
-                      confirmer: 'Oui, archiver',
-                      contenu: <p>Elle quittera les listes. Rien n’est supprimé.</p>,
-                    }}
-                  />
-                )}
-              </>
+            {!archivee && (
+              <LienBouton
+                variante={enAvant ? 'principal' : 'secondaire'}
+                grand={enAvant}
+                icone="modifier"
+                href={`${adresse(f.numero)}/modifier`}
+              >
+                {sansTexte ? 'Écrire le texte' : 'Modifier la fiche'}
+              </LienBouton>
             )}
           </div>
-        </details>
-      )}
+        </div>
 
-      <details className={s.repli}>
-        <summary>Versions du texte ({f.versions.length})</summary>
-        <div className={s.dedans}>
-          {f.versions.length === 0 && <p>Pas encore de texte.</p>}
-          <ul className={s.liste}>
-            {[...f.versions].reverse().map((v, i) => (
-              <li key={v.numero}>
-                <div className={s.grandit}>
-                  <strong>Version {v.numero}</strong>{' '}
-                  <span className={s.doux}>
-                    {momentEcrit(v.creeeLe)} · {v.valideeLe ? 'validée' : 'non validée'}
-                  </span>
-                  <p className={s.mots}>{v.textePublic}</p>
-                </div>
-                {i > 0 && !archivee && (
-                  <Geste
-                    key={cle(`v${v.numero}`)}
-                    action={reprendreVersion}
-                    champs={[...base, ['version', String(v.numero)]]}
-                    libelle={`Reprendre la version ${v.numero}`}
-                  />
+        <div className={s.principal}>
+          {attente && (
+            <Lecture
+              id="attente"
+              ton="attente"
+              icone="a_valider"
+              repere="Texte en attente"
+              detail={`Écrit le ${momentEcrit(attente.creeeLe)}. Personne ne le voit encore.`}
+              fiche={f}
+              texte={attente.textePublic}
+            />
+          )}
+          {validee && (
+            <Lecture
+              id="valide"
+              ton={f.allumee && !retenue ? 'public' : 'valide'}
+              icone={f.allumee && !retenue ? 'allume' : 'pret'}
+              repere={f.allumee && !retenue ? 'Ce que tout le monde peut lire' : 'Texte validé'}
+              detail={`Validé le ${momentEcrit(validee.valideeLe!)}.`}
+              fiche={f}
+              texte={validee.textePublic}
+            />
+          )}
+          {sansTexte && (
+            <section className={s.sansTexte}>
+              <Icone nom="modifier" taille={30} />
+              <h2>Pas encore de texte</h2>
+              <p>Écrivez les mots exacts que les autres liront.</p>
+            </section>
+          )}
+
+          {remplies.length > 0 && (
+            <section className={s.carte} aria-labelledby="rubriques">
+              <h2 id="rubriques">La fiche</h2>
+              <dl className={s.rubriques}>
+                {remplies.map(([nom, valeur]) => (
+                  <div key={nom} data-large={valeur!.length > 60 || undefined}>
+                    <dt>{nom}</dt>
+                    <dd>{valeur}</dd>
+                  </div>
+                ))}
+              </dl>
+            </section>
+          )}
+
+          <div className={s.replis}>
+            {!archivee && (
+              <Repli icone="reglages" titre={proprietaire ? 'Niveau, rappel, partage, archive' : 'Rappel'}>
+                {proprietaire && (
+                  <section>
+                    <h3>Niveau : {NIVEAUX_ECRITS[f.niveau].toLowerCase()}</h3>
+                    <p className={s.doux}>
+                      {NIVEAUX_CLAIRS[f.niveau].mots}. {NIVEAUX_CLAIRS[f.niveau].explication}
+                    </p>
+                    <ol className={s.crans} aria-hidden="true">
+                      {NIVEAUX.map((n) => (
+                        <li key={n} data-ici={n === f.niveau || undefined}>
+                          <Icone nom={n} taille={18} />
+                          {NIVEAUX_CLAIRS[n].mots}
+                        </li>
+                      ))}
+                    </ol>
+                    <div className="rangee">
+                      {NIVEAUX.filter((n) => n !== f.niveau).map((n) => {
+                        const permis = peutChangerNiveau(f, n, role);
+                        if (permis.ok) {
+                          return (
+                            <Geste
+                              key={cle(n)}
+                              action={changerLeNiveau}
+                              champs={[...base, ['niveau', n]]}
+                              libelle={`Passer à « ${NIVEAUX_ECRITS[n].toLowerCase()} »`}
+                            />
+                          );
+                        }
+                        // Le voisin refusé explique pourquoi ; les autres niveaux sont à plus d'un cran.
+                        return permis.blocages[0]?.code === 'niveau_non_voisin' ? null : (
+                          <p key={n} className={s.doux}>
+                            {permis.blocages[0]?.message}
+                          </p>
+                        );
+                      })}
+                    </div>
+                  </section>
                 )}
-              </li>
-            ))}
-          </ul>
-        </div>
-      </details>
+                <section>
+                  <Geste key={cle('rappel')} action={programmerRappel} champs={base} libelle="Enregistrer le rappel" icone="rappel">
+                    <Champ
+                      libelle="Me le rappeler le"
+                      aide="Un simple rappel. Rien ne s’allumera tout seul."
+                      type="date"
+                      name="rappelLe"
+                      defaultValue={f.rappelLe ?? ''}
+                    />
+                  </Geste>
+                </section>
+                {proprietaire && (
+                  <>
+                    <section>
+                      <p>{f.partageeAvecAssistant ? 'Partagée avec l’assistant.' : 'Pas partagée exprès avec l’assistant.'}</p>
+                      <Geste
+                        key={cle('partage')}
+                        action={partagerFiche}
+                        champs={[...base, ['partager', f.partageeAvecAssistant ? 'non' : 'oui']]}
+                        libelle={f.partageeAvecAssistant ? 'Ne plus partager' : 'Partager avec l’assistant'}
+                        icone="equipe"
+                      />
+                    </section>
+                    <section>
+                      {f.allumee ? (
+                        <p className={s.doux}>Éteignez la fiche avant de l’archiver.</p>
+                      ) : (
+                        <Geste
+                          key={cle('archiver')}
+                          action={archiverFiche}
+                          champs={base}
+                          libelle="Archiver"
+                          icone="archive"
+                          confirmation={{
+                            titre: 'Archiver cette fiche ?',
+                            confirmer: 'Oui, archiver',
+                            contenu: <p>Elle quittera les listes. Rien n’est supprimé.</p>,
+                          }}
+                        />
+                      )}
+                    </section>
+                  </>
+                )}
+              </Repli>
+            )}
 
-      <details className={s.repli} open={histoire !== undefined || undefined}>
-        <summary>Historique</summary>
-        <div className={s.dedans}>
-          {journal.total === 0 && <p>Rien à montrer pour le moment.</p>}
-          <ul className={s.liste}>
-            {journal.elements.map((l) => (
-              <li key={l.id}>
-                <span>{gesteEcrit(l.action)}</span>
-                <span className={s.doux}>
-                  {momentEcrit(l.le)} · {l.auteur}
-                </span>
-              </li>
-            ))}
-          </ul>
-          <Pagination page={journal.page} pages={journal.pages} adresse={(n) => `${adresse(f.numero)}?histoire=${n}`} />
+            <Repli icone="versions" titre={`Versions du texte (${f.versions.length})`}>
+              {f.versions.length === 0 && <p>Pas encore de texte.</p>}
+              <ul className={s.liste}>
+                {[...f.versions].reverse().map((v, i) => (
+                  <li key={v.numero}>
+                    <div className={s.grandit}>
+                      <strong>Version {v.numero}</strong>{' '}
+                      <span className={s.doux}>
+                        {momentEcrit(v.creeeLe)} · {v.valideeLe ? 'validée' : 'non validée'}
+                      </span>
+                      <p className={s.motsCourts}>{v.textePublic}</p>
+                    </div>
+                    {i > 0 && !archivee && (
+                      <Geste
+                        key={cle(`v${v.numero}`)}
+                        action={reprendreVersion}
+                        champs={[...base, ['version', String(v.numero)]]}
+                        libelle={`Reprendre la version ${v.numero}`}
+                      />
+                    )}
+                  </li>
+                ))}
+              </ul>
+            </Repli>
+
+            <Repli icone="historique" titre="Historique" ouvert={histoire !== undefined}>
+              {journal.total === 0 && <p>Rien à montrer pour le moment.</p>}
+              <ul className={s.liste}>
+                {journal.elements.map((l) => (
+                  <li key={l.id}>
+                    <span>{gesteEcrit(l.action)}</span>
+                    <span className={s.doux}>
+                      {momentEcrit(l.le)} · {l.auteur}
+                    </span>
+                  </li>
+                ))}
+              </ul>
+              <Pagination page={journal.page} pages={journal.pages} adresse={(n) => `${adresse(f.numero)}?histoire=${n}`} />
+            </Repli>
+          </div>
         </div>
-      </details>
+      </div>
     </>
   );
 }

@@ -93,8 +93,20 @@ export const test = origine.extend<Outils>({
 
 /** À appeler sur chaque écran : capture, accessibilité, et rien qui dépasse en largeur. */
 export async function regarder(page: Page, nom: string) {
+  // Un message arrive en fondu : mesuré en route, son contraste serait faux.
+  await page.evaluate(() => Promise.allSettled(document.getAnimations().map((a) => a.finished)).then(() => undefined));
   await page.screenshot({ path: `captures/${test.info().project.name}-${nom}.png`, fullPage: true });
   const { violations } = await new AxeBuilder({ page }).analyze();
   expect(violations.map((v) => `${v.id} : ${v.nodes.map((n) => n.target.join(' ')).join(', ')}`)).toEqual([]);
   expect(await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)).toBeLessThanOrEqual(0);
+}
+
+/** Le type d'une fiche se choisit parmi les tuiles. */
+export async function choisirType(page: Page, code: string) {
+  await page.locator(`input[name="type"][value="${code}"]`).check();
+}
+
+/** Tout ce qui n'est ni le type, ni le titre, ni le texte. */
+export async function ouvrirPrecisions(page: Page) {
+  await page.getByText('Ajouter des précisions', { exact: true }).click();
 }
