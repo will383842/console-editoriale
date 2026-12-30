@@ -4,6 +4,7 @@
  */
 import { Server, type IncomingMessage, type ServerResponse } from 'node:http';
 import type { Base } from './base';
+import { enHttps, lireJeton } from './cookie';
 import { lireSession } from './sessions';
 
 /** Sans session : connexion, premier démarrage, invitation. De tout petits formulaires. */
@@ -20,7 +21,8 @@ function taille({ headers }: IncomingMessage): number {
 function permis(base: Base, requete: IncomingMessage): boolean {
   const octets = taille(requete);
   if (octets <= SANS_SESSION_MAX) return true;
-  const jeton = /(?:^|;)\s*session=([^;]*)/.exec(requete.headers.cookie ?? '')?.[1];
+  const annonce = requete.headers['x-forwarded-proto'];
+  const jeton = lireJeton(requete.headers.cookie, enHttps(Array.isArray(annonce) ? annonce[0] : annonce));
   const role = lireSession(base.db, jeton)?.compte.role;
   return role === 'proprietaire' || (role !== undefined && octets <= AUTRE_ROLE_MAX);
 }
