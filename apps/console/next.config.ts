@@ -9,6 +9,8 @@ const config: NextConfig = {
   outputFileTracingExcludes: { '/*': ['./donnees/**/*', './tests/**/*'] },
   transpilePackages: ['@console/noyau', '@console/donnees'],
   poweredByHeader: false,
+  // Aucun optimiseur d'image : il garderait en cache des images réservées à une session.
+  images: { unoptimized: true },
   // Next ne doit ni créer ni modifier de consignes pour agents (AGENTS.md).
   agentRules: false,
   experimental: {
@@ -30,6 +32,12 @@ const config: NextConfig = {
           { key: 'Permissions-Policy', value: 'camera=(), microphone=(), geolocation=()' },
         ],
       },
+      // Ajouter et modifier marchent sans JavaScript : le navigateur doit alors dire d'où vient
+      // l'envoi. « same-origin » le dit à la console seule, jamais à un autre site.
+      ...['/bibliotheque/ajouter', '/fiches/:numero/modifier'].map((source) => ({
+        source,
+        headers: [{ key: 'Referrer-Policy', value: 'same-origin' }],
+      })),
     ];
   },
 };

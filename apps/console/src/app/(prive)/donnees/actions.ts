@@ -4,7 +4,7 @@ import { redirect } from 'next/navigation';
 import { base, demandeCourante, retirerJeton } from '@/serveur/next';
 import { pluriel } from './dates';
 import { creerCopie, exporterComplet, exporterPublic, exporterTableau, type Fichier } from './serveur/export';
-import { apercuImport, importer, IMPORT_MAX, type ApercuEcran, type ChoixImport } from './serveur/import';
+import { apercuImport, importer, preparerImagesImport, IMPORT_MAX, type ApercuEcran, type ChoixImport } from './serveur/import';
 import { lireFichier, lireTexte, repondre, type Reponse } from './serveur/reponse';
 import {
   annulerRestauration,
@@ -49,16 +49,22 @@ const choix = (f: FormData): ChoixImport => ({
 });
 
 export async function voirImport(formulaire: FormData): Promise<Reponse<ApercuEcran>> {
-  return repondre(async () => ({
-    donnees: apercuImport(...(await ici()), await lireFichier(formulaire, IMPORT_MAX), choix(formulaire)),
-  }));
+  return repondre(async () => {
+    const octets = await lireFichier(formulaire, IMPORT_MAX);
+    const [b, demande] = await ici();
+    const images = await preparerImagesImport(b, demande, octets);
+    return { donnees: apercuImport(b, demande, octets, choix(formulaire), images) };
+  });
 }
 
 export async function faireImport(formulaire: FormData): Promise<Reponse> {
   return repondre(async () => {
     const octets = await lireFichier(formulaire, IMPORT_MAX);
     const [b, demande] = await ici();
-    const { creees, remplacees } = importer(b, demande, octets, choix(formulaire), lireTexte(formulaire, 'empreinte'));
+    const images = await preparerImagesImport(b, demande, octets);
+    const { creees, remplacees } = importer(
+      b, demande, octets, choix(formulaire), lireTexte(formulaire, 'empreinte'), images,
+    );
     const parties = [
       creees && pluriel(creees, 'fiche ajoutée', 'fiches ajoutées'),
       remplacees && pluriel(remplacees, 'fiche remplacée', 'fiches remplacées'),

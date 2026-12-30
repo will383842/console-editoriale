@@ -14,7 +14,7 @@ function hote(lien: string): string {
 
 /** Le texte public, mis en page comme un lecteur le verra. */
 export function Lecture({
-  id, repere, icone, detail, fiche, texte, ton,
+  id, repere, icone, detail, fiche, texte, ton, image,
 }: {
   id: string;
   repere: string;
@@ -23,6 +23,8 @@ export function Lecture({
   fiche: Pick<Fiche, 'titrePublic' | 'auteur' | 'dateEvenement' | 'lien'>;
   texte: string;
   ton: 'attente' | 'public' | 'valide';
+  /** L'image de cette version, au-dessus des mots. */
+  image?: ReactNode;
 }) {
   const signature = [fiche.auteur, fiche.dateEvenement && jourEcrit(fiche.dateEvenement)].filter(Boolean).join(' · ');
   return (
@@ -34,8 +36,9 @@ export function Lecture({
         </h2>
         <p>{detail}</p>
       </header>
+      {image}
       {fiche.titrePublic ? <p className={s.titrePublic} data-long={fiche.titrePublic.length > 120 || undefined}>{fiche.titrePublic}</p> : <p className={s.sansTitre}>Sans titre public</p>}
-      <p className={s.mots}>{texte}</p>
+      {texte === '' && image ? <p className={s.sansTitre}>Pas de texte public.</p> : <p className={s.mots}>{texte}</p>}
       {(signature || fiche.lien) && (
         <footer>
           {signature && <span>{signature}</span>}

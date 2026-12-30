@@ -71,6 +71,11 @@ jobs:
           }
           Essayer demarrer.ps1 -SansNavigateur
           if (-not (Repond)) { throw 'La console ne répond pas.' }
+          # La bibliothèque d'images doit se charger depuis la sortie autonome.
+          Push-Location apps\console\.next\standalone\apps\console
+          node -e "require('sharp')"
+          if ($LASTEXITCODE -ne 0) { throw 'sharp ne se charge pas.' }
+          Pop-Location
           $premier = (Get-Content apps\console\donnees\console.pid)[0]
           Essayer demarrer.ps1 -SansNavigateur
           if ((Get-Content apps\console\donnees\console.pid)[0] -ne $premier) { throw 'Deux consoles démarrées.' }

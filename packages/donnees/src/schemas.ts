@@ -21,6 +21,8 @@ const sansDoublon = <T extends z.ZodType>(element: T, max: number) =>
     .max(max)
     .refine((l) => new Set(l.map((x) => String(x).toLowerCase())).size === l.length, 'Un élément est en double.');
 
+export const empreinte = z.string().regex(/^[a-f0-9]{64}$/, 'Empreinte d’image non reconnue.');
+
 export const version: z.ZodType<Version> = z.strictObject({
   numero: z.int().positive(),
   textePublic: texte(LONG),
@@ -28,6 +30,7 @@ export const version: z.ZodType<Version> = z.strictObject({
   creeePar: requis(),
   valideeLe: instant.nullable(),
   valideePar: facultatif(),
+  image: empreinte.nullable().optional(),
 });
 
 export const champsFiche = {

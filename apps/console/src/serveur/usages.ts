@@ -11,7 +11,8 @@ const nouvelUsage = z.strictObject({
   versionNumero: z.int().positive(),
   support: z.string().trim().min(1, 'Choisissez un support.').max(60),
   lien: schemas.lien.nullable(),
-  texteExact: z.string().min(1).max(100_000),
+  // Vide seulement pour une image seule : contrôlé plus bas.
+  texteExact: z.string().max(100_000),
   sortiLe: schemas.jour,
   tiersNonMaitrise: z.boolean(),
 });
@@ -72,8 +73,12 @@ export function ajouterUsage(ecriture: Ecriture, saisie: Omit<Usage, 'id' | 'ret
     .prepare(`SELECT f.id FROM fiches f WHERE f.numero = ? AND ${conditionVisibilite(session.compte.role)}`)
     .get(u.fiche) as { id: number } | undefined;
   if (!fiche) throw new Introuvable();
-  if (!db.prepare('SELECT 1 FROM versions WHERE fiche_id = ? AND numero = ?').get(fiche.id, u.versionNumero)) {
-    throw new SaisieInvalide('Cette version n’existe pas.');
+  const version = db
+    .prepare('SELECT image FROM versions WHERE fiche_id = ? AND numero = ?')
+    .get(fiche.id, u.versionNumero) as { image: string | null } | undefined;
+  if (!version) throw new SaisieInvalide('Cette version n’existe pas.');
+  if (u.texteExact === '' && version.image === null) {
+    throw new SaisieInvalide('Le texte sorti est obligatoire.', { texteExact: 'Ce champ est obligatoire.' });
   }
   const id = randomUUID();
   db.prepare(

@@ -1,4 +1,4 @@
-/** Versions du texte public : modifier, valider, revenir en arrière. */
+/** Versions du texte public et de son image : modifier, valider, revenir en arrière. */
 import { ARCHIVEE, ROLE_INSUFFISANT, blocage, refus, succes } from './resultat';
 import type { Fiche, Instant, Resultat, Role, Version } from './types';
 
@@ -14,24 +14,40 @@ export function versionEnAttente(f: Fiche): Version | null {
   return derniere !== null && derniere.valideeLe === null ? derniere : null;
 }
 
-function ajouter(f: Fiche, textePublic: string, par: string, maintenant: Instant): Fiche {
+/** Une version sans image n'écrit pas la rubrique : les anciens fichiers restent identiques. */
+function ajouter(f: Fiche, textePublic: string, image: string | null, par: string, maintenant: Instant): Fiche {
   const numero = (plusHaute(f.versions)?.numero ?? 0) + 1;
-  const version: Version = { numero, textePublic, creeeLe: maintenant, creeePar: par, valideeLe: null, valideePar: null };
+  const version: Version = {
+    numero, textePublic, creeeLe: maintenant, creeePar: par, valideeLe: null, valideePar: null,
+    ...(image === null ? {} : { image }),
+  };
   return { ...f, versions: [...f.versions, version] };
 }
 
-export function modifierTexte(f: Fiche, texte: string, par: string, maintenant: Instant): Resultat<Fiche> {
+/** Le texte, l'image, ou les deux : une seule version en attente. Ce qui n'est pas donné est gardé. */
+export function modifierVersion(
+  f: Fiche, changement: { textePublic?: string; image?: string | null }, par: string, maintenant: Instant,
+): Resultat<Fiche> {
   if (f.archiveeLe !== null) return refus(ARCHIVEE);
-  if (plusHaute(f.versions)?.textePublic === texte) return succes(f);
-  return succes(ajouter(f, texte, par, maintenant));
+  const derniere = plusHaute(f.versions);
+  const texte = changement.textePublic ?? derniere?.textePublic ?? '';
+  const image = changement.image === undefined ? (derniere?.image ?? null) : changement.image;
+  // Sans aucune version, « aucune image » ne change rien ; un texte, même vide, en crée une.
+  const rienDeNeuf = derniere === null
+    ? changement.textePublic === undefined && image === null
+    : derniere.textePublic === texte && (derniere.image ?? null) === image;
+  return rienDeNeuf ? succes(f) : succes(ajouter(f, texte, image, par, maintenant));
 }
+
+export const modifierTexte = (f: Fiche, texte: string, par: string, maintenant: Instant): Resultat<Fiche> =>
+  modifierVersion(f, { textePublic: texte }, par, maintenant);
 
 const INCONNUE = blocage('mots_non_valides', 'Cette version n’existe pas.');
 
 export function revenirA(f: Fiche, numero: number, par: string, maintenant: Instant): Resultat<Fiche> {
   if (f.archiveeLe !== null) return refus(ARCHIVEE);
   const ancienne = f.versions.find((v) => v.numero === numero);
-  return ancienne ? succes(ajouter(f, ancienne.textePublic, par, maintenant)) : refus(INCONNUE);
+  return ancienne ? succes(ajouter(f, ancienne.textePublic, ancienne.image ?? null, par, maintenant)) : refus(INCONNUE);
 }
 
 /** `numero` est la version affichée à l'écran : elle doit être encore la dernière. */

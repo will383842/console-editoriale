@@ -169,6 +169,24 @@ try {
   });
   const apres = await connecter(navigateur, adresse, AUTRE_MOT_DE_PASSE);
   await apres.screenshot({ path: path.join(CAPTURES, 'ordinateur-service-apres-restauration.png'), fullPage: true });
+
+  etape('Ajout d’une photo : la bibliothèque d’images marche dans le conteneur');
+  await apres.goto(`${adresse}/bibliotheque/ajouter`);
+  await apres.locator('input[name="type"][value="photo"]').check();
+  await apres.getByLabel('Titre de travail').fill('Photo fictive');
+  // Un aplat bleu, fabriqué par le code : aucune photo réelle.
+  await apres.getByLabel('Choisir un fichier').setInputFiles({
+    name: 'point.png',
+    mimeType: 'image/png',
+    buffer: Buffer.from(
+      'iVBORw0KGgoAAAANSUhEUgAAAEAAAAAwCAIAAAAuKetIAAAACXBIWXMAAAPoAAAD6AG1e1JrAAAAf0lEQVRoge2SQQkAQRDDqicWzv8/kk5GGbYQAUlp+DxN6gYswPqK7ELeJXUDFmB9RXYh75K6AQuwviK7kHdJ3YAFWF+RXci7pG7AAqyvyC7kXVI3YAHWV2QX8i6pG7AA6yuyC3mX1A1YgPUV2YW8S+oGLMD6iuxC3iV1Ax4P+AFXxXzT1ohSAQAAAABJRU5ErkJggg==',
+      'base64',
+    ),
+  });
+  await apres.getByRole('button', { name: 'Ajouter la fiche' }).click();
+  const photo = apres.getByRole('img', { name: 'Photo fictive' });
+  await photo.waitFor();
+  await photo.evaluate((i: HTMLImageElement) => i.decode());
   await apres.close();
 
   etape('Site public sans contenu, puis avec un export fictif');

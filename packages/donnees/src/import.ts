@@ -3,6 +3,7 @@
  * Un import n'allume jamais rien.
  */
 import { ecrituresDeNoms, unirNoms, type Fiche, type Instant, type Usage, type Version } from '@console/noyau';
+import type { ImageFichier } from './complet';
 import { borner, endroit, enFrancais, type Erreur } from './erreurs';
 import { LIMITES } from './limites';
 import * as schemas from './schemas';
@@ -24,6 +25,11 @@ export interface OptionsImport {
   garderValidations?: boolean;
   /** Numéros déjà présents à remplacer. Choix fiche par fiche. */
   remplacer?: string[];
+  /**
+   * Pour chaque empreinte du fichier : celle de l'image une fois réencodée, ou la raison du refus.
+   * Absent : les empreintes sont reprises telles quelles.
+   */
+  images?: ReadonlyMap<string, { empreinte: string } | { erreur: string }>;
 }
 export interface Difference {
   champ: string;
@@ -38,6 +44,8 @@ export interface Apercu {
   erreurs: Erreur[];
   avertissements: string[];
   champsIgnores: ChampIgnore[];
+  /** Nombre d'images différentes citées par les fiches à écrire. */
+  images: number;
 }
 export interface Preparation {
   apercu: Apercu;
@@ -47,6 +55,14 @@ export interface Preparation {
   /** Export complet seulement, tels quels : à vous de décider quoi en faire. */
   journal: EntreeJournal[];
   reglages: Record<string, unknown>;
+  /** Empreintes citées par les fiches à écrire. */
+  images: string[];
+}
+
+/** Les images d'un export complet, pour les contrôler avant l'aperçu. Autre format : aucune. */
+export function imagesDuFichier(octets: Uint8Array): ImageFichier[] {
+  const lu = lireSource(octets, { maintenant: new Date(0).toISOString(), auteur: '-' });
+  return lu.ok ? lu.valeur.images : [];
 }
 
 const vierge = (numero: string): Fiche => ({
@@ -92,14 +108,16 @@ function empreinte(v: unknown): string {
  * Ajoute les textes du fichier sans jamais retirer ni réécrire une version présente.
  * `suivi` : numéro dans le fichier → numéro après écriture.
  */
-function fusionner(presentes: Version[], arrivees: Version[], garder: boolean) {
+function fusionner(presentes: Version[], arrivees: Version[], garder: boolean, avecImages: boolean) {
   const versions = [...presentes];
   const suivi = new Map<number, number>();
   for (const arrivee of [...arrivees].sort((a, b) => a.numero - b.numero)) {
     const derniere = versions.reduce<Version | undefined>((m, v) => (!m || v.numero > m.numero ? v : m), undefined);
+    const pareille = (v: Version) =>
+      v.textePublic === arrivee.textePublic && (!avecImages || (v.image ?? null) === (arrivee.image ?? null));
     const meme =
-      presentes.find((v) => v.numero === arrivee.numero && v.textePublic === arrivee.textePublic) ??
-      (derniere?.textePublic === arrivee.textePublic ? derniere : undefined);
+      presentes.find((v) => v.numero === arrivee.numero && pareille(v)) ??
+      (derniere && pareille(derniere) ? derniere : undefined);
     const valideeLe = garder ? arrivee.valideeLe : null;
     const valideePar = garder ? arrivee.valideePar : null;
     if (meme) {
@@ -110,7 +128,9 @@ function fusionner(presentes: Version[], arrivees: Version[], garder: boolean) {
     const plusHaut = derniere?.numero ?? 0;
     const numero = arrivee.numero > plusHaut ? arrivee.numero : plusHaut + 1;
     suivi.set(arrivee.numero, numero);
-    versions.push({ ...arrivee, numero, valideeLe, valideePar });
+    // Un tableau ou un fichier d'activation ne parle pas d'images : l'image en place est gardée.
+    const gardee = !avecImages && derniere?.image ? { image: derniere.image } : {};
+    versions.push({ ...arrivee, ...gardee, numero, valideeLe, valideePar });
   }
   return { versions, suivi };
 }
@@ -140,12 +160,14 @@ interface NomsConnus {
   supports: Map<string, string>;
 }
 
-function candidate(entree: Entree, avant: Fiche | undefined, garder: boolean, connus: NomsConnus): Candidate {
+function candidate(
+  entree: Entree, avant: Fiche | undefined, garder: boolean, connus: NomsConnus, avecImages: boolean,
+): Candidate {
   const base = avant ?? vierge(entree.numero);
   const { droits, ...champs } = { ...(avant ? {} : entree.defauts), ...entree.champs };
   if (champs.type === undefined && !avant) champs.type = entree.defauts.type;
   const definis = Object.fromEntries(Object.entries(champs).filter(([, v]) => v !== undefined));
-  const { versions, suivi } = avant ? fusionner(avant.versions, entree.versions, garder) : reprendre(entree.versions, garder);
+  const { versions, suivi } = avant ? fusionner(avant.versions, entree.versions, garder, avecImages) : reprendre(entree.versions, garder);
   const apres: Fiche = { ...base, ...definis, droits: { ...base.droits, ...droits }, versions };
   apres.etiquettes = unirNoms(apres.etiquettes, connus.etiquettes);
   apres.supports = unirNoms(apres.supports, connus.supports);
@@ -264,14 +286,32 @@ function preparerUsages(source: Source, retenues: Map<string, Candidate>, exista
   });
 }
 
+/** Remplace chaque empreinte du fichier par celle de l'image réencodée. `null` : la fiche est écartée. */
+function traduireImages(entree: Entree, images: OptionsImport['images'], erreurs: Erreur[]): Entree | null {
+  if (!images) return entree;
+  let refusee = false;
+  const versions = entree.versions.map((v, i) => {
+    if (!v.image) return v;
+    const traduite = images.get(v.image);
+    if (traduite && 'empreinte' in traduite) return { ...v, image: traduite.empreinte };
+    refusee = true;
+    erreurs.push({
+      endroit: `${entree.endroit}.versions[${i}].image`,
+      message: traduite?.erreur ?? 'Image absente du fichier.',
+    });
+    return v;
+  });
+  return refusee ? null : { ...entree, versions };
+}
+
 export function preparerImport(octets: Uint8Array, existant: Existant, options: OptionsImport): Preparation {
   const lu = lireSource(octets, options);
   const apercu: Apercu = {
-    format: null, nouvelles: [], presentes: [], erreurs: [], avertissements: [], champsIgnores: [],
+    format: null, nouvelles: [], presentes: [], erreurs: [], avertissements: [], champsIgnores: [], images: 0,
   };
   if (!lu.ok) {
     apercu.erreurs = lu.erreurs;
-    return { apercu, fiches: [], types: [], usages: [], journal: [], reglages: {} };
+    return { apercu, fiches: [], types: [], usages: [], journal: [], reglages: {}, images: [] };
   }
   const source = lu.valeur;
   const erreurs = [...source.erreurs];
@@ -291,12 +331,14 @@ export function preparerImport(octets: Uint8Array, existant: Existant, options: 
   const tout: Candidate[] = [];
   const aEcrire = new Set<Candidate>();
   const identiques: Candidate[] = [];
-  for (const entree of source.entrees) {
+  for (const lue of source.entrees) {
+    const entree = traduireImages(lue, options.images, erreurs);
+    if (!entree) continue;
     if (fois.get(entree.numero)! > 1) {
       erreurs.push({ endroit: entree.endroit, message: `Le numéro « ${entree.numero} » est en double dans le fichier.` });
       continue;
     }
-    const c = candidate(entree, presentes.get(entree.numero), garder, connus);
+    const c = candidate(entree, presentes.get(entree.numero), garder, connus, source.format === 'export-complet');
     const [, prefixe, rang] = /^(.+)-(\d+)$/.exec(entree.numero) ?? [];
     if (!c.avant && prefixe && prefixes.has(prefixe) && Number(rang) > LIMITES.rang) {
       erreurs.push({ endroit: entree.endroit, message: `Le numéro « ${entree.numero} » est trop grand : ${LIMITES.rang} au plus.` });
@@ -345,6 +387,8 @@ export function preparerImport(octets: Uint8Array, existant: Existant, options: 
   const usages = preparerUsages(source, retenues, existant, erreurs);
   const usagesPresents = new Set((existant.usages ?? []).map((u) => u.id));
   const perdus = source.usages.filter((u) => !retenues.has(u.fiche) && !usagesPresents.has(u.id)).length;
+  const images = [...new Set(fiches.flatMap((f) => f.fiche.versions.flatMap((v) => (v.image ? [v.image] : []))))];
+  apercu.images = images.length;
   apercu.format = source.format;
   apercu.champsIgnores = source.champsIgnores;
   apercu.nouvelles = ecrites
@@ -364,7 +408,7 @@ export function preparerImport(octets: Uint8Array, existant: Existant, options: 
     apercu.avertissements.push(`Champs ignorés en plus de la liste : ${source.ignoresEnPlus}.`);
   }
   apercu.erreurs = borner(erreurs);
-  return { apercu, fiches, types, usages, journal: source.journal, reglages: source.reglages };
+  return { apercu, fiches, types, usages, journal: source.journal, reglages: source.reglages, images };
 }
 
 /** L'aperçu seul : rien n'est à écrire. */

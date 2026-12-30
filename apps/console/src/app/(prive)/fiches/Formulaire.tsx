@@ -2,7 +2,7 @@
 
 /** Toutes les rubriques. L'envoi ne vide jamais les cases : la saisie n'est pas perdue. */
 import { PUBLICS } from '@console/noyau';
-import { startTransition, useActionState, useEffect, useRef, useState } from 'react';
+import { startTransition, useActionState, useEffect, useMemo, useRef, useState } from 'react';
 import { Bouton, LienBouton } from '@/composants/Bouton';
 import { BoutonEnvoi } from '@/composants/BoutonEnvoi';
 import { Case, Champ, ZoneTexte } from '@/composants/Champ';
@@ -14,6 +14,7 @@ import c from '@/composants/composants.module.css';
 import type { EtatFiche } from './actions';
 import s from './fiches.module.css';
 import { Repli } from './Lecture';
+import { ZoneImage, type ImageActuelle } from './ZoneImage';
 import type { Saisie } from './saisie';
 import { PUBLICS_ECRITS, RAPPEL_INTIME } from './textes';
 
@@ -34,6 +35,9 @@ export function Formulaire({
   montrerReponses,
   avertissement,
   annuler,
+  image,
+  limiteImage,
+  envoiLimite,
 }: {
   action: (avant: EtatFiche, donnees: FormData) => Promise<EtatFiche>;
   valeurs: Saisie;
@@ -45,18 +49,33 @@ export function Formulaire({
   montrerReponses: boolean;
   avertissement?: string;
   annuler: string;
+  /** L'image de la dernière version. */
+  image?: ImageActuelle | null;
+  /** En octets : au-delà, le fichier n'est pas envoyé. */
+  limiteImage: number;
+  /** Vrai pour l'assistant : son envoi entier est limité à 2 Mo. */
+  envoiLimite?: boolean;
 }) {
-  const [etat, envoyer, enCours] = useActionState(
-    async (avant: EtatFiche & { revision: number }, donnees: FormData) => {
+  // Sans JavaScript, le formulaire part tout seul vers l'action, et la page revient avec sa réponse.
+  const [sansScript, direct] = useActionState(action, {} as EtatFiche);
+  const [etatScript, envoyer, enCours] = useActionState(
+    async (avant: EtatFiche & { revision: number; envoye?: boolean }, donnees: FormData) => {
       let suite: EtatFiche;
       try {
         suite = await action(avant, donnees);
       } catch (erreur) {
-        return { ...avant, message: await messageDeCoupure(erreur) };
+        return { ...avant, envoye: true, message: await messageDeCoupure(erreur) };
       }
-      return { ...suite, revision: suite.conflit?.revision ?? avant.revision };
+      return { ...suite, envoye: true, revision: suite.conflit?.revision ?? avant.revision };
     },
-    { revision },
+    { revision } as EtatFiche & { revision: number; envoye?: boolean },
+  );
+  const etat: EtatFiche & { revision: number } = useMemo(
+    () =>
+      etatScript.envoye
+        ? etatScript
+        : { ...sansScript, revision: sansScript.conflit?.revision ?? sansScript.depart?.revision ?? revision },
+    [etatScript, sansScript, revision],
   );
   // Le premier champ à corriger est montré : le message, lui, est tout en bas.
   const formulaire = useRef<HTMLFormElement>(null);
@@ -69,15 +88,18 @@ export function Formulaire({
   }, [etat]);
   // Ce qui était affiché à l'ouverture, pour ne reporter que les vrais changements.
   const [ouverture] = useState(valeurs);
-  const depart = JSON.parse(ouverture.personnes || '[]') as Personne[];
+  // Les cases montrent l'ouverture ; sans JavaScript, après un refus, ce qui venait d'être saisi.
+  const montrees = (!etatScript.envoye && sansScript.valeurs) || ouverture;
+  const avant = (!etatScript.envoye && sansScript.depart?.avant) || JSON.stringify(ouverture);
+  const depart = JSON.parse(montrees.personnes || '[]') as Personne[];
   const [rangs, setRangs] = useState(Math.max(1, depart.length));
   const erreur = (nom: string) => etat.champs?.[nom];
-  const champ = (nom: keyof Saisie) => ({ name: nom, defaultValue: ouverture[nom] ?? '', erreur: erreur(nom) });
+  const champ = (nom: keyof Saisie) => ({ name: nom, defaultValue: montrees[nom] ?? '', erreur: erreur(nom) });
   const ouvert = (...cles: (keyof Saisie)[]) =>
-    cles.some((nom) => erreur(nom) || (ouverture[nom] ?? '').replace('[]', ''));
+    cles.some((nom) => erreur(nom) || (montrees[nom] ?? '').replace('[]', ''));
 
-  const nomDuType = types.find((t) => t.code === ouverture.type)?.nom;
-  const erreurCachee = Object.keys(etat.champs ?? {}).some((nom) => !['type', 'titre', 'texte'].includes(nom));
+  const nomDuType = types.find((t) => t.code === montrees.type)?.nom;
+  const erreurCachee = Object.keys(etat.champs ?? {}).some((nom) => !['type', 'titre', 'texte', 'image'].includes(nom));
 
   const choixDuType = (
     <fieldset className={s.groupe} aria-describedby={erreur('type') && 'erreur-type'} data-fautif={erreur('type') && 'oui'}>
@@ -93,17 +115,30 @@ export function Formulaire({
           <label key={t.code}>
             <IconeType type={t.code} />
             <span>{t.nom}</span>
-            <input type="radio" name="type" value={t.code} defaultChecked={ouverture.type === t.code} />
+            <input type="radio" name="type" value={t.code} defaultChecked={montrees.type === t.code} />
           </label>
         ))}
       </div>
     </fieldset>
   );
 
+  const envoyerEcrit = etat.conflit ? 'Enregistrer ma saisie' : numero ? 'Enregistrer' : 'Ajouter la fiche';
+  const zoneImage = (
+    <ZoneImage
+      actuelle={image ?? null}
+      limite={limiteImage}
+      envoiLimite={envoiLimite}
+      erreur={erreur('image')}
+    />
+  );
+  // Sur une fiche photo, l'image passe devant le texte.
+  const imageDAbord = !numero || ouverture.type === 'photo';
+
   return (
     <form
       ref={formulaire}
       className={s.formulaire}
+      action={direct}
       noValidate
       onSubmit={(evenement) => {
         evenement.preventDefault();
@@ -121,12 +156,13 @@ export function Formulaire({
         <>
           <input type="hidden" name="numero" value={numero} />
           <input type="hidden" name="revision" value={etat.revision} />
-          <input type="hidden" name="avant" value={JSON.stringify(ouverture)} />
+          <input type="hidden" name="avant" value={avant} />
         </>
       )}
 
       {/* À la modification, le type est déjà choisi : il se replie. */}
       {!numero && choixDuType}
+      {imageDAbord && zoneImage}
 
       <section className={s.carte} aria-label="L’essentiel">
         <Champ libelle="Titre de travail" aide="Pour vous repérer. Il ne sort jamais." required {...champ('titre')} />
@@ -137,6 +173,7 @@ export function Formulaire({
           {...champ('texte')}
         />
       </section>
+      {!imageDAbord && zoneImage}
 
       <div className={s.precisions}>
         <Repli icone="ajouter" titre={numero ? 'Les précisions' : 'Ajouter des précisions'} ouvert={numero !== undefined || erreurCachee}>
@@ -157,7 +194,7 @@ export function Formulaire({
                     libelle={PUBLICS_ECRITS[p]}
                     name="publics"
                     value={p}
-                    defaultChecked={(ouverture.publics ?? '').split(',').includes(p)}
+                    defaultChecked={(montrees.publics ?? '').split(',').includes(p)}
                   />
                 ))}
               </div>
@@ -175,7 +212,7 @@ export function Formulaire({
             titre="Droits et personnes citées"
             ouvert={ouvert('contenuDeTiers', 'titulaire', 'usagePermis', 'piece', 'finLe', 'personnes')}
           >
-            <Case libelle="Ce contenu appartient à quelqu’un d’autre" name="contenuDeTiers" defaultChecked={ouverture.contenuDeTiers === 'oui'} />
+            <Case libelle="Ce contenu appartient à quelqu’un d’autre" name="contenuDeTiers" defaultChecked={montrees.contenuDeTiers === 'oui'} />
             <div className={s.colonnes}>
               <Champ libelle="Titulaire des droits" aide="Obligatoire pour un contenu de tiers." {...champ('titulaire')} />
               <Champ libelle="Usage permis" aide="Obligatoire pour un contenu de tiers." {...champ('usagePermis')} />
@@ -241,11 +278,23 @@ export function Formulaire({
       )}
       <div className={s.envoi}>
         {etat.confirmer ? (
-          <BoutonEnvoi grand name="confirme" value="oui" disabled={enCours}>
-            Oui, remplacer dans l’export
-          </BoutonEnvoi>
+          <>
+            <BoutonEnvoi grand name="confirme" value="oui" disabled={enCours} className={s.avecScript}>
+              Oui, remplacer dans l’export
+            </BoutonEnvoi>
+            <noscript>
+              <Bouton grand type="submit" name="confirme" value="oui">
+                Oui, remplacer dans l’export
+              </Bouton>
+            </noscript>
+          </>
         ) : (
-          <BoutonEnvoi grand disabled={enCours}>{etat.conflit ? 'Enregistrer ma saisie' : numero ? 'Enregistrer' : 'Ajouter la fiche'}</BoutonEnvoi>
+          <>
+            <BoutonEnvoi grand disabled={enCours} className={s.avecScript}>{envoyerEcrit}</BoutonEnvoi>
+            <noscript>
+              <Bouton grand type="submit">{envoyerEcrit}</Bouton>
+            </noscript>
+          </>
         )}
         <LienBouton variante="discret" grand href={annuler}>
           Annuler

@@ -2,13 +2,14 @@
  * Le formulaire d'une fiche, en texte. On ne reporte sur la fiche que les rubriques
  * que la personne a vraiment changées : le reste, même changé par un autre, est gardé.
  */
-import { PUBLICS, modifierTexte, unirNoms, type Fiche, type Instant, type Public } from '@console/noyau';
+import { PUBLICS, modifierVersion, unirNoms, type Fiche, type Instant, type Public } from '@console/noyau';
 
 export const RUBRIQUES = {
   type: 'Type',
   titre: 'Titre de travail',
   titrePublic: 'Titre public',
   texte: 'Texte public',
+  image: 'Image',
   resume: 'Résumé',
   source: 'Source',
   auteur: 'Auteur',
@@ -34,7 +35,10 @@ export type Saisie = Partial<Record<Rubrique, string>>;
 
 const CLES = Object.keys(RUBRIQUES) as Rubrique[];
 const lignes = (t: string) => t.replace(/\r\n?/g, '\n');
-const derniere = (f: Fiche) => f.versions.reduce((t, v) => (v.numero > t.numero ? v : t), { numero: 0, textePublic: '' });
+const derniere = (f: Fiche) =>
+  f.versions.reduce<{ numero: number; textePublic: string; image?: string | null }>(
+    (t, v) => (v.numero > t.numero ? v : t), { numero: 0, textePublic: '' },
+  );
 
 export function versSaisie(f: Fiche): Record<Rubrique, string> {
   const brut: Record<Rubrique, string> = {
@@ -42,6 +46,7 @@ export function versSaisie(f: Fiche): Record<Rubrique, string> {
     titre: f.titre,
     titrePublic: f.titrePublic ?? '',
     texte: derniere(f).textePublic,
+    image: derniere(f).image ?? '',
     resume: f.resume,
     source: f.source ?? '',
     auteur: f.auteur ?? '',
@@ -96,8 +101,13 @@ const NUMEROS = /[\s,;]+/;
 export const rubriquesChangees = (saisie: Saisie, avant: Saisie): Rubrique[] =>
   CLES.filter((c) => saisie[c] !== undefined && saisie[c] !== (avant[c] ?? ''));
 
-/** La fiche avec les changements. Le texte passe par le noyau : il devient une version en attente. */
-export function appliquer(fiche: Fiche, saisie: Saisie, avant: Saisie, par: string, maintenant: Instant): Fiche {
+/**
+ * La fiche avec les changements. Le texte et l'image passent par le noyau : ils deviennent une
+ * version en attente. `image` : absente, elle ne change pas ; `null`, elle est retirée.
+ */
+export function appliquer(
+  fiche: Fiche, saisie: Saisie, avant: Saisie, par: string, maintenant: Instant, image?: string | null,
+): Fiche {
   let f: Fiche = { ...fiche, droits: { ...fiche.droits } };
   for (const c of rubriquesChangees(saisie, avant)) {
     const v = saisie[c]!;
@@ -128,12 +138,14 @@ export function appliquer(fiche: Fiche, saisie: Saisie, avant: Saisie, par: stri
       case 'dependances':
       case 'reponsesRequises':
         f[c] = liste(v, NUMEROS); break;
-      case 'texte': break;
+      case 'texte':
+      case 'image': break;
     }
   }
-  if (saisie.texte !== undefined && saisie.texte !== (avant.texte ?? '')) {
+  const texte = saisie.texte !== undefined && saisie.texte !== (avant.texte ?? '') ? saisie.texte : undefined;
+  if (texte !== undefined || image !== undefined) {
     // Le noyau refuse une fiche archivée : l'appelant l'a déjà vérifié.
-    const r = modifierTexte(f, saisie.texte, par, maintenant);
+    const r = modifierVersion(f, { textePublic: texte, image }, par, maintenant);
     if (r.ok) f = r.valeur;
   }
   return f;

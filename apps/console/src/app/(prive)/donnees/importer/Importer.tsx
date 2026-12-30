@@ -16,11 +16,11 @@ const RUBRIQUES: Record<string, string> = {
   type: 'type', titre: 'titre', titrePublic: 'titre public', resume: 'résumé', source: 'source', auteur: 'auteur',
   dateEvenement: 'date', lien: 'lien', droits: 'droits', personnes: 'personnes citées', publics: 'publics',
   etiquettes: 'étiquettes', niveau: 'niveau', dependances: 'dépendances', reponsesRequises: 'réponses requises',
-  signal: 'signal', risque: 'risque', supports: 'supports', rappelLe: 'rappel', versions: 'texte',
+  signal: 'signal', risque: 'risque', supports: 'supports', rappelLe: 'rappel', versions: 'texte ou image',
   partageeAvecAssistant: 'partage avec l’assistant', archiveeLe: 'archivage', allumee: 'allumée → éteinte',
 };
 const MONTRES = 100;
-const MAX = 20 * 1024 * 1024;
+const MAX = 60 * 1024 * 1024;
 
 interface Choix {
   fichier: File | null;
@@ -81,7 +81,7 @@ export function Importer({ types }: { types: { valeur: string; libelle: string }
         <p>Une sauvegarde complète, un fichier d’activation ou un tableau. Rien ne sera allumé.</p>
         <Champ
           libelle="Fichier à importer"
-          aide="20 Mo au plus."
+          aide="60 Mo au plus. Les images du fichier sont réduites et nettoyées à l’entrée."
           type="file"
           accept=".json,.csv,application/json,text/csv"
           onChange={(e) => {
@@ -89,7 +89,7 @@ export function Importer({ types }: { types: { valeur: string; libelle: string }
             // Au-delà, l'envoi serait coupé avant d'arriver.
             const trop = !!fichier && fichier.size > MAX;
             setApercu(null);
-            setEtat(trop ? { erreur: 'Ce fichier est trop gros : 20 Mo au plus.' } : {});
+            setEtat(trop ? { erreur: 'Ce fichier est trop gros : 60 Mo au plus.' } : {});
             setChoix({ ...choix, fichier: trop ? null : fichier, remplacer: [] });
           }}
         />
@@ -141,6 +141,7 @@ export function Importer({ types }: { types: { valeur: string; libelle: string }
               </ul>
             </Message>
           )}
+          {apercu.images > 0 && <p>{pluriel(apercu.images, 'image arrive', 'images arrivent')} avec ces fiches.</p>}
           <ul className={s.puces}>
             {apercu.avertissements.map((a) => (
               <li key={a}>{a}</li>

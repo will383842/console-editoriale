@@ -1,4 +1,4 @@
-import { NIVEAUX, PUBLICS, statut } from '@console/noyau';
+import { NIVEAUX, PUBLICS, statut, versionEnAttente, versionValidee, type Fiche } from '@console/noyau';
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import type { ReactNode } from 'react';
@@ -11,10 +11,12 @@ import { IconeType } from '@/composants/IconeType';
 import { Message } from '@/composants/Message';
 import { Pagination } from '@/composants/Pagination';
 import { compterEtiquettes, compterFiches, listerFiches } from '@/serveur/fiches';
+import { tailles } from '@/serveur/images';
 import { exigerSession } from '@/serveur/next';
 import { listerTypes } from '@/serveur/reglages';
 import { EQUIPE } from '@/serveur/roles';
 import r from '../fiches/fiches.module.css';
+import { adresseImage } from '../fiches/Image';
 import { NIVEAUX_CLAIRS, PUBLICS_ECRITS } from '../fiches/textes';
 import s from './bibliotheque.module.css';
 
@@ -25,6 +27,8 @@ type Parametres = Record<string, string | string[] | undefined>;
 const RARES = ['public', 'niveau', 'etiquette'] as const;
 const FILTRES = ['type', 'statut', ...RARES] as const;
 const PAR_PAGE = 24;
+/** L'image de la dernière version, validée ou non. */
+const imageDe = (f: Fiche) => (versionEnAttente(f) ?? versionValidee(f))?.image;
 const ETAPES: Statut[] = ['reserve', 'a_valider', 'pret', 'allume', 'archive'];
 const TRIS = [
   { valeur: 'recent', libelle: 'Modifiées récemment' },
@@ -76,6 +80,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<Par
     comptes
       .filter((c) => (pour.statut ? c.statut === pour.statut : !c.archivee) && (!pour.type || c.type === pour.type))
       .reduce((n, c) => n + c.nombre, 0);
+  const mesures = tailles(lecture.db, page.elements.map((l) => imageDe(l.fiche)));
   const types = listerTypes(lecture.db);
   const nomType = new Map(types.map((t) => [t.code, t.nom]));
   const etiquettes = compterEtiquettes(lecture);
@@ -234,38 +239,51 @@ export default async function Page({ searchParams }: { searchParams: Promise<Par
                   <input key={n} type="hidden" name="n" value={n} />
                 ))}
               <ul className={enListe ? s.lignes : s.cartes}>
-                {page.elements.map(({ fiche }) => (
-                  <li key={fiche.numero} data-statut={statut(fiche)}>
-                    <IconeType type={fiche.type} />
-                    <div className={s.corps}>
-                      <Link className={s.titre} href={`/fiches/${encodeURIComponent(fiche.numero)}`}>
-                        {fiche.titre}
-                      </Link>
-                      <p className={s.sous}>
-                        <span>{nomType.get(fiche.type) ?? fiche.type}</span>
-                        <span>
-                          <Icone nom={fiche.niveau} taille={15} />
-                          {NIVEAUX_CLAIRS[fiche.niveau].mots}
-                        </span>
-                      </p>
-                    </div>
-                    <p className={s.etat}>
-                      <EtiquetteStatut statut={statut(fiche)} />
-                      <span className={s.numero}>{fiche.numero}</span>
-                    </p>
-                    {proprietaire && !fiche.allumee && !fiche.archiveeLe && fiche.niveau !== 'jamais' && (
-                      <label className={s.choix}>
-                        <input
-                          type="checkbox"
-                          name="n"
-                          value={fiche.numero}
-                          defaultChecked={choisies.includes(fiche.numero)}
-                          aria-label={`Choisir ${fiche.numero}`}
+                {page.elements.map(({ fiche }) => {
+                  const empreinte = imageDe(fiche);
+                  const mesure = empreinte ? mesures.get(empreinte) : undefined;
+                  return (
+                    <li key={fiche.numero} data-statut={statut(fiche)}>
+                      {/* La photo remplace l'icône. Le titre est écrit à côté : texte alternatif vide. */}
+                      {empreinte && mesure ? (
+                        // eslint-disable-next-line @next/next/no-img-element
+                        <img
+                          className={s.vignette} src={adresseImage(empreinte, true)} alt="" loading="lazy"
+                          width={mesure.largeur} height={mesure.hauteur}
                         />
-                      </label>
-                    )}
-                  </li>
-                ))}
+                      ) : (
+                        <IconeType type={fiche.type} />
+                      )}
+                      <div className={s.corps}>
+                        <Link className={s.titre} href={`/fiches/${encodeURIComponent(fiche.numero)}`}>
+                          {fiche.titre}
+                        </Link>
+                        <p className={s.sous}>
+                          <span>{nomType.get(fiche.type) ?? fiche.type}</span>
+                          <span>
+                            <Icone nom={fiche.niveau} taille={15} />
+                            {NIVEAUX_CLAIRS[fiche.niveau].mots}
+                          </span>
+                        </p>
+                      </div>
+                      <p className={s.etat}>
+                        <EtiquetteStatut statut={statut(fiche)} />
+                        <span className={s.numero}>{fiche.numero}</span>
+                      </p>
+                      {proprietaire && !fiche.allumee && !fiche.archiveeLe && fiche.niveau !== 'jamais' && (
+                        <label className={s.choix}>
+                          <input
+                            type="checkbox"
+                            name="n"
+                            value={fiche.numero}
+                            defaultChecked={choisies.includes(fiche.numero)}
+                            aria-label={`Choisir ${fiche.numero}`}
+                          />
+                        </label>
+                      )}
+                    </li>
+                  );
+                })}
               </ul>
               {proprietaire && un('statut') !== 'archive' && (
                 <div className={s.ensemble}>

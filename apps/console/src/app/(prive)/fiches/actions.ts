@@ -2,6 +2,7 @@
 
 /** Tous les gestes sur les fiches. Chacun passe par `executerAction` et appelle le noyau. */
 import { randomUUID } from 'node:crypto';
+import { LIMITES } from '@console/donnees';
 import {
   NIVEAUX, allumer, allumerGroupe, archiver, blocagesAllumage, changerNiveau, confirmerPlusTard, desarchiver,
   eteindre, revenirA, validerVersion, type Fiche, type Resultat,
@@ -12,10 +13,13 @@ import { z } from 'zod';
 import type { Ecriture } from '@/serveur/contexte';
 import { Conflit, ErreurConsole, Introuvable, Refus, SaisieInvalide } from '@/serveur/erreurs';
 import { creerFiche, enregistrerFiche, lireFiche, type FicheLue, type NouvelleFiche } from '@/serveur/fiches';
-import { executerAction } from '@/serveur/next';
+import { enregistrerImage, type ImageTraitee } from '@/serveur/images';
+import { base, demandeCourante, executerAction } from '@/serveur/next';
 import { EQUIPE, PROPRIETAIRE } from '@/serveur/roles';
+import { IMAGE_LOURDE, traiterImage } from '@/serveur/traitement-images';
 import * as schemas from '@/serveur/validation';
 import { valider } from '@/serveur/validation';
+import { exiger as exigerAcces } from '../donnees/serveur/acces';
 import { changeLePublic, contexte } from './regles';
 import {
   RUBRIQUES, appliquer, lireFormulaire, rubriquesChangees, versSaisie, type Rubrique, type Saisie,
@@ -31,6 +35,26 @@ export interface EtatFiche extends EtatGeste {
   conflit?: { revision: number; autres: string[]; communs: string[] };
   /** La fiche est allumée : il faut confirmer avant de publier. */
   confirmer?: boolean;
+  /** Ce qui avait été saisi : sans JavaScript, la page revient avec. */
+  valeurs?: Saisie;
+  /** Sans JavaScript aussi : ce qui était affiché avant la saisie, et sa révision. */
+  depart?: { avant: string; revision: number };
+}
+
+/**
+ * L'image reçue, contrôlée et réencodée AVANT la transaction. `null` : aucune image envoyée.
+ * La session et le rôle sont vérifiés d'abord : personne d'autre ne fait travailler le serveur.
+ */
+async function imageRecue(donnees: FormData): Promise<ImageTraitee | null> {
+  // Deux champs : le choix d'un fichier, et l'appareil photo du téléphone.
+  // Un champ laissé vide arrive quand même : sans nom, ou nommé « blob » par le navigateur.
+  const fichier = [donnees.get('fichierImage'), donnees.get('photoImage')].find(
+    (f): f is File => f instanceof Blob && (f.size > 0 || !['', 'blob', 'undefined'].includes(f.name)),
+  );
+  if (!fichier) return null;
+  exigerAcces(await base(), await demandeCourante(), EQUIPE);
+  if (fichier.size > LIMITES.image) throw new SaisieInvalide(IMAGE_LOURDE, { image: IMAGE_LOURDE });
+  return traiterImage(new Uint8Array(await fichier.arrayBuffer()));
 }
 
 const revision = z.coerce.number().int().positive();
@@ -101,6 +125,7 @@ export async function ajouterFiche(_avant: EtatFiche, donnees: FormData): Promis
   const saisie = lireFormulaire(donnees);
   let numero: string;
   try {
+    const image = await imageRecue(donnees);
     numero = await executerAction({ nom: 'fiche.creer', roles: EQUIPE }, (e) => {
       const vide: Fiche = {
         numero: 'A-PRENDRE', type: '', titre: '', titrePublic: null, resume: '', source: null, auteur: null,
@@ -110,7 +135,10 @@ export async function ajouterFiche(_avant: EtatFiche, donnees: FormData): Promis
         eteinteLe: null, premiereConfirmationLe: null, dependances: [], reponsesRequises: [], signal: null,
         risque: null, supports: [], rappelLe: null, partageeAvecAssistant: false, archiveeLe: null, versions: [],
       };
-      const f = appliquer(vide, saisie, versSaisie(vide), e.session.compte.identifiant, e.maintenant);
+      const f = appliquer(
+        vide, saisie, versSaisie(vide), e.session.compte.identifiant, e.maintenant,
+        image ? enregistrerImage(e, image) : undefined,
+      );
       const nouvelle: Partial<Fiche> = { ...f };
       // Le numéro est donné par la base, et une fiche naît éteinte.
       for (const cle of ['numero', 'allumee', 'allumeeLe', 'eteinteLe'] as const) delete nouvelle[cle];
@@ -119,7 +147,7 @@ export async function ajouterFiche(_avant: EtatFiche, donnees: FormData): Promis
       return lue.fiche.numero;
     });
   } catch (erreur) {
-    return enErreur(erreur);
+    return { ...enErreur(erreur), valeurs: saisie };
   }
   return retour(numero, 'ajoutee');
 }
@@ -128,6 +156,8 @@ export async function modifierFiche(_avant: EtatFiche, donnees: FormData): Promi
   const saisie = lireFormulaire(donnees);
   let numero = '';
   let suite: EtatFiche | null = null;
+  // Rempli seulement pour une fiche que la personne voit : sinon la réponse reste la même qu'absente.
+  let depart: EtatFiche['depart'];
   try {
     const demande = valider(cible, champs(donnees));
     numero = demande.numero;
@@ -136,13 +166,16 @@ export async function modifierFiche(_avant: EtatFiche, donnees: FormData): Promi
       JSON.parse(String(donnees.get('avant') ?? '{}')),
     ) as Saisie;
     const confirme = donnees.get('confirme') === 'oui';
+    const image = await imageRecue(donnees);
+    const retirer = !image && donnees.get('retirerImage') === 'oui';
     await executerAction({ nom: 'fiche.modifier', roles: EQUIPE }, (e) => {
       const lue = lire(e, numero);
+      depart = { avant: String(donnees.get('avant') ?? '{}'), revision: demande.revision };
       refuserArchivee(lue.fiche);
       if (lue.revision !== demande.revision) {
         const actuel = versSaisie(lue.fiche);
         const autres = rubriquesChangees(actuel, avant);
-        const miennes = rubriquesChangees(saisie, avant);
+        const miennes: Rubrique[] = [...rubriquesChangees(saisie, avant), ...(image || retirer ? ['image' as const] : [])];
         suite = {
           message: 'La fiche a changé depuis que vous l’avez ouverte. Rien n’a été enregistré. Votre saisie est toujours là.',
           conflit: {
@@ -153,7 +186,10 @@ export async function modifierFiche(_avant: EtatFiche, donnees: FormData): Promi
         };
         throw new Conflit();
       }
-      const f = appliquer(lue.fiche, saisie, avant, e.session.compte.identifiant, e.maintenant);
+      const f = appliquer(
+        lue.fiche, saisie, avant, e.session.compte.identifiant, e.maintenant,
+        image ? enregistrerImage(e, image) : retirer ? null : undefined,
+      );
       exigerDroits(e, f);
       // L'assistant ne peut rien changer de public : l'enregistrement le refuse lui-même.
       if (e.session.compte.role === 'proprietaire' && lue.fiche.allumee && !confirme) {
@@ -166,7 +202,7 @@ export async function modifierFiche(_avant: EtatFiche, donnees: FormData): Promi
       enregistrerFiche(e, f, demande.revision);
     });
   } catch (erreur) {
-    return suite ?? enErreur(erreur);
+    return { ...(suite ?? enErreur(erreur)), valeurs: saisie, depart };
   }
   return retour(numero, 'modifiee');
 }

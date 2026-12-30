@@ -12,6 +12,7 @@ import { IconeType } from '@/composants/IconeType';
 import { Message } from '@/composants/Message';
 import { Pagination } from '@/composants/Pagination';
 import { lireFiche } from '@/serveur/fiches';
+import { tailles } from '@/serveur/images';
 import { lireJournal } from '@/serveur/journal';
 import { exigerSession } from '@/serveur/next';
 import { listerTypes } from '@/serveur/reglages';
@@ -24,6 +25,7 @@ import {
 import { Apercu, CeQuEteindreNeRetirePas, Defilant } from '../Apercu';
 import s from '../fiches.module.css';
 import { Geste } from '../Geste';
+import { ImageFiche, adresseImage } from '../Image';
 import { Chemin, Lecture, Repli, type Etape } from '../Lecture';
 import { apercuPublic, contexte, estRetenue, raisons, reviendraientSiDesarchivee } from '../regles';
 import {
@@ -96,6 +98,24 @@ export default async function Page({
   const aNettoyer = listerUsages(lecture, { fiche: f.numero, parPage: 100 }).elements.filter((u) => !u.retireLe);
   const journal = lireJournal(lecture, { cible: f.numero, page: Number(histoire) || 1, parPage: 10 });
   const reviendraient = archivee && proprietaire ? reviendraientSiDesarchivee(f, ctx) : [];
+  // Les images des versions : leur place est réservée à l'écran.
+  const mesures = tailles(lecture.db, f.versions.map((v) => v.image));
+  const desImages = Boolean(validee?.image || attente?.image);
+  const imageChange = Boolean(attente) && (attente?.image ?? null) !== (validee?.image ?? null);
+  const imageDe = (v: typeof validee, publique = false) => {
+    const taille = v?.image ? mesures.get(v.image) : undefined;
+    if (!v?.image || !taille) {
+      // Une version sans image, à côté d'une qui en a : il faut le voir.
+      return desImages ? <p className={s.doux}>Aucune image dans cette version.</p> : null;
+    }
+    return (
+      <ImageFiche
+        image={{ empreinte: v.image, ...taille, alt: f.titrePublic || f.titre }}
+        telecharger={f.numero}
+        note={publique ? 'L’image ne part pas dans l’export public.' : undefined}
+      />
+    );
+  };
   const base: [string, string][] = [['numero', f.numero], ['revision', String(lue.revision)]];
   const cle = (nom: string) => `${nom}-${lue.revision}`;
 
@@ -280,13 +300,22 @@ export default async function Page({
                 key={cle('valider')}
                 action={validerMots}
                 champs={[...base, ['version', String(attente.numero)], ...(f.allumee ? [['confirme', 'oui'] as [string, string]] : [])]}
-                libelle="Valider les mots"
+                libelle={desImages ? 'Valider les mots et l’image' : 'Valider les mots'}
                 variante="principal"
                 icone="coche"
                 grand
                 confirmation={
                   f.allumee
-                    ? { titre: 'Remplacer les mots publics ?', confirmer: 'Oui, valider', contenu: <p>{PHRASE_REMPLACEMENT}</p> }
+                    ? {
+                        titre: 'Remplacer les mots publics ?',
+                        confirmer: 'Oui, valider',
+                        contenu: (
+                          <>
+                            <p>{PHRASE_REMPLACEMENT}</p>
+                            {imageChange && <p>L’image change aussi pour vos sorties. Elle ne part pas dans l’export public.</p>}
+                          </>
+                        ),
+                      }
                     : undefined
                 }
               />
@@ -354,7 +383,8 @@ export default async function Page({
               id="attente"
               ton="attente"
               icone="a_valider"
-              repere="Texte en attente"
+              repere={attente.image ? 'Texte et image en attente' : 'Texte en attente'}
+              image={imageDe(attente)}
               detail={`Écrit le ${momentEcrit(attente.creeeLe)}. Personne ne le voit encore.`}
               fiche={f}
               texte={attente.textePublic}
@@ -365,7 +395,8 @@ export default async function Page({
               id="valide"
               ton={f.allumee && !retenue ? 'public' : 'valide'}
               icone={f.allumee && !retenue ? 'allume' : 'pret'}
-              repere={f.allumee && !retenue ? 'Ce que tout le monde peut lire' : 'Texte validé'}
+              repere={f.allumee && !retenue ? 'Ce que tout le monde peut lire' : validee.image ? 'Texte et image validés' : 'Texte validé'}
+              image={imageDe(validee, f.allumee && !retenue)}
               detail={`Validé le ${momentEcrit(validee.valideeLe!)}.`}
               fiche={f}
               texte={validee.textePublic}
@@ -479,7 +510,7 @@ export default async function Page({
               </Repli>
             )}
 
-            <Repli icone="versions" titre={`Versions du texte (${f.versions.length})`}>
+            <Repli icone="versions" titre={`Versions du texte${f.versions.some((v) => v.image) ? ' et de l’image' : ''} (${f.versions.length})`}>
               {f.versions.length === 0 && <p>Pas encore de texte.</p>}
               <ul className={s.liste}>
                 {[...f.versions].reverse().map((v, i) => (
@@ -489,7 +520,14 @@ export default async function Page({
                       <span className={s.doux}>
                         {momentEcrit(v.creeeLe)} · {v.valideeLe ? 'validée' : 'non validée'}
                       </span>
-                      <p className={s.motsCourts}>{v.textePublic}</p>
+                      {v.image && mesures.has(v.image) && (
+                        /* eslint-disable-next-line @next/next/no-img-element */
+                        <img
+                          className={s.miniature} src={adresseImage(v.image, true)} alt={`Image de la version ${v.numero}`}
+                          width={mesures.get(v.image)!.largeur} height={mesures.get(v.image)!.hauteur} loading="lazy"
+                        />
+                      )}
+                      <p className={s.motsCourts}>{v.textePublic || (v.image ? 'Image seule, sans texte.' : '')}</p>
                     </div>
                     {i > 0 && !archivee && (
                       <Geste

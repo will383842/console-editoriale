@@ -1,4 +1,4 @@
-import { mkdtempSync, readFileSync, rmSync } from 'node:fs';
+import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import type { Download, Page } from '@playwright/test';
@@ -72,8 +72,11 @@ test.describe('sans aucune fiche', () => {
     await page.getByLabel('Fichier à importer').setInputFiles(gros(15));
     await page.getByRole('button', { name: 'Voir l’aperçu' }).click();
     await expect(page.getByText(/La colonne « numero » est absente|Trop de lignes/).first()).toBeVisible();
-    await page.getByLabel('Fichier à importer').setInputFiles(gros(21));
-    await expect(page.getByText('Ce fichier est trop gros : 20 Mo au plus.')).toBeVisible();
+    // Au-delà de 50 Mo, Playwright demande un vrai fichier.
+    const trop = test.info().outputPath('trop.csv');
+    writeFileSync(trop, Buffer.alloc(61 * 1024 * 1024, 'x\n'));
+    await page.getByLabel('Fichier à importer').setInputFiles(trop);
+    await expect(page.getByText('Ce fichier est trop gros : 60 Mo au plus.')).toBeVisible();
     await page.getByLabel('Fichier à importer').setInputFiles(EXEMPLE);
     await page.getByRole('button', { name: 'Voir l’aperçu' }).click();
     await expect(page.getByRole('heading', { name: 'Aperçu : 5 nouvelles, 0 déjà là' })).toBeVisible();

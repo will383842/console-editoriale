@@ -11,6 +11,8 @@ import { lireSession } from './sessions';
 export const SANS_SESSION_MAX = 100 * 1024;
 /** Une fiche au texte très long. Seule la personne propriétaire envoie des fichiers. */
 export const AUTRE_ROLE_MAX = 2 * 1024 * 1024;
+/** Une image d'assistant : la limite de l'envoi, moins la place du texte et de l'emballage. */
+export const IMAGE_ASSISTANT_MAX = AUTRE_ROLE_MAX - 150 * 1024;
 
 /** Taille annoncée. Sans annonce mais avec un corps découpé : inconnue, donc « trop ». */
 function taille({ headers }: IncomingMessage): number {

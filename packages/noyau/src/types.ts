@@ -26,6 +26,8 @@ export interface PersonneCitee {
 export interface Version {
   numero: number;
   textePublic: string;
+  /** Empreinte SHA-256 de l'image enregistrée. Absent vaut `null`. */
+  image?: string | null;
   creeeLe: Instant;
   creeePar: string;
   valideeLe: Instant | null;

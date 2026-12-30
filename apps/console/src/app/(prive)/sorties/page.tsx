@@ -9,12 +9,14 @@ import { Icone, iconeSupport } from '@/composants/Icone';
 import { IconeType } from '@/composants/IconeType';
 import { Message } from '@/composants/Message';
 import { Pagination } from '@/composants/Pagination';
+import { tailles, type Taille } from '@/serveur/images';
 import { exigerSession } from '@/serveur/next';
 import { TOUS } from '@/serveur/roles';
 import { dateFr, pluriel, premier } from '../usages/format';
 import { supportsConnus } from '../usages/lecture';
 import s from '../usages/suivi.module.css';
-import { ELEMENTS_PAR_PAGE, apercuPublic, propositions, texteACopier, type Proposition } from './lecture';
+import { ImageFiche } from '../fiches/Image';
+import { ELEMENTS_PAR_PAGE, apercuPublic, imagesPubliques, propositions, texteACopier, type Proposition } from './lecture';
 import { Publication } from './Publication';
 
 export const metadata: Metadata = { title: 'Préparer une sortie' };
@@ -48,7 +50,9 @@ function Details({ e }: { e: ElementPublic }) {
 }
 
 /** Le lecteur : l'aperçu de l'export public, rien d'autre. */
-function Apercu({ elements, page }: { elements: ElementPublic[]; page: number }) {
+type Images = Map<string, Taille & { empreinte: string }>;
+
+function Apercu({ elements, page, images }: { elements: ElementPublic[]; page: number; images: Images }) {
   if (elements.length === 0) {
     return <EtatVide titre="Rien n’est public" dessin="repos">Aucun contenu n’est allumé pour le moment.</EtatVide>;
   }
@@ -60,6 +64,9 @@ function Apercu({ elements, page }: { elements: ElementPublic[]; page: number })
       {elements.slice((courante - 1) * ELEMENTS_PAR_PAGE, courante * ELEMENTS_PAR_PAGE).map((e) => (
         <article key={e.numero} className={s.apercu}>
           <h2>{e.titre ?? 'Sans titre'}</h2>
+          {images.has(e.numero) && (
+            <ImageFiche image={{ ...images.get(e.numero)!, alt: e.titre ?? 'Image sans titre' }} note="L’image ne part pas dans l’export public." />
+          )}
           <p className={s.mots}>{e.texte}</p>
           <Details e={{ ...e, titre: null }} />
         </article>
@@ -116,11 +123,17 @@ export default async function Page({ searchParams }: { searchParams: Promise<Rec
   const maintenant = new Date().toISOString();
   const page = Number(premier(recu.page));
 
+  const images = (): Images => {
+    const parNumero = imagesPubliques(lecture, maintenant);
+    const mesures = tailles(lecture.db, [...parNumero.values()]);
+    return new Map([...parNumero].map(([n, empreinte]) => [n, { empreinte, ...mesures.get(empreinte)! }]));
+  };
+
   if (lecture.session.compte.role === 'lecteur') {
     return (
       <div className={s.page}>
         <h1>Ce qui est public</h1>
-        <Apercu elements={apercuPublic(lecture, maintenant)} page={page} />
+        <Apercu elements={apercuPublic(lecture, maintenant)} page={page} images={images()} />
       </div>
     );
   }
@@ -192,6 +205,12 @@ export default async function Page({ searchParams }: { searchParams: Promise<Rec
               {choisie.titre} <span className={s.numero}>{choisie.element.numero}</span>
             </h2>
             {choisie.dejaLe && <Message ton="attention">Déjà sortie sur {support} le {dateFr(choisie.dejaLe)}.</Message>}
+            {choisie.image && (
+              <ImageFiche
+                image={{ empreinte: choisie.image, ...tailles(lecture.db, [choisie.image]).get(choisie.image)!, alt: choisie.element.titre ?? choisie.titre }}
+                telecharger={choisie.element.numero}
+              />
+            )}
             <Details e={choisie.element} />
           </section>
           <Publication

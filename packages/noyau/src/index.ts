@@ -1,6 +1,6 @@
 export * from './types';
 export { CADENCE_JOURS, ajouterJours, ecartJours, jourParis, prochainAllumagePossible } from './temps';
-export { modifierTexte, revenirA, validerVersion, versionEnAttente, versionValidee } from './versions';
+export { modifierTexte, modifierVersion, revenirA, validerVersion, versionEnAttente, versionValidee } from './versions';
 export { archiver, dependantsAllumes, desarchiver, eteindre, statut } from './statut';
 export { changerNiveau, peutChangerNiveau, visiblePour, vuePour, vuesPour } from './niveaux';
 export {

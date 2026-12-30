@@ -16,3 +16,19 @@ Elles complètent `SPECIFICATION.md` et valent pour les lots 5 à 9.
 9. **Le niveau a deux écritures.** Partout, des mots clairs : « Peut sortir », « À décider », « Pour plus tard », « Ne sort jamais ». Dans les réglages d'une fiche, le nom exact du niveau reste, car les messages du noyau l'emploient.
 10. **Le type et le statut se filtrent par pastilles.** Chaque nombre suit la recherche en cours et le rôle : il ne compte jamais une fiche cachée.
 11. **Le code de vérification est replié** à la connexion. Un compte protégé par un code fait donc un geste de plus. Le message de refus ne dit pas s'il manque, pour ne rien apprendre à un intrus.
+
+## Images (lot 12)
+
+12. **L'image appartient à une version**, comme le texte. L'ajouter, la remplacer ou la retirer crée une version en attente. Valider fige le texte et l'image ensemble.
+13. **Une image seule, sans texte, se valide.** La règle de validation ne change pas : elle n'a jamais exigé de texte. Aucune règle de verrou n'est touchée.
+14. **Conséquence à connaître** : une photo allumée sans texte sort dans l'export public avec un texte vide, sans image. L'export public ne change pas dans ce lot.
+15. **Une sortie peut être notée sans texte** quand la version a une image. Sans image, le texte reste obligatoire.
+16. **Restaurer éteint aussi** une fiche dont l'image validée diffère de la copie.
+17. **Place de la zone d'image.** À l'ajout : juste après le type. À la modification d'une fiche photo : en tête. Pour les autres types : après le titre et le texte.
+18. **Sans JavaScript**, les pages Ajouter et Modifier envoient `Referrer-Policy: same-origin` au lieu de `no-referrer`. Sans cela le navigateur cache l'origine et la console refuse l'envoi. Rien n'est dit aux autres sites. Sans JavaScript, il faut aussi rechoisir le fichier après un refus.
+19. **Limite d'un assistant** : 1,8 Mo pour l'image, pour laisser la place au texte dans les 2 Mo de l'envoi.
+20. **Limite d'import** : 60 Mo (40 Mo d'images font 54 Mo en base64), sous l'envoi maximal de Next (61 Mo).
+21. **Import** : une image déjà présente au bit près est reprise sans réencodage. Ainsi le même fichier importé deux fois ne change rien.
+22. **Tableau CSV et fichier d'activation** ne parlent pas d'images : l'image en place est gardée. Dans un export complet, l'absence veut dire « pas d'image ».
+23. **Le lecteur** voit, sur « Ce qui est public », l'image validée des contenus exportables, avec la mention qu'elle ne part pas dans l'export. Il n'a pas de bouton de téléchargement.
+24. **Aucun optimiseur d'image** : `images.unoptimized` dans la configuration.

@@ -76,6 +76,7 @@ function assembler(db: Sql, lignes: LigneFiche[]): (FicheLue & { id: number })[]
     creee_par: string;
     validee_le: string | null;
     validee_par: string | null;
+    image: string | null;
   }>(`SELECT * FROM versions WHERE ${DANS} ORDER BY fiche_id, numero`);
   const personnes = grouper<{ fiche_id: number; nom: string; accord_ecrit: number; piece: string | null }>(
     `SELECT * FROM personnes WHERE ${DANS} ORDER BY fiche_id, position`,
@@ -137,6 +138,8 @@ function assembler(db: Sql, lignes: LigneFiche[]): (FicheLue & { id: number })[]
         creeePar: v.creee_par,
         valideeLe: v.validee_le,
         valideePar: v.validee_par,
+        // Sans image, la rubrique n'est pas écrite.
+        ...(v.image === null ? {} : { image: v.image }),
       })),
     },
   }));
@@ -428,11 +431,11 @@ function ecrireListes(db: Sql, id: number, fiche: Fiche): void {
 
 function ajouterVersions(db: Sql, id: number, versions: Version[]): void {
   const insertion = db.prepare(
-    `INSERT INTO versions (fiche_id, numero, texte_public, creee_le, creee_par, validee_le, validee_par)
-     VALUES (?, ?, ?, ?, ?, ?, ?)`,
+    `INSERT INTO versions (fiche_id, numero, texte_public, creee_le, creee_par, validee_le, validee_par, image)
+     VALUES (?, ?, ?, ?, ?, ?, ?, ?)`,
   );
   for (const v of versions) {
-    insertion.run(id, v.numero, v.textePublic, v.creeeLe, v.creeePar, v.valideeLe, v.valideePar);
+    insertion.run(id, v.numero, v.textePublic, v.creeeLe, v.creeePar, v.valideeLe, v.valideePar, v.image ?? null);
   }
 }
 
@@ -555,6 +558,8 @@ export function creerFiche(ecriture: Ecriture, saisie: NouvelleFiche): FicheLue 
 }
 
 const identique = (a: unknown, b: unknown) => JSON.stringify(a) === JSON.stringify(b);
+/** « Pas d'image » a deux écritures, absente ou `null` : une seule est comparée. */
+const versionEcrite = ({ image, ...v }: Version) => ({ ...v, image: image ?? null });
 
 const RESERVE_AU_PROPRIETAIRE = [
   'niveau',
@@ -635,7 +640,7 @@ export function enregistrerFiche(
 
   const nouvelles: Version[] = [];
   const modifier = db.prepare(
-    `UPDATE versions SET texte_public = ?, creee_le = ?, creee_par = ?, validee_le = ?, validee_par = ?
+    `UPDATE versions SET texte_public = ?, creee_le = ?, creee_par = ?, validee_le = ?, validee_par = ?, image = ?
      WHERE fiche_id = ? AND numero = ?`,
   );
   if (stockee.versions.some((a) => !fiche.versions.some((v) => v.numero === a.numero))) {
@@ -644,9 +649,9 @@ export function enregistrerFiche(
   for (const v of fiche.versions) {
     const avant = stockee.versions.find((x) => x.numero === v.numero);
     if (!avant) nouvelles.push(v);
-    else if (!identique(avant, schemas.version.parse(v))) {
+    else if (!identique(versionEcrite(avant), versionEcrite(schemas.version.parse(v)))) {
       if (avant.valideeLe) throw new SaisieInvalide('Une version validée ne change pas.');
-      modifier.run(v.textePublic, v.creeeLe, v.creeePar, v.valideeLe, v.valideePar, id, v.numero);
+      modifier.run(v.textePublic, v.creeeLe, v.creeePar, v.valideeLe, v.valideePar, v.image ?? null, id, v.numero);
     }
   }
   ajouterVersions(db, id, nouvelles);

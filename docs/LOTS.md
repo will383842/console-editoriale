@@ -13,6 +13,7 @@ Chaque lot a ses dossiers. On ne touche pas à ceux des autres. Fichiers communs
 | 7 Écran données et réglages | `lot/reglages` | `apps/console/src/app/(prive)/donnees`, `reglages` |
 | 8 Mise en service | `lot/service` | `Dockerfile`, `docker/`, `docs/exploitation` |
 | 9 Recettes par l'écran | `lot/recettes` | `apps/console/e2e`, `apps/site/e2e` |
+| 12 Images des fiches | `lot/photos` | noyau, donnees et console, migration 003 (`docs/consignes/lot-12-photos.md`) |
 
 Essais par l'écran de la console : `apps/console/e2e/commun.ts` existe déjà (une console et une base par essai). Chaque lot ajoute SES fichiers `e2e/<lot>-*.spec.ts` et ne modifie ni `commun.ts` ni `playwright.config.ts`. Une seule migration à la fois : seul le lot 7 en ajoute une (002).
 
