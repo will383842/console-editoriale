@@ -2,6 +2,8 @@
 export const LIMITES = {
   /** Taille d'un fichier lu ou écrit, en octets. */
   octets: 64 * 1024 * 1024,
+  /** Taille d'un contenu à chiffrer : une base entière peut y tenir. */
+  copie: 256 * 1024 * 1024,
   fiches: 50_000,
   versions: 1000,
   usages: 200_000,

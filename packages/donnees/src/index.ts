@@ -13,3 +13,4 @@ export {
   type Preparation,
 } from './import';
 export type { ChampIgnore, FormatImport } from './sources';
+export { MESSAGE_COPIE_ILLISIBLE, chiffrer, dechiffrer } from './chiffrement';
