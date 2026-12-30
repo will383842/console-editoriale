@@ -156,6 +156,8 @@ export async function modifierFiche(_avant: EtatFiche, donnees: FormData): Promi
   const saisie = lireFormulaire(donnees);
   let numero = '';
   let suite: EtatFiche | null = null;
+  // Rempli seulement pour une fiche que la personne voit : sinon la réponse reste la même qu'absente.
+  let depart: EtatFiche['depart'];
   try {
     const demande = valider(cible, champs(donnees));
     numero = demande.numero;
@@ -168,6 +170,7 @@ export async function modifierFiche(_avant: EtatFiche, donnees: FormData): Promi
     const retirer = !image && donnees.get('retirerImage') === 'oui';
     await executerAction({ nom: 'fiche.modifier', roles: EQUIPE }, (e) => {
       const lue = lire(e, numero);
+      depart = { avant: String(donnees.get('avant') ?? '{}'), revision: demande.revision };
       refuserArchivee(lue.fiche);
       if (lue.revision !== demande.revision) {
         const actuel = versSaisie(lue.fiche);
@@ -199,7 +202,6 @@ export async function modifierFiche(_avant: EtatFiche, donnees: FormData): Promi
       enregistrerFiche(e, f, demande.revision);
     });
   } catch (erreur) {
-    const depart = { avant: String(donnees.get('avant') ?? '{}'), revision: Number(donnees.get('revision')) || 0 };
     return { ...(suite ?? enErreur(erreur)), valeurs: saisie, depart };
   }
   return retour(numero, 'modifiee');
