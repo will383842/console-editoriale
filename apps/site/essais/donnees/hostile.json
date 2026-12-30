@@ -1,0 +1,24 @@
+{
+  "format": "export-public",
+  "version": 1,
+  "genereLe": "2027-01-05T09:00:00.000Z",
+  "elements": [
+    {
+      "numero": "../../<b>",
+      "type": "article de blog",
+      "titre": "<script>window.pirate=1</script><img src=x onerror=\"window.pirate=2\">",
+      "texte": "<script>window.pirate=1</script><img src=x onerror=\"window.pirate=2\">\n\n</script><script>window.pirate=3</script>",
+      "date": "2026-02-15",
+      "lien": "javascript:window.pirate=4",
+      "auteur": "<script>window.pirate=1</script><img src=x onerror=\"window.pirate=2\">",
+      "publics": [
+        "dirigeants"
+      ],
+      "supports": [
+        "<script>window.pirate=1</script><img src=x onerror=\"window.pirate=2\">"
+      ],
+      "titreDeTravail": "SECRET-RESERVE",
+      "risque": "SECRET-RESERVE"
+    }
+  ]
+}
