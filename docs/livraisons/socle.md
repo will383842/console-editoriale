@@ -30,11 +30,11 @@ Formulaires : bouton `BoutonEnvoi` (ou `Confirmation`), sinon un envoi avant cha
 - Chaque passage à « allumée » est noté (`dernierAllumage`). Fiches, versions validées et journal protégés par déclencheurs SQL.
 - Sessions : 12 h, 2 h sans activité. Essais : 5 par identifiant et 50 en tout par quart d'heure.
 - `pnpm-workspace.yaml` (commun) : autorise le script d'installation de `better-sqlite3` et `esbuild`.
-## À faire après la fusion du noyau
-- Dans `src/serveur/statut.ts` : `export { statut as statutDe } from '@console/noyau';` (garder le type `CalculStatut`). Sans cela, le filtre `statut` ne trouve rien.
-- Essayé avec `lot/noyau` : ma visibilité SQL donne le même résultat que `vuePour`.
 - Écrans vides : lots 5, 6, 7. Le lien d'invitation du lot 7 n'existe pas (table à ajouter : migration 002).
 - Le secret TOTP et les sauvegardes ne sont pas chiffrés : protégez le dossier de données.
 - Un attaquant qui atteint la console peut bloquer la connexion 15 minutes.
 - La console demande JavaScript.
 - **Doute sur la spécification** : titre public, lien, auteur, publics et supports ne sont pas versionnés : « Valider les mots » ne les couvre pas.
+## À faire après la fusion du noyau
+- Dans `src/serveur/statut.ts` : `export { statut as statutDe } from '@console/noyau';` (garder le type `CalculStatut`). Sans cela, le filtre `statut` ne trouve rien.
+- Essayé avec `lot/noyau` : ma visibilité SQL donne le même résultat que `vuePour`.
