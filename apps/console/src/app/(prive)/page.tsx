@@ -41,7 +41,7 @@ function prochainGeste(a: Aujourdhui, proprietaire: boolean): Geste {
     return {
       icone: 'usages',
       titre: enLigne > 1 ? `${enLigne} fiches éteintes sont encore en ligne` : 'Une fiche éteinte est encore en ligne',
-      detail: 'Retirez le texte sur place, puis notez-le ici.',
+      detail: 'Retirez le texte, puis notez-le ici.',
       bouton: 'Voir ce qui est à retirer',
       vers: '/usages',
     };

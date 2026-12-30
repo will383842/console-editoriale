@@ -107,6 +107,9 @@ export default async function Page({
   const gestePrincipal = peutValider ? 'valider' : peutAllumer ? 'allumer' : aConfirmer ? 'confirmer' : 'modifier';
 
   // Le titre public et le texte sont montrés à part : ici, le reste, et seulement s'il est rempli.
+  // Quand il ne manque que du temps, rien n'est à corriger : « Modifier » ne se met pas en avant.
+  const attendre = bloque.length > 0 && bloque.every((b) => b.jusquAu !== undefined);
+  const enAvant = gestePrincipal === 'modifier' && !f.allumee && !attendre;
   const rubriques: [string, string | null][] = [
     ['Résumé pour vous', f.resume],
     ['Titre public', f.titrePublic],
@@ -164,7 +167,7 @@ export default async function Page({
       <header className={s.entete}>
         <IconeType type={f.type} taille="l" />
         <div>
-          <h1>{f.titre}</h1>
+          <h1 data-long={f.titre.length > 120 || undefined}>{f.titre}</h1>
           <p>
             <span>{type}</span>
             <span>
@@ -334,8 +337,8 @@ export default async function Page({
             )}
             {!archivee && (
               <LienBouton
-                variante={gestePrincipal === 'modifier' && !f.allumee ? 'principal' : 'secondaire'}
-                grand={gestePrincipal === 'modifier' && !f.allumee}
+                variante={enAvant ? 'principal' : 'secondaire'}
+                grand={enAvant}
                 icone="modifier"
                 href={`${adresse(f.numero)}/modifier`}
               >

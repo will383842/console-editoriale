@@ -256,7 +256,7 @@
     position: absolute;
     top: -2.5rem;
     right: -2.5rem;
-    width: 8.5rem;
+    width: min(8.5rem, 45%);
   }
   .figure svg {
     width: 40%;
@@ -264,7 +264,8 @@
     transform: translate(-0.5rem, 0.6rem);
   }
   .annonce {
-    padding-right: 5rem;
+    padding-right: min(5rem, 24%);
+    overflow-wrap: normal;
   }
   .geste h2 {
     margin-top: var(--e5);

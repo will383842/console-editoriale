@@ -60,7 +60,8 @@ test('l’assistant prépare de nouveaux mots sans rien changer dehors', async (
   await expect(page.getByText('Changements enregistrés.')).toBeVisible();
   await expect(page.getByRole('button', { name: /Valider|Allumer|Éteindre/ })).toHaveCount(0);
   await modifier(page, n, 'Titre public', 'Titre forcé');
-  await expect(page.getByText('Seul le propriétaire peut changer ce qui est visible dehors.')).toBeVisible();
+  // Le refus lui-même, pas l'avertissement du haut de la page, qui dit la même phrase avant l'envoi.
+  await expect(page.getByRole('main').getByRole('alert')).toContainText('Seul le propriétaire peut changer ce qui est visible dehors.');
 
   await entrerComme('proprietaire');
   expect(await dehors(page)).toEqual([['Titre de départ', 'Premiers mots.']]);
