@@ -28,4 +28,14 @@ describe('recherche', () => {
     m.faire('proprietaire', (e) => creerFiche(e, { type: 'video', titre: 'Été à l’atelier' }));
     expect(listerFiches(m.lecture('proprietaire'), { recherche: 'été'.normalize('NFD') }).total).toBe(1);
   });
+
+  it('porte sur le dernier texte, même si les versions arrivent en désordre', () => {
+    const version = (numero: number, textePublic: string) => ({
+      numero, textePublic, creeeLe: '2027-01-02T00:00:00.000Z', creeePar: 'camille', valideeLe: null, valideePar: null,
+    });
+    m.faire('proprietaire', (e) =>
+      creerFiche(e, { type: 'video', titre: 'Atelier', versions: [version(2, 'nouveau'), version(1, 'ancien')] }));
+    const total = (recherche: string) => listerFiches(m.lecture('proprietaire'), { recherche }).total;
+    expect([total('nouveau'), total('ancien')]).toEqual([1, 0]);
+  });
 });

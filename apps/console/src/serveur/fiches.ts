@@ -388,7 +388,7 @@ function ecrireListes(db: Sql, id: number, fiche: Fiche): void {
     fiche.resume,
     fiche.source ?? '',
     fiche.auteur ?? '',
-    fiche.versions.at(-1)?.textePublic ?? '',
+    [...fiche.versions].sort((a, b) => a.numero - b.numero).at(-1)?.textePublic ?? '',
     fiche.etiquettes.join(' '),
   );
 }
