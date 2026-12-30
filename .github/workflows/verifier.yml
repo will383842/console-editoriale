@@ -29,3 +29,9 @@ jobs:
       - run: pnpm --filter "./apps/*" exec playwright install --with-deps chromium
         if: hashFiles('apps/*/playwright.config.ts') != ''
       - run: pnpm e2e
+      - uses: actions/upload-artifact@v4
+        if: always() && hashFiles('apps/*/captures/*.png') != ''
+        with:
+          name: captures
+          path: apps/*/captures/*.png
+          retention-days: 7

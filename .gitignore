@@ -12,6 +12,7 @@ coverage/
 !.env.exemple
 test-results/
 playwright-report/
+/apps/*/captures/
 export-public.json
 !docs/exemples/*.json
 *.tsbuildinfo
