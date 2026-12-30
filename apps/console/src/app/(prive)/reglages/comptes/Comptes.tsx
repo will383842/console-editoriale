@@ -6,6 +6,7 @@ import { Bouton } from '@/composants/Bouton';
 import { BoutonEnvoi } from '@/composants/BoutonEnvoi';
 import { Champ, Liste } from '@/composants/Champ';
 import { Confirmation } from '@/composants/Confirmation';
+import { garderLaSaisie } from '@/composants/coupure';
 import { Etiquette } from '@/composants/Etiquette';
 import type { CompteListe } from '@/serveur/comptes';
 import s from '../../donnees/ecran.module.css';
@@ -14,11 +15,13 @@ import type { Reponse } from '../../donnees/serveur/reponse';
 import { activation, invitation, retirerInvitation, role as changerRole } from '../actions';
 import type { InvitationEnAttente } from '../serveur/comptes';
 
+const inviter = garderLaSaisie(invitation);
+
 const ROLES: Record<Role, string> = { proprietaire: 'Propriétaire', assistant: 'Assistant', lecteur: 'Lecteur' };
 const CHOIX = Object.entries(ROLES).map(([valeur, libelle]) => ({ valeur, libelle }));
 
 export function Inviter() {
-  const [etat, action, envoi] = useActionState(invitation, {} as Reponse<{ lien: string; jusquau: string }>);
+  const [etat, action, envoi] = useActionState(inviter, {} as Reponse<{ lien: string; jusquau: string }>);
   const [copie, setCopie] = useState('');
   return (
     <section className={s.bloc}>

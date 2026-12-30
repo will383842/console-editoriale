@@ -4,6 +4,7 @@ import { useActionState, useState } from 'react';
 import { BoutonEnvoi } from '@/composants/BoutonEnvoi';
 import { Champ, Liste } from '@/composants/Champ';
 import { Confirmation } from '@/composants/Confirmation';
+import { garderLaSaisie } from '@/composants/coupure';
 import { EtatVide } from '@/composants/EtatVide';
 import { pluriel } from '../../donnees/dates';
 import s from '../../donnees/ecran.module.css';
@@ -11,8 +12,10 @@ import { Retour } from '../../donnees/Retour';
 import { renommer, reunir } from '../actions';
 import type { EtiquetteEcran } from '../serveur/classement';
 
+const renommerGarde = garderLaSaisie(renommer);
+
 function Ligne({ e, autres }: { e: EtiquetteEcran; autres: EtiquetteEcran[] }) {
-  const [etatNom, actionNom, envoi] = useActionState(renommer, {});
+  const [etatNom, actionNom, envoi] = useActionState(renommerGarde, {});
   const [etatReunion, actionReunion] = useActionState(reunir, {});
   const [cible, setCible] = useState('');
   const choisie = autres.find((a) => String(a.id) === cible);
@@ -25,7 +28,7 @@ function Ligne({ e, autres }: { e: EtiquetteEcran; autres: EtiquetteEcran[] }) {
         <summary>Modifier « {e.nom} »</summary>
         <form action={actionNom} className="pile">
           <input type="hidden" name="id" value={e.id} />
-          <Champ libelle="Nouveau nom" name="nom" defaultValue={e.nom} required erreur={etatNom.champs?.nom} />
+          <Champ libelle="Nouveau nom" name="nom" defaultValue={etatNom.valeurs?.nom ?? e.nom} required erreur={etatNom.champs?.nom} />
           <BoutonEnvoi variante="secondaire" disabled={envoi}>
             Renommer
           </BoutonEnvoi>

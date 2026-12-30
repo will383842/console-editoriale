@@ -4,11 +4,14 @@ import { useActionState, useRef, useState } from 'react';
 import { Bouton } from '@/composants/Bouton';
 import { BoutonEnvoi } from '@/composants/BoutonEnvoi';
 import { Champ } from '@/composants/Champ';
+import { garderLaSaisie } from '@/composants/coupure';
 import { Message } from '@/composants/Message';
 import s from '../usages/suivi.module.css';
 import c from '@/composants/composants.module.css';
 import { resume } from '../usages/etat';
 import { publie } from './actions';
+
+const noter = garderLaSaisie(publie);
 
 type Copie = 'non' | 'faite' | 'a_la_main';
 
@@ -17,7 +20,7 @@ export function Publication({
 }: { fiche: string; support: string; versionNumero: number; texte: string; jour: string }) {
   const zone = useRef<HTMLTextAreaElement>(null);
   const [copie, setCopie] = useState<Copie>('non');
-  const [etat, envoyer, enCours] = useActionState(publie, {});
+  const [etat, envoyer, enCours] = useActionState(noter, {});
 
   async function copier() {
     try {

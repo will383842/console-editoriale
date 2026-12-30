@@ -19,7 +19,7 @@ export async function repondre<T>(
   try {
     return await faire();
   } catch (erreur) {
-    if (erreur instanceof NonConnecte) redirect('/connexion');
+    if (erreur instanceof NonConnecte) redirect('/connexion?session=finie');
     if (erreur instanceof ErreurDonnees) return { erreur: erreur.message, valeurs };
     if (!(erreur instanceof ErreurConsole)) throw erreur;
     return { erreur: erreur.message, champs: erreur instanceof SaisieInvalide ? erreur.champs : {}, valeurs };
